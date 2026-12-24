@@ -1,0 +1,79 @@
+# =============================================================================
+# FisioMarca v2 — Docker Compose
+# Tres servicios: db (SQL Server 2025), api (.NET 10) y web (React + nginx).
+#
+# Dos formas de usarlo:
+#   1) Desarrollo con hot reload:  docker compose up -d db
+#      y luego la API y el frontend se ejecutan en tu máquina (dotnet watch / npm run dev).
+#   2) Modo completo (verificación/demo):  docker compose up --build
+#      Construye y levanta los tres servicios juntos.
+# =============================================================================
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # Base de datos: SQL Server 2025 en un contenedor.
+  # Los datos se guardan en el volumen `fisiomarca-db-data` para que no se pierdan
+  # al apagar o recrear el contenedor.
+  # ---------------------------------------------------------------------------
+  db:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: fisiomarca-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Copia .env.example a .env y define MSSQL_SA_PASSWORD}"
+    ports:
+      # En tu máquina se usa el puerto 14330 (se evita el 1433 por si tienes
+      # una instancia local de SQL Server en marcha). Dentro de la red de Docker
+      # el puerto sigue siendo 1433.
+      - "14330:1433"
+    volumes:
+      - fisiomarca-db-data:/var/opt/mssql
+    healthcheck:
+      # sqlcmd devuelve éxito cuando SQL Server ya acepta conexiones.
+      test:
+        - "CMD-SHELL"
+        - "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" -b -o /dev/null"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # ---------------------------------------------------------------------------
+  # API REST (.NET 10). Se construye con src/FisioMarca.Api/Dockerfile.
+  # Arranca solo cuando la base de datos está sana (healthy).
+  # ---------------------------------------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: src/FisioMarca.Api/Dockerfile
+    container_name: fisiomarca-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      # `db` es el nombre del servicio en esta red de Docker.
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=FisioMarca;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True"
+    ports:
+      # http://localhost:8081/api/health
+      - "8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ---------------------------------------------------------------------------
+  # Frontend (build de React servido por nginx). nginx reenvía /api al servicio
+  # `api` y devuelve index.html para las rutas de la SPA.
+  # ---------------------------------------------------------------------------
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: fisiomarca-web
+    ports:
+      # http://localhost:8080
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  fisiomarca-db-data:

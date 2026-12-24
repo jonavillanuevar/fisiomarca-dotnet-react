@@ -1,0 +1,14 @@
+# Archivos que no necesita el build de la API dentro de Docker
+.git
+.gitignore
+.vs
+**/bin
+**/obj
+**/node_modules
+frontend
+tests
+docs
+.env
+.env.*
+*.md
+*.log

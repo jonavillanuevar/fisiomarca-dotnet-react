@@ -1,0 +1,92 @@
+# AGENTS.md — Guía de trabajo para agentes de IA
+
+Este archivo guía a cualquier agente de IA (y a personas) que trabaje en este repositorio.
+Las especificaciones funcionales están en `docs/funcional/`; aquí se define **cómo** se trabaja.
+
+## Contexto
+
+FisioMarca es una aplicación de gestión para una clínica de fisioterapia (Lima, Perú): catálogo público de servicios, cuentas de clientes, reserva de citas y panel de administración con indicadores.
+
+- `main` contiene la **versión 1** (monolito ASP.NET Core MVC + MySQL). Es solo lectura: no se modifica.
+- `v2/api-react` (esta rama) contiene la **versión 2**: API REST + SPA con Clean Architecture. Todo el trabajo nuevo va aquí.
+
+## Stack
+
+- Backend: .NET 10 (LTS), ASP.NET Core con controladores, EF Core 10 + SQL Server 2025, ASP.NET Core Identity + JWT.
+- Tests: xUnit (unitarios, integración y arquitectura).
+- Frontend: React 19 + Vite + TypeScript + Tailwind CSS v4 + motion + lucide-react.
+- Infra local: Docker Compose con `db` (SQL Server), `api` y `web` (nginx).
+
+## Arquitectura (Clean Architecture)
+
+Las dependencias apuntan siempre hacia dentro; nunca al revés.
+
+| Proyecto | Responsabilidad | Puede depender de |
+|---|---|---|
+| `src/FisioMarca.Domain` | Entidades, enums y reglas de negocio puras | Nada |
+| `src/FisioMarca.Application` | Casos de uso, DTOs e interfaces (puertos) como `ICurrentUser` | Domain |
+| `src/FisioMarca.Infrastructure` | Implementaciones: EF Core/SQL Server, Identity, JWT, PDF, seed | Application, Domain |
+| `src/FisioMarca.Api` | Controladores delgados, validación de entrada, DI, Swagger | Application, Infrastructure |
+| `tests/FisioMarca.Tests` | Tests unitarios, de integración y de arquitectura | Todos |
+
+Reglas concretas:
+
+- `Domain` y `Application` no referencian ASP.NET Core ni EF Core.
+- Las entidades nunca salen de la API: se usan DTOs.
+- El acceso a datos vive en `Infrastructure`; los casos de uso en `Application`.
+- La composición (registro de servicios de DI) se hace en `Api`.
+- No crear abstracciones, repositorios genéricos ni capas que no aporten.
+
+## Comandos
+
+Desde la raíz del repositorio salvo que se indique otra cosa:
+
+- Compilar: `dotnet build FisioMarca.sln`
+- Tests: `dotnet test FisioMarca.sln`
+- API en local (http://localhost:5080): `dotnet run --project src/FisioMarca.Api`
+- Frontend en local (http://localhost:5173): `cd frontend`, `npm install`, `npm run dev` (proxy `/api` → `http://localhost:5080`)
+- Solo base de datos en Docker (día a día): `docker compose up -d db`
+- Todo en Docker: `docker compose up --build` (web en http://localhost:8080, API en http://localhost:8081)
+- Migraciones (cuando exista `DbContext`): `dotnet ef migrations add <Nombre> --project src/FisioMarca.Infrastructure --startup-project src/FisioMarca.Api`
+
+## Convenciones de código
+
+- Código (clases, métodos, variables, rutas) en inglés; textos de interfaz, mensajes de error y documentación en español.
+- C# con nullable activado, `async`/`await` hasta abajo, sin `.Result` ni `.Wait()`.
+- Fechas en UTC (`DateTime.UtcNow`); el frontend las muestra en hora local. Dinero con `decimal`.
+- DTOs y mapeo manual con métodos de extensión (sin AutoMapper).
+- Código simple y legible. Si algo necesita complejidad, explicar el flujo (entrada → pasos → salida) en la descripción del cambio.
+- Sin `catch` vacíos ni excepciones silenciadas.
+- Comentarios solo cuando aporten contexto que el código no dice por sí solo.
+
+## Seguridad (obligatorio)
+
+- Autenticación con ASP.NET Core Identity (hash de contraseña integrado; nunca hashing propio) + JWT de acceso de vida corta + refresh token en cookie `HttpOnly`.
+- Autorización con `[Authorize]` y roles (`Admin`, `Cliente`); prohibido hardcodear emails o ids de administradores.
+- Todo caso de uso que acceda a datos de un cliente comprueba propiedad (responder `404` si no es suyo).
+- Validación de entrada en todos los endpoints, CORS limitado al origen del frontend y rate limiting en login.
+- Sin secretos ni contraseñas reales en el repo: todo va en `.env` o user-secrets. Datos de ejemplo ficticios.
+- Swagger solo en Development. Sin stack traces en producción.
+
+## Tests y verificación (obligatorio)
+
+- Cada porción vertical incluye tests unitarios (reglas y casos de uso) y de integración (endpoints, auth, persistencia).
+- Los criterios de aceptación de `docs/funcional/` se traducen en tests.
+- `dotnet test` y `npm run build` deben pasar antes de dar una tarea por terminada.
+- Tests de arquitectura: las capas no pueden referenciar capas prohibidas.
+
+## Definición de terminado (por porción)
+
+1. Criterios de aceptación cubiertos y demostrables en pantalla.
+2. Build sin errores y todos los tests en verde.
+3. `docker compose up --build` funciona con los tres servicios.
+4. Documentación actualizada (docs funcionales y README si aplica).
+5. Resumen breve del cambio: qué se hizo, cómo probarlo y qué decidir.
+
+## Límites y proceso
+
+- No tocar `main`. Trabajar en `v2/api-react` con commits pequeños (Conventional Commits: `feat:`, `fix:`, `test:`, `chore:`, `docs:`).
+- No añadir paquetes sin justificar y sin comprobar que son compatibles con .NET 10.
+- OAuth con Google/Microsoft está descartado por ahora.
+- Trabajar por porciones verticales: cada una atraviesa todas las capas y termina funcionando de punta a punta.
+- Antes de cerrar una porción, revisar el diff contra los criterios de aceptación y ejecutar los tests.

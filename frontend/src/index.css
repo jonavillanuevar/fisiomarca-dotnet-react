@@ -1,0 +1,33 @@
+/* Tokens y estilos globales provisionales (la Fase 0 solo muestra una página de bienvenida). */
+:root {
+  --color-ink: #0f2233;
+  --color-muted: #4b6478;
+  --color-primary: #0b6e8f;
+  --color-teal: #19b3a6;
+  --color-coral: #ff7a59;
+  --color-bg: #f6fafb;
+  --color-surface: #ffffff;
+
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  color: var(--color-ink);
+  background-color: var(--color-bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}

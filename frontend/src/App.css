@@ -1,0 +1,121 @@
+/* Página provisional de la Fase 0. Se sustituirá por el diseño real en la primera porción. */
+.hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 20%, rgb(25 179 166 / 18%), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgb(11 110 143 / 20%), transparent 50%),
+    var(--color-bg);
+}
+
+.hero__glow {
+  position: absolute;
+  width: 480px;
+  height: 480px;
+  border-radius: 50%;
+  background: rgb(25 179 166 / 25%);
+  filter: blur(90px);
+  animation: float 8s ease-in-out infinite alternate;
+}
+
+.hero__card {
+  position: relative;
+  width: min(640px, 100%);
+  padding: clamp(28px, 6vw, 56px);
+  border: 1px solid rgb(15 34 51 / 8%);
+  border-radius: 28px;
+  background: rgb(255 255 255 / 85%);
+  box-shadow: 0 24px 60px rgb(15 34 51 / 12%);
+  backdrop-filter: blur(12px);
+  animation: rise 0.6s ease-out both;
+}
+
+.hero__eyebrow {
+  margin: 0 0 12px;
+  color: var(--color-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero__title {
+  margin: 0 0 16px;
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.hero__title span {
+  color: var(--color-primary);
+}
+
+.hero__text {
+  margin: 0 0 28px;
+  color: var(--color-muted);
+  font-size: 1.05rem;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.status__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status--loading {
+  color: var(--color-muted);
+  background: rgb(75 100 120 / 10%);
+}
+
+.status--connected {
+  color: #0b6b52;
+  background: rgb(25 179 166 / 16%);
+}
+
+.status--error {
+  color: #a33a1f;
+  background: rgb(255 122 89 / 16%);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  from {
+    transform: translate(-20px, -10px) scale(1);
+  }
+  to {
+    transform: translate(20px, 10px) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__card,
+  .hero__glow {
+    animation: none;
+  }
+}
