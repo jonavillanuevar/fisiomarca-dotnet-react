@@ -1,15 +1,25 @@
-# FisioMarca v2
+# FisioMarca
 
 Aplicación de gestión para una clínica de fisioterapia (Lima, Perú): catálogo de servicios, cuentas de clientes, reserva de citas y panel de administración con indicadores.
 
 > **Estado actual: Porción 1 completada** — sitio público (Inicio, Servicios y Nosotros) y catálogo con API REST, SQL Server y datos semilla. Las funcionalidades se construyen por porciones verticales; ver el [roadmap](#roadmap).
 
-## La historia del repositorio
+## Origen del proyecto
 
-| Rama | Versión | Qué contiene |
+FisioMarca empezó como un **monolito ASP.NET Core MVC + MySQL**: una sola aplicación con vistas Razor, catálogo, cuentas, reservas y panel de administración. Ese monolito es el punto de partida del historial de este repositorio (commits [`2163f42`](https://github.com/jonavillanuevar/fisiomarca-dotnet-react/commit/2163f42bec4f0042836c9a97ae7f989d2a43be7b) y [`4e0b66b`](https://github.com/jonavillanuevar/fisiomarca-dotnet-react/commit/4e0b66bc9ca53c07868dee22862288a290a0e48a)) y su análisis funcional está en [`docs/funcional/01-analisis-as-is.md`](docs/funcional/01-analisis-as-is.md).
+
+Este repositorio recoge su **reimplementación y mejora**: la aplicación se separó en una API REST .NET 10 y una SPA React con Clean Architecture, y se corrigieron las limitaciones detectadas en ese análisis.
+
+| | Monolito original (primeros commits) | Esta versión |
 |---|---|---|
-| `main` (etiqueta `v1-monolito-mvc`) | v1 | Monolito ASP.NET Core MVC + MySQL. Se conserva como referencia y como el "antes". |
-| `v2/api-react` | v2 | API REST .NET 10 + SPA React, Clean Architecture, SQL Server 2025, Identity + JWT, tests y Docker. |
+| Backend | ASP.NET Core MVC | API REST .NET 10 con Clean Architecture |
+| Frontend | Vistas Razor + CSS propio | React 19 + Vite + TypeScript + Tailwind CSS v4 |
+| Base de datos | MySQL | SQL Server 2025 + EF Core 10 |
+| Cuentas y sesión | Sesión por cookie, contraseñas con SHA-256 sin sal, admin por email fijo | Identity + JWT de acceso de vida corta + refresh token en cookie `HttpOnly`, roles `Admin`/`Cliente` |
+| Agenda | Disponibilidad según la duración actual del servicio, sin protección ante reservas simultáneas | Cita fija de 45 min, franjas cada 30 min, feriados y control de concurrencia |
+| Panel | Indicadores y exportación a PDF | Indicadores + **Ingresos (S/)**, calendario, PDF y Excel |
+| Calidad | Sin tests ni CI | Tests unitarios, de integración (SQL Server real con Testcontainers) y de arquitectura |
+| Ejecución | Local | Docker Compose (`db`, `api`, `web`) |
 
 ## Arquitectura
 
@@ -137,17 +147,17 @@ npm run lint    # oxlint
 ## Documentación
 
 - [`AGENTS.md`](AGENTS.md) — guía de trabajo para agentes de IA y personas: arquitectura, convenciones, seguridad y definición de terminado.
-- [`docs/funcional/01-analisis-as-is.md`](docs/funcional/01-analisis-as-is.md) — análisis funcional de la v1.
-- [`docs/funcional/02-preguntas-para-tobe.md`](docs/funcional/02-preguntas-para-tobe.md) — cuestionario que originó las decisiones de la v2.
+- [`docs/funcional/01-analisis-as-is.md`](docs/funcional/01-analisis-as-is.md) — análisis funcional del monolito original.
+- [`docs/funcional/02-preguntas-para-tobe.md`](docs/funcional/02-preguntas-para-tobe.md) — cuestionario que originó las decisiones de esta versión.
 - [`docs/funcional/03-especificacion-tobe.md`](docs/funcional/03-especificacion-tobe.md) — especificación funcional acordada: reglas, requisitos y criterios de aceptación.
 - [`docs/design.md`](docs/design.md) — guía de diseño: tokens, tipografía, componentes, movimiento y accesibilidad.
 
 ## Roadmap (porciones verticales)
 
-- [x] **Fase 0** — rama v2, guía de trabajo, esqueleto de la solución, Docker Compose con los tres servicios.
+- [x] **Fase 0** — guía de trabajo, esqueleto de la solución, Docker Compose con los tres servicios.
 - [x] **Análisis funcional** — AS-IS documentado y especificación TO-BE acordada.
 - [x] **Porción 1** — sitio público, catálogo con búsqueda/filtros, API REST, datos semilla y tests.
 - [ ] **Porción 2** — cuentas y seguridad (Identity + JWT + roles + recuperación de contraseña + perfil).
 - [ ] **Porción 3** — reservas del cliente (disponibilidad, crear, cancelar y reprogramar).
 - [ ] **Porción 4** — panel de administración (servicios, reservas, KPIs con Ingresos, calendario, PDF y Excel).
-- [ ] **Cierre** — CI, demo desplegada, caso de estudio y merge a `main`.
+- [ ] **Cierre** — CI, demo desplegada y caso de estudio.

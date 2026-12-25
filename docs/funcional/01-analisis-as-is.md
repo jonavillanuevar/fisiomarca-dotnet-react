@@ -1,13 +1,13 @@
-# Análisis funcional AS-IS — FisioMarca v1
+# Análisis funcional AS-IS — Monolito MVC original
 
 > **Estado: borrador para revisión.**
-> Este documento describe lo que hace la **versión 1** (monolito MVC, rama `main`) tal como se deduce de su código. No es todavía el alcance de la v2: sirve de base para decidir qué se conserva, qué se corrige y qué se añade.
+> Este documento describe lo que hace el **monolito MVC original** (ASP.NET Core MVC + MySQL, primeros commits del historial) tal como se deduce de su código. No es el alcance de esta implementación: sirve de base para decidir qué se conserva, qué se corrige y qué se añade.
 
 ## 1. Contexto
 
 FisioMarca es una clínica de fisioterapia en Lima (Perú). Ofrece servicios de fisioterapia y masajes, atiende por WhatsApp y redes sociales, y agenda citas en una única agenda para toda la clínica.
 
-Datos operativos observados en la v1:
+Datos operativos observados en el monolito original:
 
 - Moneda: soles (`S/`).
 - Horario de atención: **07:00–12:00** y **14:00–19:00**.
@@ -17,7 +17,7 @@ Datos operativos observados en la v1:
 
 ## 2. Actores
 
-| Actor | Descripción | Cómo se reconoce en la v1 |
+| Actor | Descripción | Cómo se reconoce en el monolito original |
 |---|---|---|
 | **Visitante** | Persona sin sesión que consulta la web y el catálogo. | Sin sesión. |
 | **Cliente** | Usuario registrado que reserva y gestiona sus citas. | Sesión iniciada + rol `Cliente`. |
@@ -89,7 +89,7 @@ Datos operativos observados en la v1:
 - **RN-10 Cuenta y cliente** — Cada usuario cliente está vinculado a un registro `Client`. Sin `Client` asociado no se puede reservar.
 - **RN-11 Administrador** — Se considera administrador si el rol es `admin`/`administrador` **o** si el email es uno de los dos emails fijos escritos en el código.
 
-## 6. Modelo de datos (v1)
+## 6. Modelo de datos (monolito original)
 
 ```mermaid
 erDiagram
@@ -144,9 +144,9 @@ erDiagram
     }
 ```
 
-## 7. Limitaciones y deuda detectada en la v1
+## 7. Limitaciones y deuda detectada en el monolito original
 
-| Área | Situación en la v1 | Consecuencia |
+| Área | Situación en el monolito original | Consecuencia |
 |---|---|---|
 | Estados de cita | `Atendida` existe pero ninguna pantalla permite asignarlo. El admin solo consulta y exporta. | Los indicadores de "atendidas" quedan siempre a cero salvo edición manual en base de datos. |
 | Duración del servicio | El formulario de admin no incluye la duración; al crear siempre queda en 45 minutos. | El negocio no puede ajustar servicios de otra duración desde la aplicación. |
@@ -158,13 +158,13 @@ erDiagram
 | Rendimiento | El panel del cliente carga todas las citas y filtra en memoria; imágenes de la web muy pesadas. | Escala mal con el volumen y la web carga lenta. |
 | Calidad | Sin tests, sin CI, dependencias sin usar, lógica repartida en controladores grandes. | Cada cambio es arriesgado. |
 
-## 8. Decisiones pendientes para definir la v2
+## 8. Decisiones pendientes para definir la nueva implementación
 
 Las preguntas concretas están en [`02-preguntas-para-tobe.md`](02-preguntas-para-tobe.md). En resumen, hay que decidir:
 
-1. Alcance: ¿se conserva todo lo de la v1?, ¿algo nuevo es imprescindible?
+1. Alcance: ¿se conserva todo lo del monolito original?, ¿algo nuevo es imprescindible?
 2. Agenda: ¿una sede y una agenda única o varios profesionales/sedes?
-3. Contenido público: ¿qué páginas entran en la v2?
+3. Contenido público: ¿qué páginas entran en la nueva implementación?
 4. Cuentas: registro abierto, verificación de email, recuperación de contraseña, gestión de usuarios.
 5. Reservas: confirmación, estados y transiciones, límites para cancelar/reprogramar, reservas conjuntas.
 6. Indicadores y reportes: qué necesita realmente el negocio.

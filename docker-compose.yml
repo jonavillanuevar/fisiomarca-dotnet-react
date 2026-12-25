@@ -1,5 +1,5 @@
 # =============================================================================
-# FisioMarca v2 — Docker Compose
+# FisioMarca — Docker Compose
 # Tres servicios: db (SQL Server 2025), api (.NET 10) y web (React + nginx).
 #
 # Dos formas de usarlo:

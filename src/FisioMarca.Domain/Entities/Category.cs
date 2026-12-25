@@ -2,7 +2,7 @@ namespace FisioMarca.Domain.Entities;
 
 /// <summary>
 /// Categoría que agrupa servicios del catálogo (por ejemplo, "Neurología Funcional").
-/// En la v2 las categorías solo se cargan desde los datos semilla.
+/// Las categorías solo se cargan desde los datos semilla.
 /// </summary>
 public class Category
 {

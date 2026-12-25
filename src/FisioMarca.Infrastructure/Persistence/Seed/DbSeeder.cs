@@ -5,7 +5,7 @@ namespace FisioMarca.Infrastructure.Persistence.Seed;
 
 /// <summary>
 /// Datos semilla iniciales: las cinco categorías y los catorce servicios de la clínica
-/// (nombres, descripciones e imágenes tomados de la v1; precios de ejemplo coherentes).
+/// (nombres, descripciones e imágenes tomados del monolito original; precios de ejemplo coherentes).
 /// Es idempotente: si ya hay categorías o servicios, no hace nada.
 /// </summary>
 public static class DbSeeder

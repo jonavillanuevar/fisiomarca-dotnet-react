@@ -1,4 +1,4 @@
-/** Datos de contacto y redes de la clínica (tomados de la web v1). */
+/** Datos de contacto y redes de la clínica (tomados de la web original). */
 export const CLINIC = {
   name: 'FisioMarca',
   phoneDisplay: '995 252 525',

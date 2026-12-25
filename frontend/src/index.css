@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Tokens de diseño de FisioMarca v2 (ver docs/design.md).
+ * Tokens de diseño de FisioMarca (ver docs/design.md).
  * En Tailwind v4 cada variable de @theme genera utilidades (bg-primary, text-ink, etc.).
  */
 @theme {

@@ -1,21 +1,21 @@
-# Especificación funcional TO-BE — FisioMarca v2
+# Especificación funcional TO-BE — FisioMarca
 
 > **Estado:** acordada. Sustituye al cuestionario [`02-preguntas-para-tobe.md`](02-preguntas-para-tobe.md), que se conserva como registro de las preguntas que dieron origen a estas decisiones.
-> Este documento define **qué** debe hacer la v2 y **cómo se comprueba**; los detalles de implementación viven en el código y en [`docs/design.md`](../design.md).
+> Este documento define **qué** debe hacer la aplicación y **cómo se comprueba**; los detalles de implementación viven en el código y en [`docs/design.md`](../design.md).
 
 ## 1. Propósito y alcance
 
-FisioMarca v2 reemplaza el monolito MVC de la v1 (`main`, etiqueta `v1-monolito-mvc`) por una **API REST .NET 10** y una **SPA React**, con Clean Architecture, SQL Server 2025, cuentas con Identity + JWT, reservas en línea, panel de administración con indicadores, exportación a PDF y Excel, y enlaces de contacto por WhatsApp.
+FisioMarca reemplaza el monolito MVC original (los primeros commits del historial) por una **API REST .NET 10** y una **SPA React**, con Clean Architecture, SQL Server 2025, cuentas con Identity + JWT, reservas en línea, panel de administración con indicadores, exportación a PDF y Excel, y enlaces de contacto por WhatsApp.
 
-La v2 se construye por **porciones verticales** sobre la rama `v2/api-react`:
+El proyecto se construye por **porciones verticales**:
 
 | Porción | Contenido | Estado |
 |---|---|---|
-| 1 | Sitio público, catálogo de servicios y datos semilla iniciales | En curso |
+| 1 | Sitio público, catálogo de servicios y datos semilla iniciales | Completada |
 | 2 | Cuentas y seguridad (registro, login, JWT, roles, recuperación de contraseña, perfil) | Pendiente |
 | 3 | Reservas del cliente (disponibilidad, creación, cancelación, reprogramación, "Mis reservas") | Pendiente |
 | 4 | Panel de administración (servicios, reservas, dashboard con Ingresos, calendario, PDF y Excel) | Pendiente |
-| 5 | Cierre (CI, demo desplegada, README/caso de estudio, merge a `main`) | Pendiente |
+| 5 | Cierre (CI, demo desplegada, README/caso de estudio) | Pendiente |
 
 ## 2. Actores
 
@@ -43,10 +43,10 @@ La v2 se construye por **porciones verticales** sobre la rama `v2/api-react`:
 | Reservas múltiples | Una cita independiente de 45 min por servicio, consecutivas. Cada una se cancela o reprograma por separado. |
 | Cancelación / reprogramación | Cliente: solo si faltan **≥ 24 h** para el inicio. Admin: sin esa restricción. Reprogramar actualiza el precio al precio vigente del servicio y mantiene `Programada`. |
 | WhatsApp | Solo enlaces `wa.me`. Sin Twilio, sin notificaciones ni recordatorios automáticos. |
-| Indicadores | Los de la v1 más **Ingresos (S/)**: suma de `ServicePrice` de las citas `Atendida` del rango. |
-| Exportaciones | PDF (igual que la v1: resumen + detalle) y Excel con ClosedXML. |
-| Páginas públicas | Inicio, Servicios y Nosotros, reutilizando textos e imágenes optimizadas de la v1. |
-| Datos de ejemplo | Servicios reales de la v1 con precios coherentes, clientes y citas ficticias repartidas en meses y estados. Cuentas demo visibles en README/login. |
+| Indicadores | Los del monolito original más **Ingresos (S/)**: suma de `ServicePrice` de las citas `Atendida` del rango. |
+| Exportaciones | PDF (igual que en el monolito original: resumen + detalle) y Excel con ClosedXML. |
+| Páginas públicas | Inicio, Servicios y Nosotros, reutilizando textos e imágenes optimizadas del monolito original. |
+| Datos de ejemplo | Servicios reales del monolito original con precios coherentes, clientes y citas ficticias repartidas en meses y estados. Cuentas demo visibles en README/login. |
 
 ## 4. Reglas de negocio
 
@@ -126,7 +126,7 @@ La v2 se construye por **porciones verticales** sobre la rama `v2/api-react`:
 | RN-IND-02 | **Ingresos (S/)** = suma del `ServicePrice` de las citas en estado `Atendida` cuya fecha de inicio cae dentro del rango elegido. Las citas canceladas o programadas no suman. |
 | RN-IND-03 | Rangos disponibles: hoy, semana, mes y personalizado (fecha desde y hasta). Los límites del rango se calculan en hora de Lima. |
 | RN-IND-04 | La tasa de cancelación con 0 citas se muestra como 0 %. |
-| RN-EXP-01 | Exportación a PDF igual que la v1: resumen del rango + tabla de citas. |
+| RN-EXP-01 | Exportación a PDF igual que en el monolito original: resumen del rango + tabla de citas. |
 | RN-EXP-02 | Exportación a Excel (`.xlsx`, ClosedXML) con el mismo contenido que el PDF. Ambas respetan los filtros y el rango activos. |
 
 ### 4.7 WhatsApp
@@ -143,7 +143,7 @@ La v2 se construye por **porciones verticales** sobre la rama `v2/api-react`:
 | ID | Regla |
 |---|---|
 | RN-SEED-01 | La semilla es idempotente: si los datos ya existen, no se duplican ni se sobrescriben. |
-| RN-SEED-02 | Categorías (5) y servicios (14) provienen de la v1, con descripciones e imágenes optimizadas y precios de ejemplo coherentes en soles. Ver tabla en la sección 9. |
+| RN-SEED-02 | Categorías (5) y servicios (14) provienen del monolito original, con descripciones e imágenes optimizadas y precios de ejemplo coherentes en soles. Ver tabla en la sección 9. |
 | RN-SEED-03 | Se crean clientes ficticios y citas de ejemplo repartidas en varios meses y en los tres estados, para que el dashboard y los gráficos tengan datos realistas. Sin datos de clientes reales. |
 | RN-SEED-04 | Cuentas demo: `admin@demo.com` (rol `Admin`) y `cliente@demo.com` (rol `Cliente`), con contraseñas de demostración documentadas en el README y visibles en la pantalla de login. No se usan en un entorno real. |
 | RN-SEED-05 | Los feriados nacionales del Perú se cargan en la semilla de la porción 3. |
@@ -154,7 +154,7 @@ La v2 se construye por **porciones verticales** sobre la rama `v2/api-react`:
 
 - **RF-PUB-01 Inicio** — Portada con propuesta de valor, beneficios, servicios destacados, categorías, pasos de atención, historias de recuperación y llamada a la acción. El botón "Reservar cita" lleva al flujo de reserva (en la porción 1, al catálogo).
 - **RF-PUB-02 Servicios** — Catálogo con búsqueda por texto (con retardo de 350 ms), filtro por categoría y precio máximo (deslizador de S/ 30 a S/ 300; 300 equivale a "sin filtro"). Los filtros se reflejan en la URL para compartir enlaces. Muestra estados de carga, error con reintento y resultado vacío con opción de limpiar filtros.
-- **RF-PUB-03 Nosotros** — Contenido institucional de la v1 (quiénes somos, valores, visión, misión, enfoque, instalaciones y ubicación) con imágenes optimizadas.
+- **RF-PUB-03 Nosotros** — Contenido institucional del monolito original (quiénes somos, valores, visión, misión, enfoque, instalaciones y ubicación) con imágenes optimizadas.
 - **RF-PUB-04 Navegación y pie** — Menú con Inicio, Servicios, Nosotros y CTA "Reservar cita"; menú móvil accesible; pie con contacto, WhatsApp, redes sociales, navegación y ubicación. Página 404 para rutas desconocidas.
 - **RF-PUB-05 API pública** — `GET /api/health`, `GET /api/categories` y `GET /api/services?search=&categoryId=&maxPrice=`. Documentación OpenAPI/Scalar solo en desarrollo.
 
@@ -399,7 +399,7 @@ Los criterios usan el formato Dado / Cuando / Entonces y se traducen en tests au
 | Piedras calientes | Masajes y Técnicas Manuales | 90 |
 | Ventosas terapéuticas | Prevención y Bienestar Integral | 55 |
 
-Los nombres, descripciones e imágenes provienen de la v1; los precios son de ejemplo y se pueden ajustar desde el panel en la porción 4.
+Los nombres, descripciones e imágenes provienen del monolito original; los precios son de ejemplo y se pueden ajustar desde el panel en la porción 4.
 
 ### 9.3 Clientes, citas y cuentas demo (porciones 2–3)
 
@@ -417,7 +417,7 @@ Los nombres, descripciones e imágenes provienen de la v1; los precios son de ej
 | Concurrencia en la agenda | Se protege con una restricción única/transacción en base de datos; los tests de integración cubrirán dos reservas simultáneas de la misma franja. |
 | Correo real | En la demo desplegada SMTP puede no estar configurado; el remitente de desarrollo registra el enlace de recuperación en el log. En producción se configuran las credenciales SMTP por variables de entorno. |
 | Cuentas demo | Son públicas por diseño para que cualquiera pruebe la demo. No se deben reutilizar esas contraseñas en un entorno real. |
-| Datos de la v1 | Los textos e imágenes institucionales se reutilizan optimizados; no se copian datos personales de clientes. |
+| Datos del monolito original | Los textos e imágenes institucionales se reutilizan optimizados; no se copian datos personales de clientes. |
 
 ## 11. Trazabilidad con las porciones
 

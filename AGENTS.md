@@ -7,8 +7,8 @@ Las especificaciones funcionales están en `docs/funcional/`; aquí se define **
 
 FisioMarca es una aplicación de gestión para una clínica de fisioterapia (Lima, Perú): catálogo público de servicios, cuentas de clientes, reserva de citas y panel de administración con indicadores.
 
-- `main` contiene la **versión 1** (monolito ASP.NET Core MVC + MySQL). Es solo lectura: no se modifica.
-- `v2/api-react` (esta rama) contiene la **versión 2**: API REST + SPA con Clean Architecture. Todo el trabajo nuevo va aquí.
+- `main` es la línea principal del proyecto: API REST + SPA con Clean Architecture. Todo el trabajo nuevo parte de aquí.
+- El monolito ASP.NET Core MVC + MySQL que dio origen al proyecto vive en los primeros commits del historial (ver "Origen del proyecto" en el README). Esa parte del historial no se reescribe.
 
 ## Stack
 
@@ -26,7 +26,7 @@ Las dependencias apuntan siempre hacia dentro; nunca al revés.
 | `src/FisioMarca.Domain` | Entidades, enums y reglas de negocio puras | Nada |
 | `src/FisioMarca.Application` | Casos de uso, DTOs e interfaces (puertos) como `ICurrentUser` | Domain |
 | `src/FisioMarca.Infrastructure` | Implementaciones: EF Core/SQL Server, Identity, JWT, PDF, seed | Application, Domain |
-| `src/FisioMarca.Api` | Controladores delgados, validación de entrada, DI, Swagger | Application, Infrastructure |
+| `src/FisioMarca.Api` | Controladores delgados, validación de entrada, DI, documentación OpenAPI (Scalar) | Application, Infrastructure |
 | `tests/FisioMarca.Tests` | Tests unitarios, de integración y de arquitectura | Todos |
 
 Reglas concretas:
@@ -47,7 +47,7 @@ Desde la raíz del repositorio salvo que se indique otra cosa:
 - Frontend en local (http://localhost:5173): `cd frontend`, `npm install`, `npm run dev` (proxy `/api` → `http://localhost:5080`)
 - Solo base de datos en Docker (día a día): `docker compose up -d db`
 - Todo en Docker: `docker compose up --build` (web en http://localhost:8080, API en http://localhost:8081)
-- Migraciones (cuando exista `DbContext`): `dotnet ef migrations add <Nombre> --project src/FisioMarca.Infrastructure --startup-project src/FisioMarca.Api`
+- Migraciones: `dotnet ef migrations add <Nombre> --project src/FisioMarca.Infrastructure --startup-project src/FisioMarca.Api`
 
 ## Convenciones de código
 
@@ -66,7 +66,7 @@ Desde la raíz del repositorio salvo que se indique otra cosa:
 - Todo caso de uso que acceda a datos de un cliente comprueba propiedad (responder `404` si no es suyo).
 - Validación de entrada en todos los endpoints, CORS limitado al origen del frontend y rate limiting en login.
 - Sin secretos ni contraseñas reales en el repo: todo va en `.env` o user-secrets. Datos de ejemplo ficticios.
-- Swagger solo en Development. Sin stack traces en producción.
+- Documentación OpenAPI (Scalar) solo en Development. Sin stack traces en producción.
 
 ## Tests y verificación (obligatorio)
 
@@ -85,7 +85,7 @@ Desde la raíz del repositorio salvo que se indique otra cosa:
 
 ## Límites y proceso
 
-- No tocar `main`. Trabajar en `v2/api-react` con commits pequeños (Conventional Commits: `feat:`, `fix:`, `test:`, `chore:`, `docs:`).
+- Trabajar sobre `main` (o una rama corta por porción) con commits pequeños (Conventional Commits: `feat:`, `fix:`, `test:`, `chore:`, `docs:`). No reescribir historial ya publicado.
 - No añadir paquetes sin justificar y sin comprobar que son compatibles con .NET 10.
 - OAuth con Google/Microsoft está descartado por ahora.
 - Trabajar por porciones verticales: cada una atraviesa todas las capas y termina funcionando de punta a punta.

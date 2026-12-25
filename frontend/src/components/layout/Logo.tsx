@@ -5,7 +5,7 @@ interface LogoProps {
   inverted?: boolean
 }
 
-/** Marca tipográfica de FisioMarca (reemplaza al logo con brillo de la v1). */
+/** Marca tipográfica de FisioMarca (reemplaza al logo con brillo del sitio original). */
 export function Logo({ inverted = false }: LogoProps) {
   return (
     <Link

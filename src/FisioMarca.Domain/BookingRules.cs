@@ -1,7 +1,7 @@
 namespace FisioMarca.Domain;
 
 /// <summary>
-/// Reglas fijas de la agenda de la clínica en la v2.
+/// Reglas fijas de la agenda de la clínica.
 /// Se definen una sola vez aquí para que las usen los casos de uso y los tests.
 /// </summary>
 public static class BookingRules

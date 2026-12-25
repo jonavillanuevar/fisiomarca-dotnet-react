@@ -1,4 +1,4 @@
-# Guía de diseño — FisioMarca v2
+# Guía de diseño — FisioMarca
 
 Esta guía resume el lenguaje visual de la SPA. Los tokens están en `frontend/src/index.css` (Tailwind CSS v4, bloque `@theme`) y se usan directamente como utilidades (`bg-primary`, `text-ink`, `bg-teal/10`…).
 
@@ -106,7 +106,7 @@ Reutilizará los mismos tokens y patrones: encabezados con `SectionHeading`, tar
 
 ## 9. Imágenes
 
-- Origen: imágenes de la v1, optimizadas a **WebP** (calidad 76–80, ancho máximo 1600 px en el hero y 800 px en servicios).
+- Origen: imágenes del monolito original, optimizadas a **WebP** (calidad 76–80, ancho máximo 1600 px en el hero y 800 px en servicios).
 - Peso total actual: ~650 KB para 26 imágenes (antes ~5,5 MB).
 - Rutas públicas: `frontend/public/images/{home,services,stories,nosotros}/…`.
 - Carga diferida (`loading="lazy" decoding="async"`) salvo la imagen principal de la portada (`fetchPriority="high"`).
@@ -116,7 +116,7 @@ Reutilizará los mismos tokens y patrones: encabezados con `SectionHeading`, tar
 
 - Idioma: español de Perú; moneda `S/` (formateada como `S/ 80`, sin decimales si son cero).
 - Tono: cercano, claro y profesional; se evitan promesas médicas absolutas y cifras inventadas.
-- Textos institucionales e historias provienen de la v1; los datos de contacto son los de la clínica (Los Olivos, Lima; WhatsApp `+51 923 153 028`).
+- Textos institucionales e historias provienen del monolito original; los datos de contacto son los de la clínica (Los Olivos, Lima; WhatsApp `+51 923 153 028`).
 - Horario visible: lunes a viernes, 7:00 a.m. – 7:00 p.m.; sesiones de 45 minutos.
 
 ## 11. Mapa de archivos del frontend
