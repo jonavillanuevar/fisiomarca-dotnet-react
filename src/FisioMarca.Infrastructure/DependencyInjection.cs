@@ -157,8 +157,8 @@ public static class DependencyInjection
             Port = int.TryParse(configuration["Smtp:Port"], out var port) && port > 0 ? port : 587,
             User = configuration["Smtp:User"] ?? string.Empty,
             Password = configuration["Smtp:Password"] ?? string.Empty,
-            FromEmail = configuration["Smtp:FromEmail"] ?? "no-reply@fisiomarca.local",
-            FromName = configuration["Smtp:FromName"] ?? "FisioMarca",
+            FromEmail = configuration["Smtp:FromEmail"] ?? "no-reply@temple.local",
+            FromName = configuration["Smtp:FromName"] ?? "Temple",
             EnableSsl = !bool.TryParse(configuration["Smtp:EnableSsl"], out var enableSsl) || enableSsl
         };
 

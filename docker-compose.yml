@@ -62,8 +62,8 @@ services:
       Smtp__Port: "${SMTP_PORT:-587}"
       Smtp__User: "${SMTP_USER:-}"
       Smtp__Password: "${SMTP_PASSWORD:-}"
-      Smtp__FromEmail: "${SMTP_FROM_EMAIL:-no-reply@fisiomarca.local}"
-      Smtp__FromName: "${SMTP_FROM_NAME:-FisioMarca}"
+      Smtp__FromEmail: "${SMTP_FROM_EMAIL:-no-reply@temple.local}"
+      Smtp__FromName: "${SMTP_FROM_NAME:-Temple}"
     ports:
       # http://localhost:8081/api/health
       - "8081:8080"
