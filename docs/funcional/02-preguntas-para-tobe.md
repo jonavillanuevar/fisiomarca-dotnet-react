@@ -1,5 +1,7 @@
 # Cuestionario para definir el alcance de la v2 (TO-BE)
 
+> **Documento histórico.** Las preguntas fueron respondidas y las decisiones quedaron recogidas en [`03-especificacion-tobe.md`](03-especificacion-tobe.md). Se conserva este cuestionario como registro del proceso de análisis.
+
 Responde en el chat con el número de cada pregunta (con una frase basta). Si alguna no la tienes clara, dilo y te propongo yo una opción razonada para que la valides.
 
 ## A. Alcance general
