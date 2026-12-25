@@ -111,7 +111,9 @@ export function Navbar() {
                 ) : (
                   <UserRound className="h-4 w-4 text-aqua" aria-hidden="true" />
                 )}
-                {user.role === 'Admin' ? 'Panel' : 'Mi cuenta'}
+                <span className="max-w-[9rem] truncate xl:max-w-[14rem]" title={user.fullName}>
+                  {user.fullName}
+                </span>
               </Link>
 
               <button

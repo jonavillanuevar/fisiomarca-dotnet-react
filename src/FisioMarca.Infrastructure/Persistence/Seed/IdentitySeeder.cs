@@ -6,7 +6,7 @@ namespace FisioMarca.Infrastructure.Persistence.Seed;
 
 /// <summary>
 /// Semilla idempotente de roles y cuentas demo. Las contraseñas son públicas por diseño
-/// (solo para probar la demo) y están documentadas en el README y en la pantalla de login.
+/// (solo para probar la demo) y están documentadas en el README; la interfaz no las muestra.
 /// </summary>
 public static class IdentitySeeder
 {

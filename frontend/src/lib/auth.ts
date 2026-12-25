@@ -1,29 +1,5 @@
 import type { UserRole } from '../types/auth'
 
-/** Cuentas demo públicas (solo para probar la demo; también están en el README). */
-export const DEMO_ACCOUNTS = [
-  {
-    role: 'Cliente',
-    label: 'Cliente',
-    email: 'cliente@demo.com',
-    password: 'Cliente1234',
-    description: 'Gestiona tu perfil y, muy pronto, tus reservas.',
-  },
-  {
-    role: 'Admin',
-    label: 'Administrador',
-    email: 'admin@demo.com',
-    password: 'Admin1234',
-    description: 'Accede al panel de administración.',
-  },
-] as const satisfies ReadonlyArray<{
-  role: UserRole
-  label: string
-  email: string
-  password: string
-  description: string
-}>
-
 export const PASSWORD_HINT =
   'Mínimo 8 caracteres, con al menos una mayúscula, una minúscula y un dígito.'
 

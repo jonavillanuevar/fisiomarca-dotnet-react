@@ -46,7 +46,7 @@ El proyecto se construye por **porciones verticales**:
 | Indicadores | Los del monolito original más **Ingresos (S/)**: suma de `ServicePrice` de las citas `Atendida` del rango. |
 | Exportaciones | PDF (igual que en el monolito original: resumen + detalle) y Excel con ClosedXML. |
 | Páginas públicas | Inicio, Servicios y Nosotros, reutilizando textos e imágenes optimizadas del monolito original. |
-| Datos de ejemplo | Servicios reales del monolito original con precios coherentes, clientes y citas ficticias repartidas en meses y estados. Cuentas demo visibles en README/login. |
+| Datos de ejemplo | Servicios reales del monolito original con precios coherentes, clientes y citas ficticias repartidas en meses y estados. Cuentas demo documentadas en el README (no se muestran en la interfaz). |
 
 ## 4. Reglas de negocio
 
@@ -145,7 +145,7 @@ El proyecto se construye por **porciones verticales**:
 | RN-SEED-01 | La semilla es idempotente: si los datos ya existen, no se duplican ni se sobrescriben. |
 | RN-SEED-02 | Categorías (5) y servicios (14) provienen del monolito original, con descripciones e imágenes optimizadas y precios de ejemplo coherentes en soles. Ver tabla en la sección 9. |
 | RN-SEED-03 | Se crean clientes ficticios y citas de ejemplo repartidas en varios meses y en los tres estados, para que el dashboard y los gráficos tengan datos realistas. Sin datos de clientes reales. |
-| RN-SEED-04 | Cuentas demo: `admin@demo.com` (rol `Admin`) y `cliente@demo.com` (rol `Cliente`), con contraseñas de demostración documentadas en el README y visibles en la pantalla de login. No se usan en un entorno real. |
+| RN-SEED-04 | Cuentas demo: `admin@demo.com` (rol `Admin`) y `cliente@demo.com` (rol `Cliente`), con contraseñas de demostración documentadas en el README (no se muestran en la interfaz). No se usan en un entorno real. |
 | RN-SEED-05 | Los feriados nacionales del Perú se cargan en la semilla de la porción 3. |
 
 ## 5. Requisitos funcionales

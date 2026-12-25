@@ -74,7 +74,7 @@ Invoke-RestMethod "http://localhost:5080/api/services?search=masaje&maxPrice=70"
   - Rate limiting en login: máximo 5 intentos fallidos por minuto por IP + correo; al superarlo responde `429` con `Retry-After`.
   - Autorización: `/api/profile` exige sesión y siempre opera sobre el usuario del JWT; `/api/admin/*` exige rol `Admin` (un cliente recibe `403`).
 - **Frontend**
-  - `/login` (con cuentas demo para rellenar el formulario), `/registro`, `/recuperar-password`, `/restablecer-password`, `/mi-cuenta` (perfil y cambio de contraseña) y `/admin` (panel mínimo con verificación de rol hasta la porción 4).
+  - `/login`, `/registro`, `/recuperar-password`, `/restablecer-password`, `/mi-cuenta` (perfil y cambio de contraseña) y `/admin` (panel mínimo con verificación de rol hasta la porción 4). La interfaz no muestra cuentas demo; si necesitas entrar como demo, usa las credenciales documentadas más abajo.
   - La sesión se renueva al recargar la página; si el refresh falla, redirige a `/login`. Las rutas privadas están protegidas por sesión y rol.
 
 ### Endpoints de la porción 2
@@ -99,7 +99,7 @@ Invoke-RestMethod "http://localhost:5080/api/services?search=masaje&maxPrice=70"
 | Administrador | `admin@demo.com` | `Admin1234` |
 | Cliente | `cliente@demo.com` | `Cliente1234` |
 
-Son públicas por diseño para probar la demo, aparecen en la pantalla de login y se crean en la semilla al arrancar la API. No reutilices estas contraseñas en un entorno real.
+Son públicas por diseño para probar la demo, están documentadas aquí y se crean en la semilla al arrancar la API; la interfaz no las muestra. No reutilices estas contraseñas en un entorno real.
 
 ### Correo de recuperación en desarrollo
 

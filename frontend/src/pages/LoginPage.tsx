@@ -1,4 +1,4 @@
-import { ArrowRight, KeyRound, ShieldCheck, UserRound } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { AuthCard } from '../components/auth/AuthCard'
@@ -8,13 +8,7 @@ import { FormAlert } from '../components/auth/FormAlert'
 import { TextField } from '../components/auth/TextField'
 import { ButtonIcon } from '../components/ui/Button'
 import { useAuth } from '../context/auth-context'
-import {
-  clearAuthFlash,
-  DEMO_ACCOUNTS,
-  homePathForRole,
-  readAuthFlash,
-  type AuthFlash,
-} from '../lib/auth'
+import { clearAuthFlash, homePathForRole, readAuthFlash, type AuthFlash } from '../lib/auth'
 import { ApiError } from '../lib/authApi'
 
 interface LoginLocationState {
@@ -81,13 +75,6 @@ export function LoginPage() {
       setFormError(error instanceof ApiError ? error.message : 'No se pudo iniciar sesión. Inténtalo de nuevo.')
       setSubmitting(false)
     }
-  }
-
-  function fillDemoAccount(demoEmail: string, demoPassword: string) {
-    setEmail(demoEmail)
-    setPassword(demoPassword)
-    setFieldErrors({})
-    setFormError(null)
   }
 
   return (
@@ -177,54 +164,6 @@ export function LoginPage() {
             Crear una cuenta
           </Link>
         </p>
-
-        <div className="mt-7 rounded-2xl border border-ink/[0.08] bg-mist/70 p-4 sm:p-5">
-          <div className="flex items-start gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-white">
-              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-sm font-extrabold tracking-[-0.01em] text-ink">Cuentas demo</p>
-              <p className="mt-1 text-xs leading-relaxed text-ink/60">
-                Datos ficticios para probar la aplicación. Pulsa una cuenta para completar el
-                formulario.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
-            {DEMO_ACCOUNTS.map((account) => (
-              <button
-                key={account.role}
-                type="button"
-                onClick={() => fillDemoAccount(account.email, account.password)}
-                aria-label={`Usar cuenta demo ${account.label}`}
-                className="group rounded-xl border border-ink/10 bg-white p-3 text-left transition hover:border-ocean/40 hover:shadow-[3px_3px_0_0_#c7d9e1]"
-              >
-                <span className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-ocean">
-                    {account.role === 'Admin' ? (
-                      <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : (
-                      <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                    {account.label}
-                  </span>
-                  <span className="rounded-lg bg-ink px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-aqua transition group-hover:bg-ocean group-hover:text-white">
-                    Usar
-                  </span>
-                </span>
-                <span className="mt-2 block truncate font-mono text-[11px] text-ink/65">
-                  {account.email}
-                </span>
-                <span className="block font-mono text-[11px] text-ink/45">{account.password}</span>
-                <span className="mt-1.5 block text-[11px] leading-snug text-ink/50">
-                  {account.description}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
       </AuthCard>
     </>
   )
