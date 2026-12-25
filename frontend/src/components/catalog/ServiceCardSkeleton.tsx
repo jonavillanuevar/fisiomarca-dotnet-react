@@ -1,21 +1,18 @@
-/** Esqueleto que se muestra mientras carga el catálogo. */
+/** Esqueleto con la forma de la tarjeta original de servicio. */
 export function ServiceCardSkeleton() {
   return (
-    <div
-      className="flex h-full flex-col overflow-hidden rounded-[3px] border border-ink/15 bg-white"
-      aria-hidden="true"
-    >
-      <div className="relative aspect-[4/3] animate-pulse border-b border-ink/10 bg-ink/[0.07]">
-        <div className="absolute left-3 top-3 h-6 w-24 rounded-[2px] bg-ink/15" />
-        <div className="absolute bottom-3 left-3 h-9 w-24 rounded-[2px] bg-paper" />
+    <div className="svc-card" aria-hidden="true">
+      <div className="svc-imgwrap">
+        <div className="h-[200px] w-full animate-pulse rounded-[18px] bg-[#e3ecfa]" />
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">
-        <div className="h-3 w-32 animate-pulse rounded-[2px] bg-ink/[0.07]" />
-        <div className="h-5 w-2/3 animate-pulse rounded-[2px] bg-ink/[0.07]" />
-        <div className="h-3.5 w-full animate-pulse rounded-[2px] bg-ink/[0.07]" />
-        <div className="h-3.5 w-5/6 animate-pulse rounded-[2px] bg-ink/[0.07]" />
-        <div className="mt-auto pt-5">
-          <div className="h-9 w-full animate-pulse rounded-[2px] bg-ink/[0.07]" />
+      <div className="svc-body">
+        <div className="mb-3 h-5 w-2/3 animate-pulse rounded-md bg-[#e8eef7]" />
+        <div className="mb-2 h-3.5 w-full animate-pulse rounded-md bg-[#eef2f7]" />
+        <div className="mb-2 h-3.5 w-5/6 animate-pulse rounded-md bg-[#eef2f7]" />
+        <div className="mb-2 h-3.5 w-2/3 animate-pulse rounded-md bg-[#eef2f7]" />
+        <div className="svc-bottom">
+          <div className="h-7 w-24 animate-pulse rounded-md bg-[#e8eef7]" />
+          <div className="h-11 w-full animate-pulse rounded-[14px] bg-[#e3ecfa]" />
         </div>
       </div>
     </div>

@@ -4,16 +4,18 @@ import { Navbar } from './Navbar'
 
 export function Layout() {
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip bg-mist">
+    <div className="fm-page">
       <a
         href="#contenido"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[2px] focus:bg-ink focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-aqua"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[1100] focus:rounded-[10px] focus:bg-[#0d6efd] focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white"
       >
         Saltar al contenido
       </a>
       <Navbar />
-      <main id="contenido" className="flex-1">
-        <Outlet />
+      <main id="contenido" className="fm-main">
+        <div className="fm-container">
+          <Outlet />
+        </div>
       </main>
       <Footer />
     </div>

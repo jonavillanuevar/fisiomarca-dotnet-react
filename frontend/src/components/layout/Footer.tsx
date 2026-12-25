@@ -1,9 +1,7 @@
-import { Clock3, ExternalLink, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { MessageCircle, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { CLINIC, whatsAppUrl, WHATSAPP_GENERAL_MESSAGE } from '../../lib/constants'
-import { ButtonIcon } from '../ui/Button'
 import { FacebookIcon, InstagramIcon, TikTokIcon } from '../ui/SocialIcons'
-import { Logo } from './Logo'
 
 const socialLinks = [
   { href: CLINIC.instagram, label: 'Instagram', Icon: InstagramIcon },
@@ -11,140 +9,109 @@ const socialLinks = [
   { href: CLINIC.tiktok, label: 'TikTok', Icon: TikTokIcon },
 ]
 
-const navLinks = [
-  { to: '/', label: 'Inicio' },
-  { to: '/servicios', label: 'Servicios' },
-  { to: '/nosotros', label: 'Nosotros' },
-]
-
 const currentYear = new Date().getFullYear()
 
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-ink text-paper">
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-aqua" />
-      <div aria-hidden="true" className="bg-grid-dark pointer-events-none absolute inset-0" />
-
-      <div className="relative mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8 lg:pt-20">
-        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-4">
-            <Logo inverted />
-            <p className="mt-5 max-w-xs text-sm leading-relaxed text-paper/60">
-              Rehabilitación, bienestar y terapia personalizada. Reserva tu sesión y recupérate con
-              seguridad.
-            </p>
-            <div className="mt-6 flex gap-2">
-              {socialLinks.map(({ href, label, Icon }) => (
+    <footer className="fm-footer">
+      <div className="fm-container fm-footer-inner">
+        <div className="fm-footer-grid">
+          {/* Columna 1: marca y contacto */}
+          <div>
+            <div className="fm-footer-col">
+              <div className="fm-footer-brand">FisioMarca</div>
+              <p className="fm-footer-text">
+                Rehabilitación, bienestar y terapia personalizada.
+                <br />
+                Reserva tu sesión y recupérate con seguridad.
+              </p>
+              <div className="fm-footer-title">Contáctanos</div>
+              <div className="fm-contact">
+                <a className="fm-contact-item" href={CLINIC.phoneHref} aria-label="Llamar a FisioMarca">
+                  <span className="fm-ic" aria-hidden="true">
+                    <Phone />
+                  </span>
+                  <span className="fm-contact-text">{CLINIC.phoneDisplay}</span>
+                </a>
                 <a
-                  key={label}
-                  href={href}
+                  className="fm-contact-item"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`${label} de Temple`}
-                  className="grid h-10 w-10 place-items-center rounded-[2px] border border-paper/20 text-paper/80 transition duration-200 hover:border-aqua hover:bg-aqua hover:text-ink"
+                  href={whatsAppUrl(WHATSAPP_GENERAL_MESSAGE)}
+                  aria-label="Escribir por WhatsApp"
                 >
-                  <Icon className="h-[18px] w-[18px]" />
+                  <span className="fm-ic" aria-hidden="true">
+                    <MessageCircle />
+                  </span>
+                  <span className="fm-contact-text">WhatsApp</span>
+                  <span className="fm-arrow" aria-hidden="true">
+                    →
+                  </span>
                 </a>
-              ))}
+              </div>
             </div>
           </div>
 
-          <div className="lg:col-span-3">
-            <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-aqua">
-              Contacto
-            </h2>
-            <ul className="mt-5 space-y-4 text-sm text-paper/65">
-              <li>
-                <a
-                  href={CLINIC.phoneHref}
-                  className="group inline-flex items-center gap-3 transition hover:text-paper"
-                >
-                  <span className="grid h-9 w-9 place-items-center rounded-[2px] border border-paper/15 text-aqua transition group-hover:border-aqua">
-                    <Phone className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  {CLINIC.phoneDisplay}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={whatsAppUrl(WHATSAPP_GENERAL_MESSAGE)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-3 transition hover:text-paper"
-                >
-                  <span className="grid h-9 w-9 place-items-center rounded-[2px] border border-paper/15 text-aqua transition group-hover:border-aqua">
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  WhatsApp {CLINIC.whatsappDisplay}
-                </a>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[2px] border border-paper/15 text-aqua">
-                  <Clock3 className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <span className="pt-1.5">
-                  {CLINIC.schedule}
-                  <br />
-                  {CLINIC.sessionDuration}
-                </span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="lg:col-span-2">
-            <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-aqua">
-              Navegación
-            </h2>
-            <ul className="mt-5 space-y-3.5 text-sm text-paper/65">
-              {navLinks.map((link) => (
-                <li key={link.to}>
-                  <Link
-                    to={link.to}
-                    className="inline-flex items-center gap-2 transition hover:text-paper"
+          {/* Columna 2: redes y enlaces */}
+          <div>
+            <div className="fm-footer-col fm-mid">
+              <div className="fm-footer-title">Síguenos</div>
+              <div className="fm-footer-social">
+                {socialLinks.map(({ href, label, Icon }) => (
+                  <a
+                    key={label}
+                    className="fm-social-btn"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href={href}
+                    aria-label={label}
                   >
-                    <span aria-hidden="true" className="h-px w-3 bg-aqua" />
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                    <Icon />
+                  </a>
+                ))}
+              </div>
+              <div className="fm-mini-links">
+                <Link to="/">Inicio</Link>
+                <span className="fm-dot">•</span>
+                <Link to="/servicios">Servicios</Link>
+                <span className="fm-dot">•</span>
+                <Link to="/nosotros">Nosotros</Link>
+              </div>
+            </div>
           </div>
 
-          <div className="lg:col-span-3">
-            <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-aqua">
-              Ubicación
-            </h2>
-            <p className="mt-5 flex items-start gap-3 text-sm text-paper/65">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[2px] border border-paper/15 text-aqua">
-                <MapPin className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span className="pt-1.5">{CLINIC.address}</span>
-            </p>
-            <a
-              href={CLINIC.mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-on-dark btn-sm mt-5"
-            >
-              Ver en Google Maps
-              <ButtonIcon>
-                <ExternalLink className="h-4 w-4" />
-              </ButtonIcon>
-            </a>
+          {/* Columna 3: mapa */}
+          <div>
+            <div className="fm-footer-col">
+              <div className="fm-mapcard">
+                <div className="fm-maphead">
+                  <div className="fm-footer-title m-0">Ubicación</div>
+                  <a
+                    className="fm-maplink"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href={CLINIC.mapsUrl}
+                    aria-label="Ver en Google Maps"
+                  >
+                    Ver en Google Maps →
+                  </a>
+                </div>
+                <div className="fm-mapratio">
+                  <iframe
+                    title="Mapa FisioMarca"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    src="https://www.google.com/maps?q=Los%20Olivos%20Lima%20Peru&z=14&output=embed"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Marca de agua tipográfica: el pie "grande" editorial. */}
-        <p
-          aria-hidden="true"
-          className="pointer-events-none relative mt-14 select-none text-center font-display text-[16.5vw] font-extrabold uppercase leading-[0.78] tracking-[-0.055em] text-paper/[0.07] [font-stretch:118%] lg:text-[12.5rem]"
-        >
-          Temple
-        </p>
-
-        <div className="relative flex flex-col gap-2 border-t border-paper/15 py-6 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-paper/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {currentYear} Temple. Todos los derechos reservados.</p>
-          <p>Fisioterapia y rehabilitación · Los Olivos, Lima.</p>
+        <div className="fm-hr" />
+        <div className="fm-bottom">
+          <div>© {currentYear} FisioMarca. Todos los derechos reservados.</div>
         </div>
       </div>
     </footer>

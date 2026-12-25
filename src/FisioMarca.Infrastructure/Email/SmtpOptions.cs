@@ -11,9 +11,9 @@ public sealed class SmtpOptions
 
     public string Password { get; init; } = string.Empty;
 
-    public string FromEmail { get; init; } = "no-reply@temple.local";
+    public string FromEmail { get; init; } = "no-reply@fisiomarca.local";
 
-    public string FromName { get; init; } = "Temple";
+    public string FromName { get; init; } = "FisioMarca";
 
     public bool EnableSsl { get; init; } = true;
 }

@@ -373,16 +373,16 @@ public sealed class AccountService
         var safeName = WebUtility.HtmlEncode(fullName);
         var safeLink = WebUtility.HtmlEncode(resetLink);
 
-        const string subject = "Restablece tu contraseña — Temple";
+        const string subject = "Restablece tu contraseña — FisioMarca";
         var textBody =
             $"Hola {fullName}:\n\n" +
-            "Recibimos una solicitud para restablecer la contraseña de tu cuenta en Temple.\n" +
+            "Recibimos una solicitud para restablecer la contraseña de tu cuenta en FisioMarca.\n" +
             $"Abre este enlace para crear una contraseña nueva (válido por 2 horas):\n{resetLink}\n\n" +
             "Si no solicitaste este cambio, puedes ignorar este correo.\n";
 
         var htmlBody =
             "<p>Hola " + safeName + ":</p>" +
-            "<p>Recibimos una solicitud para restablecer la contraseña de tu cuenta en Temple.</p>" +
+            "<p>Recibimos una solicitud para restablecer la contraseña de tu cuenta en FisioMarca.</p>" +
             $"<p><a href=\"{safeLink}\">Crear una contraseña nueva</a> (válido por 2 horas).</p>" +
             "<p>Si no solicitaste este cambio, puedes ignorar este correo.</p>";
 
