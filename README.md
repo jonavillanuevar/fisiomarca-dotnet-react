@@ -1,7 +1,9 @@
-# FisioMarca
+# Temple
 
-Aplicación de gestión para una clínica de fisioterapia (Lima, Perú): catálogo de servicios, cuentas de clientes, reserva de citas y panel de administración con indicadores.
+Web del centro de fisioterapia y rehabilitación **Temple** (Los Olivos, Lima): catálogo de servicios, cuentas de clientes, reserva de citas y panel de administración con indicadores.
 
+> **Marca y código:** la interfaz usa la identidad **Temple** y la piel visual Ruta B (ver [`docs/design.md`](docs/design.md)). Los nombres técnicos de la solución, ensamblados, base de datos y cookie de refresh conservan `FisioMarca` en esta etapa.
+>
 > **Estado actual: Porción 2 completada** — sitio público y catálogo, más cuentas y seguridad con ASP.NET Core Identity, JWT, refresh token en cookie `HttpOnly`, roles, perfil y recuperación de contraseña. Las funcionalidades se construyen por porciones verticales; ver el [roadmap](#roadmap).
 
 ## Origen del proyecto
