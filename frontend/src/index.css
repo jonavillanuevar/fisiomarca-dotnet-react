@@ -247,48 +247,25 @@
     padding: 0.35rem 1.65rem 0.35rem 0.35rem;
   }
 
-  /* Acción principal: coral plano + etiqueta tinta + slab tinta con flecha coral. */
+  /* Acción principal en fondos claros: océano plano + etiqueta blanca + slab tinta con flecha aqua. */
   .btn-primary {
-    color: var(--color-ink);
-    background-color: var(--color-coral);
-  }
-
-  .btn-primary .btn-icon {
-    color: var(--color-coral);
-    background-color: var(--color-ink);
-  }
-
-  .btn-primary:hover {
-    --btn-shadow: var(--color-coral);
-
-    color: var(--color-coral);
-    background-color: var(--color-ink);
-  }
-
-  .btn-primary:hover .btn-icon {
-    color: var(--color-ink);
-    background-color: var(--color-coral);
-  }
-
-  /* Acción afirmativa secundaria: océano plano con slab tinta. */
-  .btn-ocean {
     color: #fff;
     background-color: var(--color-ocean);
   }
 
-  .btn-ocean .btn-icon {
+  .btn-primary .btn-icon {
     color: var(--color-aqua);
     background-color: var(--color-ink);
   }
 
-  .btn-ocean:hover {
+  .btn-primary:hover {
     --btn-shadow: var(--color-teal);
 
     color: var(--color-aqua);
     background-color: var(--color-ink);
   }
 
-  .btn-ocean:hover .btn-icon {
+  .btn-primary:hover .btn-icon {
     color: var(--color-ink);
     background-color: var(--color-aqua);
   }
@@ -335,7 +312,7 @@
   }
 
   .btn-outline:hover {
-    --btn-shadow: var(--color-coral);
+    --btn-shadow: var(--color-teal);
 
     color: #fff;
     background-color: var(--color-ink);
@@ -344,35 +321,24 @@
 
   .btn-outline:hover .btn-icon {
     color: var(--color-ink);
-    background-color: var(--color-coral);
+    background-color: var(--color-aqua);
   }
 
-  /* Sobre secciones oscuras la sombra dura es tonal (nunca mezcla coral con aqua):
-     el primario usa coral profundo y su hover se vuelve blanco para despegarse del fondo. */
+  /* Sobre secciones oscuras el primario usa el teal de la paleta con sombra teal profundo
+     y conserva el hover tinta + aqua; el borde claro lo separa del fondo. */
   :is([class*="bg-night"], [data-surface="dark"]) .btn-primary {
-    --btn-shadow: #c2472d;
+    --btn-shadow: #075a6c;
 
+    color: var(--color-ink);
+    background-color: var(--color-teal);
     border-color: rgb(255 255 255 / 0.18);
   }
 
   :is([class*="bg-night"], [data-surface="dark"]) .btn-primary:hover {
-    --btn-shadow: #c2472d;
-
-    color: var(--color-ink);
-    background-color: #fff;
-    border-color: #fff;
-  }
-
-  /* El botón océano usa teal profundo en oscuro para no introducir un segundo acento verde. */
-  :is([class*="bg-night"], [data-surface="dark"]) .btn-ocean {
     --btn-shadow: #075a6c;
 
-    border-color: rgb(255 255 255 / 0.18);
-  }
-
-  :is([class*="bg-night"], [data-surface="dark"]) .btn-ocean:hover {
-    --btn-shadow: #075a6c;
-
+    color: var(--color-aqua);
+    background-color: var(--color-ink);
     border-color: rgb(255 255 255 / 0.3);
   }
 

@@ -22,7 +22,7 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
         </p>
         <p className="mt-1.5 text-sm text-ink/60">{message}</p>
       </div>
-      <button type="button" onClick={onRetry} className="btn btn-ocean btn-sm">
+      <button type="button" onClick={onRetry} className="btn btn-primary btn-sm">
         <ButtonIcon>
           <RefreshCw className="h-4 w-4" />
         </ButtonIcon>
