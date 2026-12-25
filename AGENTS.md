@@ -42,8 +42,8 @@ Reglas concretas:
 Desde la raíz del repositorio salvo que se indique otra cosa:
 
 - Compilar: `dotnet build FisioMarca.sln`
-- Tests: `dotnet test FisioMarca.sln`
-- API en local (http://localhost:5080): `dotnet run --project src/FisioMarca.Api`
+- Tests: `dotnet test FisioMarca.sln` (los de integración levantan SQL Server 2025 con Testcontainers; Docker debe estar en marcha)
+- API en local (http://localhost:5080, docs en `/scalar/v1`): `dotnet run --project src/FisioMarca.Api` (requiere `ConnectionStrings:DefaultConnection` en user-secrets)
 - Frontend en local (http://localhost:5173): `cd frontend`, `npm install`, `npm run dev` (proxy `/api` → `http://localhost:5080`)
 - Solo base de datos en Docker (día a día): `docker compose up -d db`
 - Todo en Docker: `docker compose up --build` (web en http://localhost:8080, API en http://localhost:8081)
