@@ -1,18 +1,76 @@
 @import "tailwindcss";
 
 /*
- * Tokens de diseño de FisioMarca (ver docs/design.md).
+ * Sistema de diseño de FisioMarca (ver docs/design.md).
  * En Tailwind v4 cada variable de @theme genera utilidades (bg-primary, text-ink, etc.).
  */
 @theme {
   --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
 
-  --color-ink: #0f2233;
+  --color-ink: #071826;
+  --color-night: #04101a;
   --color-primary: #0b6e8f;
   --color-primary-dark: #08556f;
+  --color-ocean: #0c7e96;
   --color-teal: #19b3a6;
+  --color-aqua: #5eead4;
   --color-coral: #ff7a59;
-  --color-mist: #f6fafb;
+  --color-ember: #ffb36b;
+  --color-mist: #f3f8fa;
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-float-slow: float 8s ease-in-out infinite;
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-aurora: aurora 18s ease-in-out infinite alternate;
+  --animate-turn: turn 26s linear infinite;
+  --animate-pulse-dot: pulse-dot 2.4s ease-out infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes aurora {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, -3%, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(-3%, 4%, 0) scale(0.96);
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-dot {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  80%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
 }
 
 @layer base {
@@ -25,11 +83,322 @@
   }
 
   ::selection {
-    @apply bg-teal/25 text-ink;
+    @apply bg-aqua/40 text-ink;
   }
 
+  /* Foco en dos tonos: océano sobre fondos claros, aqua sobre secciones oscuras. */
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-teal;
+    @apply outline-2 outline-offset-2 outline-ocean;
+  }
+
+  [class*="bg-night"] :focus-visible {
+    @apply outline-aqua;
+  }
+}
+
+/* ---------- Utilidades propias ---------- */
+
+/* Texto con degradado aqua → celeste → ember para fondos oscuros. */
+@utility text-accent-light {
+  background-image: linear-gradient(100deg, #5eead4 0%, #7dd3fc 46%, #ffb38a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Retícula tenue que se difumina hacia los bordes (fondos oscuros). */
+@utility bg-grid-fade {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.055) 1px, transparent 1px);
+  background-size: 58px 58px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 40%, #000 15%, transparent 78%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 40%, #000 15%, transparent 78%);
+}
+
+/* Puntos tenues para secciones claras. */
+@utility bg-dots-light {
+  background-image: radial-gradient(rgb(7 24 38 / 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 10%, transparent 75%);
+}
+
+/* Tarjeta de vidrio: se usa con moderación (chips flotantes y barra de navegación). */
+@utility glass {
+  background-color: rgb(255 255 255 / 0.07);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
+    0 24px 48px -20px rgb(0 0 0 / 0.55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer components {
+  /* ---------- Botones ----------
+   * Forma: rectángulo redondeado (rounded-2xl), nunca píldora.
+   * Efecto: degradado + luz interior + resplandor de color y un brillo que barre el botón al pasar el cursor.
+   * El icono va en un chip translúcido que se desliza en la dirección de la acción.
+   */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    overflow: hidden;
+    border: 0;
+    border-radius: 1rem;
+    padding: 0.8rem 0.8rem 0.8rem 1.3rem;
+    font-size: 0.925rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s ease,
+      background-color 0.3s ease,
+      color 0.3s ease,
+      filter 0.3s ease;
+  }
+
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: -40% -20%;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      rgb(255 255 255 / 0.38) 50%,
+      transparent 65%
+    );
+    transform: translateX(-70%) skewX(-12deg);
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn:hover::before {
+    transform: translateX(70%) skewX(-12deg);
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .btn-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.95rem;
+    height: 1.95rem;
+    border-radius: 0.7rem;
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.3s ease;
+  }
+
+  .btn:hover .btn-icon {
+    transform: translateX(3px);
+  }
+
+  .btn-icon-left:hover .btn-icon {
+    transform: translateX(-3px);
+  }
+
+  .btn-sm {
+    gap: 0.45rem;
+    border-radius: 0.85rem;
+    padding: 0.5rem 0.55rem 0.5rem 0.95rem;
+    font-size: 0.8125rem;
+  }
+
+  .btn-sm .btn-icon {
+    width: 1.55rem;
+    height: 1.55rem;
+    border-radius: 0.55rem;
+  }
+
+  .btn-lg {
+    gap: 0.7rem;
+    border-radius: 1.15rem;
+    padding: 0.95rem 1.05rem 0.95rem 1.55rem;
+    font-size: 1rem;
+  }
+
+  .btn-lg .btn-icon {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 0.8rem;
+  }
+
+  /* Acción principal (reservar): coral → ámbar con texto oscuro. */
+  .btn-ember {
+    color: #06141f;
+    background-image: linear-gradient(115deg, #ff6b4a 0%, #ff8e55 48%, #ffbe6b 100%);
+    box-shadow:
+      0 16px 36px -14px rgb(255 107 74 / 0.65),
+      inset 0 1px 0 rgb(255 255 255 / 0.45);
+  }
+
+  .btn-ember:hover {
+    filter: saturate(1.06);
+    box-shadow:
+      0 22px 46px -14px rgb(255 107 74 / 0.8),
+      inset 0 1px 0 rgb(255 255 255 / 0.55);
+  }
+
+  .btn-ember .btn-icon {
+    color: #06141f;
+    background-color: rgb(6 20 31 / 0.14);
+  }
+
+  /* Acción afirmativa secundaria: azul profundo → océano con texto blanco. */
+  .btn-ocean {
+    color: #fff;
+    background-image: linear-gradient(115deg, #093f63 0%, #0b6e8f 48%, #0c7e96 100%);
+    box-shadow:
+      0 16px 36px -14px rgb(11 110 143 / 0.7),
+      inset 0 1px 0 rgb(255 255 255 / 0.22);
+  }
+
+  .btn-ocean:hover {
+    filter: saturate(1.08);
+    box-shadow:
+      0 22px 46px -14px rgb(12 126 150 / 0.8),
+      inset 0 1px 0 rgb(255 255 255 / 0.3);
+  }
+
+  .btn-ocean .btn-icon {
+    color: #fff;
+    background-color: rgb(255 255 255 / 0.18);
+  }
+
+  /* Botón de vidrio para fondos oscuros. */
+  .btn-glass {
+    color: #fff;
+    background-color: rgb(255 255 255 / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  .btn-glass:hover {
+    background-color: rgb(255 255 255 / 0.12);
+    box-shadow:
+      inset 0 0 0 1px rgb(94 234 212 / 0.45),
+      0 18px 36px -18px rgb(0 0 0 / 0.7);
+  }
+
+  .btn-glass .btn-icon {
+    color: #5eead4;
+    background-color: rgb(25 179 166 / 0.25);
+  }
+
+  /* Botón claro con borde fino para fondos claros. */
+  .btn-outline {
+    color: var(--color-ink);
+    background-color: #fff;
+    box-shadow:
+      inset 0 0 0 1px rgb(7 24 38 / 0.1),
+      0 8px 20px -14px rgb(7 24 38 / 0.35);
+  }
+
+  .btn-outline:hover {
+    color: var(--color-primary);
+    box-shadow:
+      inset 0 0 0 1px rgb(12 126 150 / 0.45),
+      0 14px 28px -16px rgb(12 126 150 / 0.45);
+  }
+
+  .btn-outline .btn-icon {
+    color: var(--color-primary);
+    background-color: rgb(12 126 150 / 0.1);
+  }
+
+  /* ---------- Deslizador de precio ---------- */
+  .range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 1.75rem;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .range::-webkit-slider-runnable-track {
+    height: 0.5rem;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      var(--color-primary) 0%,
+      var(--color-teal) var(--fill, 50%),
+      rgb(7 24 38 / 0.1) var(--fill, 50%)
+    );
+  }
+
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-top: -0.4375rem;
+    border: 3px solid var(--color-ocean);
+    border-radius: 0.6rem;
+    background: #fff;
+    box-shadow: 0 6px 16px -4px rgb(12 126 150 / 0.65);
+    transition: transform 0.2s ease;
+  }
+
+  .range:hover::-webkit-slider-thumb,
+  .range:active::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+
+  .range::-moz-range-track {
+    height: 0.5rem;
+    border-radius: 999px;
+    background: rgb(7 24 38 / 0.1);
+  }
+
+  .range::-moz-range-progress {
+    height: 0.5rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-teal));
+  }
+
+  .range::-moz-range-thumb {
+    width: 1.375rem;
+    height: 1.375rem;
+    border: 3px solid var(--color-ocean);
+    border-radius: 0.6rem;
+    background: #fff;
+    box-shadow: 0 6px 16px -4px rgb(12 126 150 / 0.65);
+  }
+
+  /* ---------- Cinta de especialidades ---------- */
+  .marquee:hover .animate-marquee {
+    animation-play-state: paused;
   }
 }
 
@@ -45,5 +414,10 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .marquee .animate-marquee {
+    animation: none !important;
+    transform: none !important;
   }
 }

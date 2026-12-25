@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 
 interface SectionHeadingProps {
   eyebrow: string
-  title: string
+  /** Admite JSX para resaltar una palabra con la serif de acento: `<em className="font-display font-normal italic text-primary">...</em>` */
+  title: ReactNode
   description?: string
   align?: 'left' | 'center'
   action?: ReactNode
@@ -27,14 +28,18 @@ export function SectionHeading({
     >
       <div className={`max-w-2xl ${centered ? 'mx-auto' : ''}`}>
         <p
-          className={`text-xs font-bold uppercase tracking-[0.2em] ${
-            dark ? 'text-teal' : 'text-primary'
+          className={`inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] ${
+            dark ? 'text-aqua' : 'text-ocean'
           }`}
         >
+          <span
+            aria-hidden="true"
+            className="h-px w-7 bg-gradient-to-r from-teal to-coral"
+          />
           {eyebrow}
         </p>
         <h2
-          className={`mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl ${
+          className={`mt-4 text-3xl font-extrabold leading-[1.04] tracking-[-0.035em] sm:text-4xl lg:text-[2.85rem] ${
             dark ? 'text-white' : 'text-ink'
           }`}
         >
@@ -42,8 +47,8 @@ export function SectionHeading({
         </h2>
         {description && (
           <p
-            className={`mt-4 text-base leading-relaxed ${
-              dark ? 'text-white/65' : 'text-ink/65'
+            className={`mt-4 text-base leading-relaxed sm:text-lg ${
+              dark ? 'text-white/60' : 'text-ink/60'
             }`}
           >
             {description}
