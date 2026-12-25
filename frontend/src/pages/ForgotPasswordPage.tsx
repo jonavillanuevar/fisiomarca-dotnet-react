@@ -58,7 +58,7 @@ export function ForgotPasswordPage() {
         title={
           <>
             ¿Olvidaste tu{' '}
-            <em className="block font-display text-[1.1em] font-normal italic leading-[0.95] tracking-[-0.01em] text-aqua">contraseña?</em>
+            <em className="mt-2 inline-block bg-aqua px-2 pb-1.5 pt-0.5 text-[0.82em] not-italic leading-[0.95] text-ink">contraseña?</em>
           </>
         }
         description="Escribe tu correo y, si tienes una cuenta, te enviaremos un enlace para crear una contraseña nueva."
@@ -67,19 +67,19 @@ export function ForgotPasswordPage() {
       <AuthCard>
         {sentMessage ? (
           <div>
-            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-aqua text-ink shadow-[4px_4px_0_0_#0b6e8f]">
+            <span className="grid h-14 w-14 place-items-center rounded-[2px] bg-aqua text-ink shadow-[4px_4px_0_0_#07131c]">
               <MailCheck className="h-6 w-6" aria-hidden="true" />
             </span>
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-ocean">
+            <p className="mt-5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink">
               Revisa tu correo
             </p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl">
+            <h2 className="mt-2 font-display text-2xl font-extrabold uppercase tracking-[-0.03em] text-ink [font-stretch:90%] sm:text-3xl">
               Enlace enviado
             </h2>
             <div className="mt-5">
               <FormAlert tone="success">{sentMessage}</FormAlert>
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-ink/60">
+            <p className="mt-4 text-sm leading-relaxed text-ink/65">
               El enlace vence en 2 horas y solo se puede usar una vez. Si no lo encuentras, revisa
               tu carpeta de spam o correo no deseado.
             </p>
@@ -101,11 +101,13 @@ export function ForgotPasswordPage() {
           </div>
         ) : (
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-ocean">Recuperar contraseña</p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink">
+              Recuperar contraseña
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-extrabold uppercase tracking-[-0.03em] text-ink [font-stretch:90%] sm:text-3xl">
               Te enviaremos un enlace
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink/60">
+            <p className="mt-2 text-sm leading-relaxed text-ink/65">
               Ingresa el correo con el que creaste tu cuenta.
             </p>
 
@@ -140,8 +142,8 @@ export function ForgotPasswordPage() {
               </button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-ink/60">
-              <Link to="/login" className="font-bold text-ocean transition hover:text-primary">
+            <p className="mt-6 text-center text-sm text-ink/65">
+              <Link to="/login" className="font-bold text-ink underline decoration-aqua decoration-2 underline-offset-4 transition hover:text-ink/70">
                 Volver a iniciar sesión
               </Link>
             </p>

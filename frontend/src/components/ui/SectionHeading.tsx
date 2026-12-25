@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 interface SectionHeadingProps {
   eyebrow: string
-  /** Admite JSX para resaltar una palabra con la serif de acento: `<em className="font-display font-normal italic text-primary">...</em>` */
+  /** Admite JSX para resaltar una palabra: `<em className="not-italic text-aqua">...</em>` en oscuro o `<em className="not-italic bg-aqua px-1.5 text-ink">...</em>` en claro. */
   title: ReactNode
   description?: string
   align?: 'left' | 'center'
@@ -28,24 +28,27 @@ export function SectionHeading({
     >
       <div className={`max-w-2xl ${centered ? 'mx-auto' : ''}`}>
         <p
-          className={`inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] ${
-            dark ? 'text-aqua' : 'text-ocean'
+          className={`inline-flex items-center gap-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] ${
+            dark ? 'text-aqua' : 'text-ink'
           }`}
         >
-          <span aria-hidden="true" className="h-[2px] w-7 bg-coral" />
+          <span
+            aria-hidden="true"
+            className={`h-[2px] w-4 ${dark ? 'bg-aqua' : 'bg-ink'}`}
+          />
           {eyebrow}
         </p>
         <h2
-          className={`mt-4 text-3xl font-extrabold leading-[1.04] tracking-[-0.035em] sm:text-4xl lg:text-[2.85rem] ${
-            dark ? 'text-white' : 'text-ink'
+          className={`mt-4 font-display text-3xl font-extrabold uppercase leading-[0.95] tracking-[-0.04em] [font-stretch:86%] sm:text-4xl lg:text-[2.85rem] ${
+            dark ? 'text-paper' : 'text-ink'
           }`}
         >
           {title}
         </h2>
         {description && (
           <p
-            className={`mt-4 text-base leading-relaxed sm:text-lg ${
-              dark ? 'text-white/60' : 'text-ink/60'
+            className={`mt-4 text-sm leading-relaxed sm:text-base ${
+              dark ? 'text-paper/65' : 'text-ink/65'
             }`}
           >
             {description}

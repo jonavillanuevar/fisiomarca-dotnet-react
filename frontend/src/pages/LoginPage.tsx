@@ -84,7 +84,7 @@ export function LoginPage() {
         title={
           <>
             Nos alegra verte{' '}
-            <em className="block font-display text-[1.1em] font-normal italic leading-[0.95] tracking-[-0.01em] text-aqua">
+            <em className="mt-2 inline-block bg-aqua px-2 pb-1.5 pt-0.5 text-[0.82em] not-italic leading-[0.95] text-ink">
               de nuevo
             </em>
           </>
@@ -94,11 +94,13 @@ export function LoginPage() {
 
       <AuthCard>
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-ocean">Iniciar sesión</p>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl">
-            Bienvenido a FisioMarca
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink">
+            Iniciar sesión
+          </p>
+          <h2 className="mt-2 font-display text-2xl font-extrabold uppercase tracking-[-0.03em] text-ink [font-stretch:90%] sm:text-3xl">
+            Bienvenido a Temple
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-ink/60">
+          <p className="mt-2 text-sm leading-relaxed text-ink/65">
             Ingresa con tu correo y contraseña.
           </p>
         </div>
@@ -144,7 +146,7 @@ export function LoginPage() {
           <div className="flex justify-end">
             <Link
               to="/recuperar-password"
-              className="text-sm font-bold text-ocean transition hover:text-primary"
+              className="text-sm font-bold text-ink underline decoration-aqua decoration-2 underline-offset-4 transition hover:text-ink/70"
             >
               ¿Olvidaste tu contraseña?
             </Link>
@@ -158,9 +160,9 @@ export function LoginPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-ink/60">
+        <p className="mt-6 text-center text-sm text-ink/65">
           ¿Aún no tienes cuenta?{' '}
-          <Link to="/registro" className="font-bold text-ocean transition hover:text-primary">
+          <Link to="/registro" className="font-bold text-ink underline decoration-aqua decoration-2 underline-offset-4 transition hover:text-ink/70">
             Crear una cuenta
           </Link>
         </p>

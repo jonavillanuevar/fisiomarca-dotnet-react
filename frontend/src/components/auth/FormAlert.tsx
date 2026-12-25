@@ -9,12 +9,12 @@ const tones: Record<AlertTone, { box: string; icon: ReactNode }> = {
     icon: <CircleAlert className="h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />,
   },
   success: {
-    box: 'border-teal/30 bg-teal/10 text-ink',
-    icon: <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />,
+    box: 'border-ink/20 bg-aqua/25 text-ink',
+    icon: <CheckCircle2 className="h-4 w-4 shrink-0 text-ink" aria-hidden="true" />,
   },
   info: {
-    box: 'border-ocean/20 bg-ocean/[0.06] text-ink',
-    icon: <Info className="h-4 w-4 shrink-0 text-ocean" aria-hidden="true" />,
+    box: 'border-ink/20 bg-ink/[0.04] text-ink',
+    icon: <Info className="h-4 w-4 shrink-0 text-ink" aria-hidden="true" />,
   },
 }
 
@@ -25,7 +25,7 @@ export function FormAlert({ tone = 'error', children }: { tone?: AlertTone; chil
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm font-semibold leading-relaxed ${box}`}
+      className={`flex items-start gap-2.5 rounded-[2px] border px-4 py-3 text-sm font-semibold leading-relaxed ${box}`}
     >
       {icon}
       <span>{children}</span>

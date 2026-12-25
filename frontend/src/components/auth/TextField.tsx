@@ -17,7 +17,7 @@ export function TextField({ id, label, error, hint, className = '', ...inputProp
     <div>
       <label
         htmlFor={id}
-        className="block text-[11px] font-bold uppercase tracking-[0.18em] text-ink/55"
+        className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink/60"
       >
         {label}
       </label>
@@ -26,14 +26,14 @@ export function TextField({ id, label, error, hint, className = '', ...inputProp
         {...inputProps}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`mt-2 w-full rounded-2xl border px-4 py-3 text-sm font-medium text-ink transition placeholder:text-ink/35 focus:bg-white disabled:cursor-not-allowed disabled:opacity-60 ${
+        className={`mt-2 w-full rounded-[2px] border px-4 py-3 text-sm font-medium text-ink transition placeholder:text-ink/35 focus:bg-white disabled:cursor-not-allowed disabled:opacity-60 ${
           error
             ? 'border-red-300 bg-red-50/40 focus:border-red-500'
-            : 'border-ink/10 bg-mist/70 focus:border-ocean'
+            : 'border-ink/20 bg-mist/70 focus:border-ink'
         } ${className}`}
       />
       {hint && !error && (
-        <p id={hintId} className="mt-1.5 text-xs leading-relaxed text-ink/50">
+        <p id={hintId} className="mt-1.5 text-xs leading-relaxed text-ink/55">
           {hint}
         </p>
       )}

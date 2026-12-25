@@ -21,30 +21,27 @@ const currentYear = new Date().getFullYear()
 
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-night text-white">
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-teal" />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-72 left-1/2 h-[42rem] w-[42rem] -translate-x-1/2 rounded-full border-[56px] border-primary/25"
-      />
+    <footer className="relative overflow-hidden bg-ink text-paper">
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-aqua" />
+      <div aria-hidden="true" className="bg-grid-dark pointer-events-none absolute inset-0" />
 
       <div className="relative mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8 lg:pt-20">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-4">
             <Logo inverted />
-            <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/55">
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-paper/60">
               Rehabilitación, bienestar y terapia personalizada. Reserva tu sesión y recupérate con
               seguridad.
             </p>
-            <div className="mt-6 flex gap-2.5">
+            <div className="mt-6 flex gap-2">
               {socialLinks.map(({ href, label, Icon }) => (
                 <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`${label} de FisioMarca`}
-                  className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-white/80 transition duration-300 hover:-translate-y-0.5 hover:border-coral hover:bg-coral hover:text-night"
+                  aria-label={`${label} de Temple`}
+                  className="grid h-10 w-10 place-items-center rounded-[2px] border border-paper/20 text-paper/80 transition duration-200 hover:border-aqua hover:bg-aqua hover:text-ink"
                 >
                   <Icon className="h-[18px] w-[18px]" />
                 </a>
@@ -53,14 +50,16 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-3">
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.22em] text-aqua">Contacto</h2>
-            <ul className="mt-5 space-y-4 text-sm text-white/65">
+            <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-aqua">
+              Contacto
+            </h2>
+            <ul className="mt-5 space-y-4 text-sm text-paper/65">
               <li>
                 <a
                   href={CLINIC.phoneHref}
-                  className="group inline-flex items-center gap-3 transition hover:text-white"
+                  className="group inline-flex items-center gap-3 transition hover:text-paper"
                 >
-                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/[0.05] text-aqua ring-1 ring-white/10 transition group-hover:bg-aqua/15">
+                  <span className="grid h-9 w-9 place-items-center rounded-[2px] border border-paper/15 text-aqua transition group-hover:border-aqua">
                     <Phone className="h-4 w-4" aria-hidden="true" />
                   </span>
                   {CLINIC.phoneDisplay}
@@ -71,16 +70,16 @@ export function Footer() {
                   href={whatsAppUrl(WHATSAPP_GENERAL_MESSAGE)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-3 transition hover:text-white"
+                  className="group inline-flex items-center gap-3 transition hover:text-paper"
                 >
-                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/[0.05] text-aqua ring-1 ring-white/10 transition group-hover:bg-aqua/15">
+                  <span className="grid h-9 w-9 place-items-center rounded-[2px] border border-paper/15 text-aqua transition group-hover:border-aqua">
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   </span>
                   WhatsApp {CLINIC.whatsappDisplay}
                 </a>
               </li>
               <li className="flex items-start gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/[0.05] text-aqua ring-1 ring-white/10">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[2px] border border-paper/15 text-aqua">
                   <Clock3 className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <span className="pt-1.5">
@@ -93,17 +92,17 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-2">
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.22em] text-aqua">
+            <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-aqua">
               Navegación
             </h2>
-            <ul className="mt-5 space-y-3.5 text-sm text-white/65">
+            <ul className="mt-5 space-y-3.5 text-sm text-paper/65">
               {navLinks.map((link) => (
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className="inline-flex items-center gap-2 transition hover:translate-x-0.5 hover:text-white"
+                    className="inline-flex items-center gap-2 transition hover:text-paper"
                   >
-                    <span aria-hidden="true" className="h-px w-3 bg-teal/70" />
+                    <span aria-hidden="true" className="h-px w-3 bg-aqua" />
                     {link.label}
                   </Link>
                 </li>
@@ -112,11 +111,11 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-3">
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.22em] text-aqua">
+            <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-aqua">
               Ubicación
             </h2>
-            <p className="mt-5 flex items-start gap-3 text-sm text-white/65">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/[0.05] text-aqua ring-1 ring-white/10">
+            <p className="mt-5 flex items-start gap-3 text-sm text-paper/65">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[2px] border border-paper/15 text-aqua">
                 <MapPin className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="pt-1.5">{CLINIC.address}</span>
@@ -125,7 +124,7 @@ export function Footer() {
               href={CLINIC.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-glass btn-sm mt-5"
+              className="btn btn-on-dark btn-sm mt-5"
             >
               Ver en Google Maps
               <ButtonIcon>
@@ -138,14 +137,14 @@ export function Footer() {
         {/* Marca de agua tipográfica: el pie "grande" editorial. */}
         <p
           aria-hidden="true"
-          className="pointer-events-none relative mt-14 select-none text-center text-[16.5vw] font-extrabold leading-[0.78] tracking-[-0.06em] text-white/[0.06] lg:text-[12.5rem]"
+          className="pointer-events-none relative mt-14 select-none text-center font-display text-[16.5vw] font-extrabold uppercase leading-[0.78] tracking-[-0.055em] text-paper/[0.07] [font-stretch:118%] lg:text-[12.5rem]"
         >
-          FisioMarca
+          Temple
         </p>
 
-        <div className="relative flex flex-col gap-2 border-t border-white/10 py-6 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {currentYear} FisioMarca. Todos los derechos reservados.</p>
-          <p>Fisioterapia y rehabilitación integral en Los Olivos, Lima.</p>
+        <div className="relative flex flex-col gap-2 border-t border-paper/15 py-6 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-paper/55 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {currentYear} Temple. Todos los derechos reservados.</p>
+          <p>Fisioterapia y rehabilitación · Los Olivos, Lima.</p>
         </div>
       </div>
     </footer>

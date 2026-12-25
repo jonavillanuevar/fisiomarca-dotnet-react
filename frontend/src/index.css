@@ -1,22 +1,37 @@
 @import "tailwindcss";
 
 /*
- * Sistema de diseño de FisioMarca (ver docs/design.md).
- * En Tailwind v4 cada variable de @theme genera utilidades (bg-primary, text-ink, etc.).
- * Criterio visual: color plano, sombras duras y geometría nítida; sin degradados.
+ * Sistema de diseño de Temple — Ruta B (ver docs/design.md).
+ * En Tailwind v4 cada variable de @theme genera utilidades (bg-ink, text-aqua, etc.).
+ * Criterio visual: papel, tinta y aqua; tipografía Archivo + JetBrains Mono;
+ * geometría recta (radios de 2–3 px), reglas de 1–2 px y sombras duras. Sin degradados.
  */
 @theme {
-  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-sans: "Archivo Variable", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Archivo Variable", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", Consolas, monospace;
 
-  --color-ink: #071826;
-  --color-night: #04101a;
-  --color-primary: #0b6e8f;
-  --color-ocean: #0c7e96;
-  --color-teal: #19b3a6;
+  /* Paleta Ruta B: papel, tinta y aqua. Los nombres heredados se conservan para no
+     romper utilidades existentes, pero todos apuntan a esos tres colores. */
+  --color-paper: #f4f1ea;
+  --color-ink: #07131c;
+  --color-night: #07131c;
+  --color-primary: #07131c;
+  --color-ocean: #07131c;
+  --color-teal: #5eead4;
   --color-aqua: #5eead4;
-  --color-coral: #ff7a59;
-  --color-mist: #f3f8fa;
+  --color-coral: #5eead4;
+  --color-mist: #f4f1ea;
+  --color-white: #fbf9f4;
+
+  /* Radios rectos: 2–3 px como máximo. */
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --radius-2xl: 3px;
+  --radius-3xl: 4px;
+  --radius-4xl: 4px;
 
   --animate-marquee: marquee 38s linear infinite;
   --animate-turn: turn 26s linear infinite;
@@ -54,10 +69,12 @@
 
   body {
     @apply bg-mist font-sans text-ink antialiased;
+    font-stretch: 100%;
   }
 
   ::selection {
-    @apply bg-aqua/40 text-ink;
+    background: var(--color-aqua);
+    color: var(--color-ink);
   }
 
   /* El buscador ya tiene su propio botón para limpiar; se oculta la "x" nativa del navegador. */
@@ -67,13 +84,14 @@
     appearance: none;
   }
 
-  /* Foco en dos tonos: océano sobre fondos claros, aqua sobre secciones oscuras. */
+  /* Foco en dos tonos: tinta sobre fondos claros, aqua sobre secciones oscuras. */
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-ocean;
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
   }
 
   :is([class*="bg-night"], [data-surface="dark"]) :focus-visible {
-    @apply outline-aqua;
+    outline-color: var(--color-aqua);
   }
 }
 
@@ -81,20 +99,20 @@
 
 /* Retícula de líneas nítidas para bandas oscuras (SVG, sin desvanecidos). */
 @utility bg-grid-dark {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='56'%20height='56'%20fill='none'%3E%3Cpath%20d='M55.5%200v56M0%2055.5h56'%20stroke='%23ffffff'%20stroke-opacity='0.06'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='56'%20height='56'%20fill='none'%3E%3Cpath%20d='M55.5%200v56M0%2055.5h56'%20stroke='%23f4f1ea'%20stroke-opacity='0.09'/%3E%3C/svg%3E");
   background-size: 56px 56px;
 }
 
-/* Retícula tenue para secciones claras. */
+/* Retícula tenue para secciones claras: las mismas reglas de 1 px, en tinta. */
 @utility bg-grid-light {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='56'%20height='56'%20fill='none'%3E%3Cpath%20d='M55.5%200v56M0%2055.5h56'%20stroke='%23071826'%20stroke-opacity='0.05'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='56'%20height='56'%20fill='none'%3E%3Cpath%20d='M55.5%200v56M0%2055.5h56'%20stroke='%2307131c'%20stroke-opacity='0.07'/%3E%3C/svg%3E");
   background-size: 56px 56px;
 }
 
-/* Puntos tenues para secciones claras. */
+/* La retícula de puntos de la versión anterior se sustituye por reglas rectas. */
 @utility bg-dots-light {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='22'%20height='22'%3E%3Ccircle%20cx='2'%20cy='2'%20r='1.2'%20fill='%23071826'%20fill-opacity='0.09'/%3E%3C/svg%3E");
-  background-size: 22px 22px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='56'%20height='56'%20fill='none'%3E%3Cpath%20d='M55.5%200v56M0%2055.5h56'%20stroke='%2307131c'%20stroke-opacity='0.06'/%3E%3C/svg%3E");
+  background-size: 56px 56px;
 }
 
 @utility no-scrollbar {
@@ -107,12 +125,11 @@
 
 @layer components {
   /* ---------- Botones: bloque + flecha ----------
-   * Forma: rectángulo redondeado (rounded-2xl), nunca píldora.
-   * Sin degradados, sin brillos ni resplandores difuminados: color plano, slab de flecha
-   * incrustado a la derecha y sombra dura que crece en hover y colapsa al pulsar.
+   * Bloque rectangular (radio 3 px), etiqueta en mayúsculas y slab de flecha incrustado.
+   * Sombra dura aqua sobre fondos claros y tinta/aqua en hover; sin degradados ni blur.
    */
   .btn {
-    --btn-shadow: var(--color-ink);
+    --btn-shadow: var(--color-aqua);
     --btn-shadow-x: 4px;
     --btn-shadow-y: 4px;
 
@@ -120,35 +137,44 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.85rem;
+    gap: 0.9rem;
     border: 1px solid var(--color-ink);
-    border-radius: 1.15rem;
-    padding: 0.3rem 0.3rem 0.3rem 1.35rem;
-    font-size: 0.95rem;
-    font-weight: 800;
+    border-radius: 3px;
+    padding: 0.3rem 0.3rem 0.3rem 1.1rem;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 700;
     line-height: 1;
-    letter-spacing: -0.01em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
+    color: var(--color-paper);
+    background-color: var(--color-ink);
     box-shadow: var(--btn-shadow-x) var(--btn-shadow-y) 0 0 var(--btn-shadow);
     transition:
-      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 0.22s ease,
-      color 0.22s ease,
-      border-color 0.22s ease;
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.18s ease,
+      color 0.18s ease,
+      border-color 0.18s ease;
   }
 
   .btn:hover {
+    --btn-shadow: var(--color-ink);
     --btn-shadow-x: 6px;
     --btn-shadow-y: 6px;
+
     transform: translate(-2px, -2px);
+    background-color: var(--color-aqua);
+    color: var(--color-ink);
   }
 
   .btn:active {
     --btn-shadow-x: 0px;
     --btn-shadow-y: 0px;
+
     transform: translate(4px, 4px);
     transition-duration: 0.08s;
   }
@@ -162,21 +188,25 @@
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    width: 2.3rem;
-    height: 2.3rem;
-    border-radius: 0.8rem;
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: 1px;
+    color: var(--color-ink);
+    background-color: var(--color-aqua);
     transition:
-      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 0.22s ease,
-      color 0.22s ease;
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.18s ease,
+      color 0.18s ease;
   }
 
   .btn:hover .btn-icon {
     transform: translateX(3px);
+    color: var(--color-aqua);
+    background-color: var(--color-ink);
   }
 
   .btn-icon-left {
-    padding: 0.3rem 1.35rem 0.3rem 0.3rem;
+    padding: 0.3rem 1.1rem 0.3rem 0.3rem;
   }
 
   .btn-icon-left:hover .btn-icon {
@@ -187,10 +217,11 @@
     --btn-shadow-x: 3px;
     --btn-shadow-y: 3px;
 
-    gap: 0.55rem;
-    border-radius: 0.95rem;
-    padding: 0.25rem 0.25rem 0.25rem 1rem;
-    font-size: 0.8125rem;
+    gap: 0.6rem;
+    border-radius: 2px;
+    padding: 0.22rem 0.22rem 0.22rem 0.85rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
   }
 
   .btn-sm:hover {
@@ -206,13 +237,12 @@
   }
 
   .btn-sm .btn-icon {
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 0.6rem;
+    width: 1.7rem;
+    height: 1.7rem;
   }
 
   .btn-sm.btn-icon-left {
-    padding: 0.25rem 1rem 0.25rem 0.25rem;
+    padding: 0.22rem 0.85rem 0.22rem 0.22rem;
   }
 
   .btn-lg {
@@ -220,9 +250,9 @@
     --btn-shadow-y: 5px;
 
     gap: 1rem;
-    border-radius: 1.35rem;
-    padding: 0.35rem 0.35rem 0.35rem 1.65rem;
-    font-size: 1rem;
+    border-radius: 3px;
+    padding: 0.34rem 0.34rem 0.34rem 1.35rem;
+    font-size: 0.84rem;
   }
 
   .btn-lg:hover {
@@ -238,72 +268,74 @@
   }
 
   .btn-lg .btn-icon {
-    width: 2.7rem;
-    height: 2.7rem;
-    border-radius: 0.95rem;
+    width: 2.45rem;
+    height: 2.45rem;
   }
 
   .btn-lg.btn-icon-left {
-    padding: 0.35rem 1.65rem 0.35rem 0.35rem;
+    padding: 0.34rem 1.35rem 0.34rem 0.34rem;
   }
 
-  /* Acción principal en fondos claros: océano plano + etiqueta blanca + slab tinta con flecha aqua. */
+  /* Acción principal en fondos claros: bloque tinta, texto papel, slab aqua. */
   .btn-primary {
-    color: #fff;
-    background-color: var(--color-ocean);
+    color: var(--color-paper);
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
   }
 
   .btn-primary .btn-icon {
-    color: var(--color-aqua);
-    background-color: var(--color-ink);
+    color: var(--color-ink);
+    background-color: var(--color-aqua);
   }
 
   .btn-primary:hover {
-    --btn-shadow: var(--color-teal);
+    --btn-shadow: var(--color-ink);
 
+    color: var(--color-ink);
+    background-color: var(--color-aqua);
+    border-color: var(--color-ink);
+  }
+
+  .btn-primary:hover .btn-icon {
     color: var(--color-aqua);
     background-color: var(--color-ink);
   }
 
-  .btn-primary:hover .btn-icon {
+  /* Acción secundaria sobre fondos oscuros: bloque transparente, borde papel y slab aqua.
+     Es plana a propósito: sin backdrop-blur ni fondos translúcidos con brillo. */
+  .btn-on-dark {
+    --btn-shadow: rgb(244 241 234 / 0.22);
+
+    color: var(--color-paper);
+    background-color: transparent;
+    border-color: rgb(244 241 234 / 0.36);
+  }
+
+  .btn-on-dark .btn-icon {
     color: var(--color-ink);
     background-color: var(--color-aqua);
   }
 
-  /* Botón de vidrio sobre fondos oscuros: slab aqua y hover en blanco. */
-  .btn-glass {
-    --btn-shadow: #0c2537;
+  .btn-on-dark:hover {
+    --btn-shadow: var(--color-aqua);
 
-    color: #fff;
-    background-color: rgb(255 255 255 / 0.06);
-    border-color: rgb(255 255 255 / 0.18);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-  }
-
-  .btn-glass .btn-icon {
     color: var(--color-ink);
-    background-color: var(--color-aqua);
+    background-color: var(--color-paper);
+    border-color: var(--color-paper);
   }
 
-  .btn-glass:hover {
-    color: var(--color-ink);
-    background-color: #fff;
-    border-color: #fff;
-  }
-
-  .btn-glass:hover .btn-icon {
+  .btn-on-dark:hover .btn-icon {
     color: var(--color-aqua);
     background-color: var(--color-ink);
   }
 
   /* Botón claro con borde fino para fondos claros. */
   .btn-outline {
-    --btn-shadow: #c7d9e1;
+    --btn-shadow: rgb(7 19 28 / 0.2);
 
     color: var(--color-ink);
-    background-color: #fff;
-    border-color: rgb(7 24 38 / 0.14);
+    background-color: var(--color-white);
+    border-color: rgb(7 19 28 / 0.28);
   }
 
   .btn-outline .btn-icon {
@@ -312,9 +344,9 @@
   }
 
   .btn-outline:hover {
-    --btn-shadow: var(--color-teal);
+    --btn-shadow: var(--color-aqua);
 
-    color: #fff;
+    color: var(--color-paper);
     background-color: var(--color-ink);
     border-color: var(--color-ink);
   }
@@ -324,22 +356,22 @@
     background-color: var(--color-aqua);
   }
 
-  /* Sobre secciones oscuras el primario usa el teal de la paleta con sombra teal profundo
-     y conserva el hover tinta + aqua; el borde claro lo separa del fondo. */
+  /* Sobre secciones oscuras el primario mantiene el bloque tinta, pero con borde papel
+     y sombra aqua para separarse del fondo. El hover invierte a papel + aqua. */
   :is([class*="bg-night"], [data-surface="dark"]) .btn-primary {
-    --btn-shadow: #075a6c;
+    --btn-shadow: var(--color-aqua);
 
-    color: var(--color-ink);
-    background-color: var(--color-teal);
-    border-color: rgb(255 255 255 / 0.18);
+    color: var(--color-paper);
+    background-color: var(--color-ink);
+    border-color: rgb(244 241 234 / 0.32);
   }
 
   :is([class*="bg-night"], [data-surface="dark"]) .btn-primary:hover {
-    --btn-shadow: #075a6c;
+    --btn-shadow: var(--color-paper);
 
-    color: var(--color-aqua);
-    background-color: var(--color-ink);
-    border-color: rgb(255 255 255 / 0.3);
+    color: var(--color-ink);
+    background-color: var(--color-aqua);
+    border-color: var(--color-aqua);
   }
 
   /* ---------- Deslizador de precio (pista plana) ---------- */
@@ -353,31 +385,31 @@
   }
 
   .range::-webkit-slider-runnable-track {
-    height: 0.5rem;
-    border-radius: 999px;
+    height: 0.4rem;
+    border-radius: 1px;
     background: transparent;
   }
 
   .range::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 1.375rem;
-    height: 1.375rem;
-    margin-top: -0.4375rem;
-    border: 3px solid var(--color-ocean);
-    border-radius: 0.6rem;
-    background: #fff;
-    box-shadow: 3px 3px 0 0 rgb(7 24 38 / 0.18);
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: -0.375rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 2px;
+    background: var(--color-aqua);
+    box-shadow: 3px 3px 0 0 var(--color-ink);
     transition: transform 0.2s ease;
   }
 
   .range:hover::-webkit-slider-thumb,
   .range:active::-webkit-slider-thumb {
-    transform: scale(1.12);
+    transform: scale(1.1);
   }
 
   .range::-moz-range-track {
-    height: 0.5rem;
-    border-radius: 999px;
+    height: 0.4rem;
+    border-radius: 1px;
     background: transparent;
   }
 
@@ -386,12 +418,12 @@
   }
 
   .range::-moz-range-thumb {
-    width: 1.375rem;
-    height: 1.375rem;
-    border: 3px solid var(--color-ocean);
-    border-radius: 0.6rem;
-    background: #fff;
-    box-shadow: 3px 3px 0 0 rgb(7 24 38 / 0.18);
+    width: 1.15rem;
+    height: 1.15rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 2px;
+    background: var(--color-aqua);
+    box-shadow: 3px 3px 0 0 var(--color-ink);
   }
 
   /* ---------- Cinta de especialidades ---------- */

@@ -43,7 +43,7 @@ function Forbidden({ role, currentRole }: { role: UserRole; currentRole: UserRol
         title={
           <>
             Esta zona es solo para{' '}
-            <em className="block font-display text-[1.1em] font-normal italic leading-[0.95] tracking-[-0.01em] text-aqua">
+            <em className="mt-2 inline-block bg-aqua px-2 pb-1.5 pt-0.5 text-[0.82em] not-italic leading-[0.95] text-ink">
               administradores
             </em>
           </>
@@ -52,7 +52,7 @@ function Forbidden({ role, currentRole }: { role: UserRole; currentRole: UserRol
       />
       <AuthCard>
         <div className="flex flex-col items-start gap-5">
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-aqua text-ink shadow-[4px_4px_0_0_#0b6e8f]">
+          <span className="grid h-14 w-14 place-items-center rounded-[2px] bg-aqua text-ink shadow-[4px_4px_0_0_#07131c]">
             <ShieldAlert className="h-6 w-6" aria-hidden="true" />
           </span>
           <div>

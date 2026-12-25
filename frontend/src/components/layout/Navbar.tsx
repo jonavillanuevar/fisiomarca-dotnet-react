@@ -44,7 +44,7 @@ export function Navbar() {
     await logout()
   }
 
-  // La barra es transparente sobre la portada oscura y se vuelve vidrio al hacer scroll.
+  // La barra es transparente sobre la portada oscura y se vuelve tinta sólida al hacer scroll.
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 24)
     handleScroll()
@@ -65,17 +65,15 @@ export function Navbar() {
   }, [open])
 
   const desktopLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `relative px-3.5 py-2 text-sm font-semibold transition-colors ${
-      isActive ? 'text-white' : 'text-white/55 hover:text-white'
+    `relative px-3.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors ${
+      isActive ? 'text-paper' : 'text-paper/55 hover:text-paper'
     }`
 
   return (
     <header
       data-surface="dark"
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500 ${
-        scrolled || open
-          ? 'border-white/10 bg-night/85 shadow-[0_20px_50px_-25px_rgba(0,0,0,0.9)] backdrop-blur-xl'
-          : 'border-transparent bg-transparent'
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-300 ${
+        scrolled || open ? 'border-paper/15 bg-ink' : 'border-transparent bg-transparent'
       }`}
     >
       <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between px-4 sm:px-6 lg:h-20 lg:px-8">
@@ -104,7 +102,7 @@ export function Navbar() {
             <>
               <Link
                 to={homePathForRole(user.role)}
-                className="hidden items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm font-semibold text-white transition hover:border-aqua/40 hover:bg-white/10 md:inline-flex"
+                className="hidden items-center gap-2 rounded-[2px] border border-paper/20 px-3 py-2 text-sm font-semibold text-paper transition hover:border-aqua hover:text-aqua md:inline-flex"
               >
                 {user.role === 'Admin' ? (
                   <LayoutDashboard className="h-4 w-4 text-aqua" aria-hidden="true" />
@@ -121,7 +119,7 @@ export function Navbar() {
                 onClick={handleLogout}
                 aria-label="Cerrar sesión"
                 title="Cerrar sesión"
-                className="hidden h-10 w-10 place-items-center rounded-xl border border-white/15 bg-white/[0.06] text-white transition hover:border-aqua/50 hover:bg-white/10 md:grid"
+                className="hidden h-10 w-10 place-items-center rounded-[2px] border border-paper/20 text-paper transition hover:border-aqua hover:text-aqua md:grid"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -137,7 +135,7 @@ export function Navbar() {
             <>
               <Link
                 to="/login"
-                className="hidden items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-white/75 transition hover:bg-white/[0.06] hover:text-white sm:inline-flex"
+                className="hidden items-center gap-2 rounded-[2px] px-3 py-2 text-sm font-semibold text-paper/75 transition hover:text-aqua sm:inline-flex"
               >
                 <UserRound className="h-4 w-4 text-aqua" aria-hidden="true" />
                 Ingresar
@@ -155,7 +153,7 @@ export function Navbar() {
 
           <button
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-xl border border-white/15 bg-white/[0.06] text-white transition hover:border-aqua/50 hover:bg-white/10 md:hidden"
+            className="grid h-10 w-10 place-items-center rounded-[2px] border border-paper/20 text-paper transition hover:border-aqua hover:text-aqua md:hidden"
             aria-expanded={open}
             aria-controls="menu-movil"
             aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
@@ -182,7 +180,7 @@ export function Navbar() {
           <motion.nav
             id="menu-movil"
             aria-label="Navegación móvil"
-            className="absolute inset-x-0 top-full overflow-hidden border-y border-white/10 bg-night shadow-[0_30px_50px_-25px_rgba(0,0,0,0.9)] md:hidden"
+            className="absolute inset-x-0 top-full overflow-hidden border-y border-paper/15 bg-ink md:hidden"
             initial={reduceMotion ? false : { height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
@@ -196,18 +194,20 @@ export function Navbar() {
                   end={link.to === '/'}
                   onClick={closeMenu}
                   className={({ isActive }) =>
-                    `flex items-center justify-between rounded-2xl px-4 py-3.5 text-2xl font-extrabold tracking-[-0.03em] transition-colors ${
+                    `flex items-center justify-between rounded-[2px] border-l-2 px-4 py-3.5 text-2xl font-extrabold uppercase tracking-[-0.03em] transition-colors ${
                       isActive
-                        ? 'bg-white/[0.07] text-white'
-                        : 'text-white/60 hover:bg-white/[0.05] hover:text-white'
+                        ? 'border-aqua bg-paper/[0.06] text-paper'
+                        : 'border-transparent text-paper/60 hover:border-paper/30 hover:text-paper'
                     }`
                   }
                 >
                   <span className="flex items-baseline gap-3">
-                    <span className="font-display text-base italic text-aqua">0{index + 1}</span>
+                    <span className="font-mono text-xs font-semibold tracking-[0.1em] text-aqua">
+                      0{index + 1}
+                    </span>
                     {link.label}
                   </span>
-                  <ArrowRight className="h-5 w-5 text-white/40" aria-hidden="true" />
+                  <ArrowRight className="h-5 w-5 text-paper/40" aria-hidden="true" />
                 </NavLink>
               ))}
 
@@ -219,9 +219,9 @@ export function Navbar() {
               </Link>
 
               {isAuthenticated && user ? (
-                <div className="mt-5 border-t border-white/10 pt-5">
-                  <div className="flex items-center gap-3 rounded-2xl bg-white/[0.05] px-4 py-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-aqua text-ink">
+                <div className="mt-5 border-t border-paper/15 pt-5">
+                  <div className="flex items-center gap-3 rounded-[2px] bg-paper/[0.06] px-4 py-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[2px] bg-aqua text-ink">
                       {user.role === 'Admin' ? (
                         <LayoutDashboard className="h-5 w-5" aria-hidden="true" />
                       ) : (
@@ -229,8 +229,8 @@ export function Navbar() {
                       )}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-extrabold text-white">{user.fullName}</p>
-                      <p className="truncate text-xs text-white/55">
+                      <p className="truncate text-sm font-extrabold text-paper">{user.fullName}</p>
+                      <p className="truncate font-mono text-[10px] text-paper/55">
                         {roleLabel(user.role)} · {user.email}
                       </p>
                     </div>
@@ -239,7 +239,7 @@ export function Navbar() {
                   <Link
                     to={homePathForRole(user.role)}
                     onClick={closeMenu}
-                    className="mt-3 flex items-center justify-between rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm font-bold text-white transition hover:border-aqua/40 hover:bg-white/10"
+                    className="mt-3 flex items-center justify-between rounded-[2px] border border-paper/20 px-4 py-3 text-sm font-bold text-paper transition hover:border-aqua hover:text-aqua"
                   >
                     {user.role === 'Admin' ? 'Ir al panel' : 'Ir a mi cuenta'}
                     <ArrowRight className="h-4 w-4 text-aqua" aria-hidden="true" />
@@ -248,18 +248,18 @@ export function Navbar() {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold text-white/65 transition hover:bg-white/[0.05] hover:text-white"
+                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-[2px] px-4 py-3 text-sm font-semibold text-paper/65 transition hover:text-paper"
                   >
                     <LogOut className="h-4 w-4" aria-hidden="true" />
                     Cerrar sesión
                   </button>
                 </div>
               ) : (
-                <div className="mt-5 flex flex-col gap-2.5 border-t border-white/10 pt-5 sm:grid sm:grid-cols-2">
+                <div className="mt-5 flex flex-col gap-2.5 border-t border-paper/15 pt-5 sm:grid sm:grid-cols-2">
                   <Link
                     to="/login"
                     onClick={closeMenu}
-                    className="btn btn-glass btn-sm btn-icon-left w-full justify-center"
+                    className="btn btn-on-dark btn-sm btn-icon-left w-full justify-center"
                   >
                     <ButtonIcon>
                       <LogIn className="h-4 w-4" />
@@ -269,7 +269,7 @@ export function Navbar() {
                   <Link
                     to="/registro"
                     onClick={closeMenu}
-                    className="btn btn-primary btn-sm btn-icon-left w-full justify-center"
+                    className="btn btn-outline btn-sm btn-icon-left w-full justify-center"
                   >
                     <ButtonIcon>
                       <UserPlus className="h-4 w-4" />
@@ -279,10 +279,10 @@ export function Navbar() {
                 </div>
               )}
 
-              <div className="mt-5 flex flex-col gap-2.5 border-t border-white/10 pt-5 text-sm font-semibold text-white/65">
+              <div className="mt-5 flex flex-col gap-2.5 border-t border-paper/15 pt-5 font-mono text-[11px] font-medium text-paper/65">
                 <a
                   href={CLINIC.phoneHref}
-                  className="inline-flex items-center gap-2.5 transition hover:text-white"
+                  className="inline-flex items-center gap-2.5 transition hover:text-paper"
                 >
                   <Phone className="h-4 w-4 text-aqua" aria-hidden="true" />
                   {CLINIC.phoneDisplay}
@@ -291,7 +291,7 @@ export function Navbar() {
                   href={whatsAppUrl(WHATSAPP_GENERAL_MESSAGE)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 transition hover:text-white"
+                  className="inline-flex items-center gap-2.5 transition hover:text-paper"
                 >
                   <MessageCircle className="h-4 w-4 text-aqua" aria-hidden="true" />
                   WhatsApp {CLINIC.whatsappDisplay}

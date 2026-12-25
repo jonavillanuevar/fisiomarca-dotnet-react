@@ -1,6 +1,7 @@
 /** Datos de contacto y redes de la clínica (tomados de la web original). */
 export const CLINIC = {
-  name: 'FisioMarca',
+  name: 'Temple',
+  descriptor: 'Fisioterapia y rehabilitación',
   phoneDisplay: '995 252 525',
   phoneHref: 'tel:+51995252525',
   whatsappDisplay: '+51 923 153 028',
@@ -23,4 +24,4 @@ export function whatsAppUrl(message: string): string {
 }
 
 export const WHATSAPP_GENERAL_MESSAGE =
-  'Hola FisioMarca, quiero información sobre sus servicios y reservas.'
+  'Hola Temple, quiero información sobre sus servicios y reservas.'

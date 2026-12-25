@@ -64,7 +64,7 @@ export function ResetPasswordPage() {
         title={
           <>
             Elige una clave{' '}
-            <em className="block font-display text-[1.1em] font-normal italic leading-[0.95] tracking-[-0.01em] text-aqua">
+            <em className="mt-2 inline-block bg-aqua px-2 pb-1.5 pt-0.5 text-[0.82em] not-italic leading-[0.95] text-ink">
               segura
             </em>
           </>
@@ -75,13 +75,13 @@ export function ResetPasswordPage() {
       <AuthCard>
         {!hasValidLinkShape ? (
           <div>
-            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-aqua text-ink shadow-[4px_4px_0_0_#0b6e8f]">
+            <span className="grid h-14 w-14 place-items-center rounded-[2px] bg-aqua text-ink shadow-[4px_4px_0_0_#07131c]">
               <ShieldAlert className="h-6 w-6" aria-hidden="true" />
             </span>
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-ocean">
+            <p className="mt-5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink">
               Enlace incompleto
             </p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl">
+            <h2 className="mt-2 font-display text-2xl font-extrabold uppercase tracking-[-0.03em] text-ink [font-stretch:90%] sm:text-3xl">
               Este enlace no es válido
             </h2>
             <div className="mt-5">
@@ -99,13 +99,13 @@ export function ResetPasswordPage() {
           </div>
         ) : completed ? (
           <div>
-            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-aqua text-ink shadow-[4px_4px_0_0_#0b6e8f]">
+            <span className="grid h-14 w-14 place-items-center rounded-[2px] bg-aqua text-ink shadow-[4px_4px_0_0_#07131c]">
               <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
             </span>
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-ocean">
+            <p className="mt-5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink">
               Contraseña actualizada
             </p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl">
+            <h2 className="mt-2 font-display text-2xl font-extrabold uppercase tracking-[-0.03em] text-ink [font-stretch:90%] sm:text-3xl">
               Ya puedes iniciar sesión
             </h2>
             <div className="mt-5">
@@ -130,16 +130,16 @@ export function ResetPasswordPage() {
           </div>
         ) : (
           <div>
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary text-white shadow-[4px_4px_0_0_#5eead4]">
+            <span className="grid h-12 w-12 place-items-center rounded-[2px] bg-ink text-aqua shadow-[4px_4px_0_0_#5eead4]">
               <KeyRound className="h-5 w-5" aria-hidden="true" />
             </span>
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-ocean">
+            <p className="mt-5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink">
               Restablecer contraseña
             </p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl">
+            <h2 className="mt-2 font-display text-2xl font-extrabold uppercase tracking-[-0.03em] text-ink [font-stretch:90%] sm:text-3xl">
               Crea tu nueva contraseña
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink/60">
+            <p className="mt-2 text-sm leading-relaxed text-ink/65">
               La cuenta asociada es <strong className="font-bold text-ink">{email}</strong>.
             </p>
 
@@ -192,9 +192,9 @@ export function ResetPasswordPage() {
               </button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-ink/60">
+            <p className="mt-6 text-center text-sm text-ink/65">
               ¿El enlace ya no sirve?{' '}
-              <Link to="/recuperar-password" className="font-bold text-ocean transition hover:text-primary">
+              <Link to="/recuperar-password" className="font-bold text-ink underline decoration-aqua decoration-2 underline-offset-4 transition hover:text-ink/70">
                 Solicita uno nuevo
               </Link>
             </p>

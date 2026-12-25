@@ -7,7 +7,6 @@ import {
   HeartHandshake,
   HeartPulse,
   MessageCircle,
-  Sparkles,
   Stethoscope,
   Timer,
 } from 'lucide-react'
@@ -32,16 +31,16 @@ const features = [
     title: 'Evaluación personalizada',
     description:
       'Analizamos tu caso de forma integral para definir un plan de tratamiento adaptado a ti.',
-    iconWrap: 'bg-coral text-ink shadow-[3px_3px_0_0_#071826]',
-    line: 'bg-coral',
+    iconWrap: 'bg-aqua text-ink shadow-[3px_3px_0_0_#07131c]',
+    line: 'bg-aqua',
   },
   {
     icon: HeartHandshake,
     title: 'Acompañamiento cercano',
     description:
       'Combinamos tratamientos basados en evidencia con un trato humano, cálido y profesional.',
-    iconWrap: 'bg-teal text-ink shadow-[3px_3px_0_0_#071826]',
-    line: 'bg-teal',
+    iconWrap: 'bg-aqua text-ink shadow-[3px_3px_0_0_#07131c]',
+    line: 'bg-aqua',
   },
 ]
 
@@ -73,7 +72,7 @@ const stories = [
   {
     name: 'Marisol O.',
     image: '/images/stories/historia1.webp',
-    text: 'Llegué con dolor lumbar constante. Con el tratamiento personalizado en FisioMarca, volví a caminar sin molestias y retomé mis actividades.',
+    text: 'Llegué con dolor lumbar constante. Con el tratamiento personalizado en Temple, volví a caminar sin molestias y retomé mis actividades.',
   },
   {
     name: 'Víctor P.',
@@ -132,18 +131,18 @@ export function HomePage() {
   return (
     <>
       {/* Portada */}
-      <section className="relative isolate overflow-hidden bg-night text-white">
+      <section className="relative isolate overflow-hidden bg-ink text-paper">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           <div className="bg-grid-dark absolute inset-0" />
-          <div className="absolute -left-28 -top-32 h-[30rem] w-[30rem] rounded-full bg-aqua/[0.07]" />
-          <div className="absolute -right-24 top-10 h-[28rem] w-[28rem] rounded-full border-[44px] border-primary/45" />
-          <div className="absolute -bottom-28 left-[30%] h-72 w-72 rotate-12 rounded-[3.5rem] bg-coral/[0.08]" />
+          <div className="absolute -left-20 bottom-0 h-56 w-56 bg-aqua/[0.06]" />
+          <div className="absolute right-10 top-24 h-32 w-32 border border-aqua/25" />
+          <div className="absolute right-28 top-32 hidden h-12 w-12 bg-aqua/80 lg:block" />
         </div>
 
         <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-4 pb-36 pt-32 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-44 lg:pt-40">
           <div className="lg:col-span-7">
             <Reveal>
-              <span className="inline-flex items-center gap-2.5 rounded-full border border-white/[0.12] bg-white/[0.06] px-4 py-1.5 text-xs font-semibold tracking-wide text-white/85 backdrop-blur-md sm:text-sm">
+              <span className="inline-flex items-center gap-2.5 rounded-[2px] border border-paper/20 px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.13em] text-paper/85">
                 <span className="relative flex h-2 w-2" aria-hidden="true">
                   <span className="absolute inline-flex h-full w-full animate-pulse-dot rounded-full bg-aqua" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-aqua" />
@@ -153,17 +152,20 @@ export function HomePage() {
             </Reveal>
 
             <Reveal delay={0.06}>
-              <h1 className="mt-7 text-[2.65rem] font-extrabold leading-[0.98] tracking-[-0.04em] text-white sm:text-6xl lg:text-7xl xl:text-[5.2rem]">
+              <h1 className="mt-7 font-display text-[2.9rem] font-extrabold uppercase leading-[0.86] tracking-[-0.055em] text-paper [font-stretch:82%] sm:text-6xl lg:text-7xl xl:text-[5.6rem]">
                 Recupera tu{' '}
                 <span className="block">movimiento,</span>
-                <span className="mt-1 block font-display text-[1.1em] font-normal italic leading-[0.95] tracking-[-0.01em] text-aqua">
-                  vuelve a sentirte bien
+                <span className="mt-2 block text-[0.8em] leading-[0.95]">
+                  <span className="inline-block bg-aqua px-2 pb-1.5 pt-0.5 text-ink">
+                    vuelve a sentirte
+                  </span>{' '}
+                  <span className="inline-block bg-aqua px-2 pb-1.5 pt-0.5 text-ink">bien</span>
                 </span>
               </h1>
             </Reveal>
 
             <Reveal delay={0.12}>
-              <p className="mt-7 max-w-xl text-base leading-relaxed text-white/65 sm:text-lg">
+              <p className="mt-7 max-w-xl text-[15px] leading-[1.7] text-paper/65 sm:text-base">
                 Fisioterapia y rehabilitación personalizada en Los Olivos, Lima. Evaluamos tu caso,
                 diseñamos tu tratamiento y te acompañamos en cada etapa de tu recuperación.
               </p>
@@ -181,7 +183,7 @@ export function HomePage() {
                   href={whatsAppUrl(WHATSAPP_GENERAL_MESSAGE)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-glass btn-lg w-full sm:w-auto"
+                  className="btn btn-on-dark btn-lg w-full sm:w-auto"
                 >
                   <ButtonIcon>
                     <MessageCircle className="h-4 w-4" />
@@ -192,28 +194,31 @@ export function HomePage() {
             </Reveal>
 
             <Reveal delay={0.24}>
-              <dl className="mt-11 grid max-w-lg grid-cols-3 gap-6 border-t border-white/10 pt-7">
+              <dl className="mt-11 grid max-w-lg grid-cols-3 gap-6 border-t border-paper/15 pt-7">
                 <div>
-                  <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-white/45 sm:text-[11px] sm:tracking-[0.18em]">
+                  <dt className="font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-paper/50">
                     Sesión
                   </dt>
-                  <dd className="mt-1.5 text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">
-                    45 <span className="text-base font-bold text-aqua">min</span>
+                  <dd className="mt-1.5 font-display text-3xl font-extrabold tracking-[-0.03em] text-paper sm:text-4xl">
+                    45{' '}
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-aqua">
+                      min
+                    </span>
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-white/45 sm:text-[11px] sm:tracking-[0.18em]">
+                  <dt className="font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-paper/50">
                     Especialidades
                   </dt>
-                  <dd className="mt-1.5 text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">
+                  <dd className="mt-1.5 font-display text-3xl font-extrabold tracking-[-0.03em] text-paper sm:text-4xl">
                     {categoryCount}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-white/45 sm:text-[11px] sm:tracking-[0.18em]">
+                  <dt className="font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-paper/50">
                     Tratamientos
                   </dt>
-                  <dd className="mt-1.5 text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">
+                  <dd className="mt-1.5 font-display text-3xl font-extrabold tracking-[-0.03em] text-paper sm:text-4xl">
                     {serviceCount}
                   </dd>
                 </div>
@@ -226,25 +231,25 @@ export function HomePage() {
               <div className="relative mx-auto mb-6 mt-4 w-full max-w-sm sm:max-w-md lg:mb-0 lg:mt-0 lg:max-w-none">
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 translate-x-3 translate-y-3 rounded-[2.25rem] bg-primary/80 sm:translate-x-4 sm:translate-y-4"
+                  className="absolute inset-0 translate-x-3 translate-y-3 bg-aqua sm:translate-x-4 sm:translate-y-4"
                 />
 
-                <div className="relative overflow-hidden rounded-[2.25rem] border border-white/[0.14] bg-white/[0.05] p-2 shadow-[0_45px_90px_-35px_rgba(0,0,0,0.85)] backdrop-blur-sm">
+                <div className="relative overflow-hidden rounded-[3px] border border-paper/15 bg-ink p-1.5">
                   <img
                     src="/images/home/baner.webp"
-                    alt="Terapeuta de FisioMarca realizando un masaje terapéutico a un paciente"
+                    alt="Terapeuta de Temple realizando un masaje terapéutico a un paciente"
                     width={1536}
                     height={1024}
                     fetchPriority="high"
-                    className="aspect-[4/5] w-full rounded-[1.8rem] object-cover object-left"
+                    className="aspect-[4/5] w-full rounded-[2px] object-cover object-left grayscale contrast-[1.05]"
                   />
-                  <p className="absolute bottom-5 left-5 right-5 rounded-xl bg-night px-4 py-3 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-white ring-1 ring-white/10">
+                  <p className="absolute bottom-5 left-5 right-5 rounded-[2px] border border-paper/15 bg-ink px-4 py-2.5 text-center font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-paper">
                     Evaluación · Terapia · Seguimiento
                   </p>
                 </div>
 
                 <motion.div
-                  className="absolute -left-3 top-8 flex items-center gap-3 rounded-2xl border border-white/15 bg-night px-3.5 py-3 shadow-[0_24px_48px_-20px_rgba(0,0,0,0.8)] sm:-left-8"
+                  className="absolute -left-3 top-8 flex items-center gap-3 rounded-[2px] border border-paper/20 bg-ink px-3.5 py-3 shadow-[4px_4px_0_0_#5eead4] sm:-left-8"
                   animate={reduceMotion ? undefined : { y: [0, -9, 0] }}
                   transition={
                     reduceMotion
@@ -252,19 +257,21 @@ export function HomePage() {
                       : { duration: 5.5, repeat: Infinity, ease: 'easeInOut' }
                   }
                 >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-aqua text-night">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[2px] bg-aqua text-ink">
                     <Timer className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <span>
-                    <span className="block text-sm font-bold text-white">
+                    <span className="block text-sm font-bold text-paper">
                       Sesiones de 45 minutos
                     </span>
-                    <span className="block text-xs text-white/60">Agenda de lunes a viernes</span>
+                    <span className="mt-0.5 block font-mono text-[9px] uppercase tracking-[0.08em] text-paper/60">
+                      Agenda de lunes a viernes
+                    </span>
                   </span>
                 </motion.div>
 
                 <motion.div
-                  className="absolute -bottom-7 right-2 flex max-w-[16rem] items-center gap-3 rounded-2xl border border-white/15 bg-night px-3.5 py-3 shadow-[0_24px_48px_-20px_rgba(0,0,0,0.8)] sm:-right-6"
+                  className="absolute -bottom-7 right-2 flex max-w-[16rem] items-center gap-3 rounded-[2px] border border-paper/20 bg-ink px-3.5 py-3 shadow-[4px_4px_0_0_#5eead4] sm:-right-6"
                   animate={reduceMotion ? undefined : { y: [0, 8, 0] }}
                   transition={
                     reduceMotion
@@ -277,22 +284,22 @@ export function HomePage() {
                     alt=""
                     width={44}
                     height={44}
-                    className="h-11 w-11 shrink-0 rounded-xl object-cover ring-2 ring-aqua/60"
+                    className="h-11 w-11 shrink-0 rounded-[2px] object-cover grayscale ring-1 ring-aqua"
                   />
                   <span>
-                    <span className="block text-xs font-bold text-white">Marisol O.</span>
-                    <span className="block text-[11px] leading-snug text-white/65">
+                    <span className="block text-xs font-bold text-paper">Marisol O.</span>
+                    <span className="mt-0.5 block text-[11px] leading-snug text-paper/65">
                       “Volví a caminar sin molestias.”
                     </span>
                   </span>
                 </motion.div>
 
-                {/* Sello circular giratorio (decorativo). */}
+                {/* Sello giratorio (decorativo). */}
                 <div
                   aria-hidden="true"
-                  className="absolute -right-3 -top-7 hidden h-24 w-24 sm:block lg:-right-7 lg:h-28 lg:w-28"
+                  className="absolute -right-3 -top-7 hidden h-24 w-24 border border-paper/20 bg-ink sm:block lg:-right-7 lg:h-28 lg:w-28"
                 >
-                  <div className="relative grid h-full w-full place-items-center rounded-full border border-white/10 bg-night shadow-[0_20px_40px_-20px_rgba(0,0,0,0.8)]">
+                  <div className="relative grid h-full w-full place-items-center">
                     <div className="absolute inset-0 animate-turn">
                       <svg viewBox="0 0 100 100" className="h-full w-full">
                         <defs>
@@ -302,16 +309,16 @@ export function HomePage() {
                           />
                         </defs>
                         <text
-                          className="fill-white/70 text-[7px] font-bold uppercase"
+                          className="fill-paper/70 font-mono text-[6.6px] font-semibold uppercase"
                           style={{ letterSpacing: '0.08em' }}
                         >
                           <textPath href="#hero-badge-path">
-                            Fisioterapia · Rehabilitación · Bienestar ·
+                            Temple · Fisioterapia · Rehabilitación ·
                           </textPath>
                         </text>
                       </svg>
                     </div>
-                    <span className="grid h-10 w-10 place-items-center rounded-2xl bg-coral text-night">
+                    <span className="grid h-10 w-10 place-items-center rounded-[2px] bg-aqua text-ink">
                       <HeartPulse className="h-5 w-5" />
                     </span>
                   </div>
@@ -323,31 +330,31 @@ export function HomePage() {
       </section>
 
       {/* Beneficios: grilla bento que se superpone al cierre del hero */}
-      <section aria-label="Por qué elegir FisioMarca" className="relative z-10 mx-auto -mt-20 max-w-7xl px-4 sm:px-6 lg:-mt-24 lg:px-8">
+      <section aria-label="Por qué elegir Temple" className="relative z-10 mx-auto -mt-20 max-w-7xl px-4 sm:px-6 lg:-mt-24 lg:px-8">
         <div className="grid gap-4 lg:grid-cols-12">
           <Reveal className="h-full lg:col-span-5">
-            <article className="group relative flex h-full min-h-[16rem] flex-col justify-between overflow-hidden rounded-[2rem] bg-primary p-7 text-white shadow-[0_30px_60px_-25px_rgba(9,63,99,0.65)] sm:p-8">
+            <article className="group relative flex h-full min-h-[16rem] flex-col justify-between overflow-hidden rounded-[3px] border border-aqua/35 bg-ink p-7 text-paper shadow-[6px_6px_0_0_#5eead4] sm:p-8">
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-3 -top-6 select-none font-display text-[10rem] italic leading-none text-white/10"
+                className="pointer-events-none absolute -right-3 -top-6 select-none font-display text-[10rem] font-extrabold uppercase leading-none text-paper/[0.06] [font-stretch:82%]"
               >
                 45
               </span>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-24 -right-14 h-60 w-60 rounded-full border-[32px] border-white/10 transition-transform duration-700 group-hover:scale-110"
+                className="pointer-events-none absolute -bottom-14 -right-14 h-44 w-44 border border-aqua/20 transition-transform duration-700 group-hover:scale-105"
               />
-              <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-white/[0.12] text-aqua ring-1 ring-white/20">
+              <span className="relative grid h-12 w-12 place-items-center rounded-[2px] border border-aqua/30 bg-aqua/10 text-aqua">
                 <Timer className="h-5 w-5" aria-hidden="true" />
               </span>
               <div className="relative mt-10">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-aqua">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-aqua">
                   Sesiones de 45 minutos
                 </p>
-                <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl">
+                <h2 className="mt-2.5 font-display text-2xl font-extrabold uppercase leading-[0.95] tracking-[-0.03em] [font-stretch:88%] sm:text-3xl">
                   Tiempo real para dedicarte lo que necesitas
                 </h2>
-                <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/75">
+                <p className="mt-3 max-w-sm text-sm leading-relaxed text-paper/70">
                   Cada cita está pensada para escucharte y tratarte sin prisas, con una agenda
                   ordenada y horarios claros.
                 </p>
@@ -358,20 +365,20 @@ export function HomePage() {
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
             {features.map((feature, index) => (
               <Reveal key={feature.title} delay={0.08 + index * 0.06} className="h-full">
-                <article className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-ink/[0.06] bg-white p-7 shadow-[0_20px_50px_-38px_rgba(7,24,38,0.5)] transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_35px_60px_-32px_rgba(7,24,38,0.4)] sm:p-8">
+                <article className="group relative flex h-full flex-col overflow-hidden rounded-[3px] border border-ink/15 bg-white p-7 transition duration-300 hover:-translate-y-1 hover:border-ink/50 sm:p-8">
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-x-8 top-0 h-[3px] ${feature.line} opacity-0 transition duration-500 group-hover:opacity-100`}
+                    className={`absolute inset-x-8 top-0 h-[3px] ${feature.line} opacity-0 transition duration-300 group-hover:opacity-100`}
                   />
                   <span
-                    className={`grid h-12 w-12 place-items-center rounded-2xl ${feature.iconWrap} transition duration-500 group-hover:-rotate-6`}
+                    className={`grid h-12 w-12 place-items-center rounded-[2px] ${feature.iconWrap} transition duration-300 group-hover:-rotate-3`}
                   >
                     <feature.icon className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <h2 className="mt-6 text-xl font-extrabold tracking-[-0.025em] text-ink sm:text-2xl">
+                  <h2 className="mt-6 font-display text-xl font-extrabold uppercase leading-[0.98] tracking-[-0.025em] text-ink [font-stretch:92%] sm:text-2xl">
                     {feature.title}
                   </h2>
-                  <p className="mt-2.5 text-[15px] leading-relaxed text-ink/60">
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-ink/65">
                     {feature.description}
                   </p>
                 </article>
@@ -384,18 +391,18 @@ export function HomePage() {
       {/* Cinta de especialidades */}
       <div
         aria-hidden="true"
-        className="marquee relative mt-16 overflow-hidden border-y border-ink/[0.07] bg-white py-4 sm:mt-20"
+        className="marquee relative mt-16 overflow-hidden border-y border-ink bg-ink py-1 sm:mt-20"
       >
         <div className="flex w-max animate-marquee">
           {[0, 1].map((copy) => (
-            <div key={copy} className="flex items-center gap-8 pr-8">
+            <div key={copy} className="flex items-center">
               {marqueeItems.map((item) => (
                 <span
                   key={item}
-                  className="flex items-center gap-8 text-sm font-bold uppercase tracking-[0.18em] text-ink/50"
+                  className="flex items-center gap-7 px-7 py-4 font-display text-xl font-extrabold uppercase tracking-[-0.01em] text-paper [font-stretch:88%] sm:text-2xl"
                 >
                   {item}
-                  <Sparkles className="h-4 w-4 text-coral" />
+                  <span className="inline-block h-2.5 w-2.5 shrink-0 bg-aqua" />
                 </span>
               ))}
             </div>
@@ -411,16 +418,16 @@ export function HomePage() {
             title={
               <>
                 Servicios para{' '}
-                <em className="font-display font-normal italic text-primary">tu recuperación</em>
+                <em className="not-italic bg-aqua px-1.5 text-ink">tu recuperación</em>
               </>
             }
             description="Tratamientos de fisioterapia, rehabilitación y terapias manuales diseñados para aliviar el dolor y recuperar tu bienestar."
             action={
               <Link
                 to="/servicios"
-                className="group inline-flex items-center gap-3 text-sm font-bold text-ink transition hover:text-primary"
+                className="group inline-flex items-center gap-3 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink transition hover:text-ink"
               >
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-white text-primary ring-1 ring-ink/10 transition duration-300 group-hover:bg-primary group-hover:text-white group-hover:ring-primary">
+                <span className="grid h-9 w-9 place-items-center rounded-[2px] bg-ink text-aqua transition duration-300 group-hover:bg-aqua group-hover:text-ink">
                   <ArrowRight
                     className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
                     aria-hidden="true"
@@ -454,11 +461,11 @@ export function HomePage() {
       </section>
 
       {/* Categorías: banda oscura con grilla bento */}
-      <section className="relative isolate overflow-hidden bg-night py-20 text-white lg:py-28">
+      <section className="relative isolate overflow-hidden bg-ink py-20 text-paper lg:py-28">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           <div className="bg-grid-dark absolute inset-0" />
-          <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-aqua/[0.07]" />
-          <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full border-[28px] border-coral/20" />
+          <div className="absolute -right-10 -top-10 h-40 w-40 bg-aqua/[0.06]" />
+          <div className="absolute -bottom-16 -left-10 h-56 w-56 border border-aqua/20" />
         </div>
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -469,12 +476,12 @@ export function HomePage() {
               title={
                 <>
                   Explora por{' '}
-                  <em className="font-display font-normal italic text-aqua">categoría</em>
+                  <em className="not-italic text-aqua">categoría</em>
                 </>
               }
               description="Encuentra el tratamiento que necesitas según tu etapa de recuperación."
               action={
-                <Link to="/servicios" className="btn btn-glass btn-sm">
+                <Link to="/servicios" className="btn btn-on-dark btn-sm">
                   Ver catálogo completo
                   <ButtonIcon>
                     <ArrowRight className="h-4 w-4" />
@@ -491,7 +498,7 @@ export function HomePage() {
                   <div
                     key={index}
                     aria-hidden="true"
-                    className={`animate-pulse rounded-[1.75rem] border border-white/10 bg-white/5 ${
+                    className={`animate-pulse rounded-[3px] border border-paper/10 bg-paper/[0.04] ${
                       index === 0
                         ? 'min-h-[20rem] sm:col-span-2 sm:min-h-[18rem] lg:col-span-2 lg:row-span-2'
                         : 'min-h-[13.5rem]'
@@ -513,7 +520,7 @@ export function HomePage() {
                   >
                     <Link
                       to={`/servicios?categoria=${category.id}`}
-                      className={`group relative flex h-full flex-col justify-end overflow-hidden rounded-[1.75rem] border border-white/10 bg-night p-2.5 transition duration-500 hover:-translate-y-1.5 hover:border-aqua/40 ${
+                      className={`group relative flex h-full flex-col justify-end overflow-hidden rounded-[3px] border border-paper/15 bg-ink p-2.5 transition duration-300 hover:-translate-y-1 hover:border-aqua ${
                         index === 0 ? 'min-h-[20rem] sm:min-h-[18rem]' : 'min-h-[13.5rem]'
                       }`}
                     >
@@ -523,19 +530,19 @@ export function HomePage() {
                           alt=""
                           loading="lazy"
                           decoding="async"
-                          className="absolute inset-0 h-full w-full object-cover transition duration-700 ease-out group-hover:scale-105"
+                          className="absolute inset-0 h-full w-full object-cover grayscale contrast-[1.05] transition duration-500 ease-out group-hover:scale-[1.04] group-hover:grayscale-0"
                         />
                       )}
-                      <span className="absolute left-5 top-5 rounded-lg bg-night px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-aqua ring-1 ring-white/15">
+                      <span className="absolute left-4 top-4 rounded-[2px] border border-paper/20 bg-ink px-2.5 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-aqua">
                         {String(index + 1).padStart(2, '0')}
                       </span>
                       <div
-                        className={`relative rounded-[1.35rem] bg-[#081926] ring-1 ring-white/10 ${
+                        className={`relative rounded-[2px] border border-paper/15 bg-ink ${
                           index === 0 ? 'p-5 sm:p-7' : 'p-4 sm:p-5'
                         }`}
                       >
                         <h3
-                          className={`font-extrabold leading-snug tracking-[-0.025em] text-white ${
+                          className={`font-display font-extrabold uppercase leading-[0.98] tracking-[-0.03em] text-paper [font-stretch:90%] ${
                             index === 0
                               ? 'text-2xl sm:text-3xl lg:text-4xl'
                               : 'text-base sm:text-lg'
@@ -545,7 +552,7 @@ export function HomePage() {
                         </h3>
                         {category.description && (
                           <p
-                            className={`mt-2 leading-relaxed text-white/60 ${
+                            className={`mt-2 leading-relaxed text-paper/60 ${
                               index === 0
                                 ? 'max-w-md text-sm sm:text-base'
                                 : 'line-clamp-1 text-sm'
@@ -554,9 +561,9 @@ export function HomePage() {
                             {category.description}
                           </p>
                         )}
-                        <span className="mt-4 inline-flex items-center gap-2.5 text-sm font-bold text-white">
+                        <span className="mt-4 inline-flex items-center gap-2.5 text-sm font-bold text-paper">
                           <span
-                            className={`grid place-items-center rounded-lg bg-coral text-night transition-transform duration-300 group-hover:translate-x-1 ${
+                            className={`grid place-items-center rounded-[2px] bg-aqua text-ink transition-transform duration-300 group-hover:translate-x-1 ${
                               index === 0 ? 'h-8 w-8' : 'h-7 w-7'
                             }`}
                           >
@@ -583,7 +590,7 @@ export function HomePage() {
             title={
               <>
                 Tu recuperación en{' '}
-                <em className="font-display font-normal italic text-primary">tres pasos</em>
+                <em className="not-italic bg-aqua px-1.5 text-ink">tres pasos</em>
               </>
             }
             description="Un proceso claro y acompañado desde el primer contacto."
@@ -593,22 +600,22 @@ export function HomePage() {
         <div className="mt-14 grid gap-10 md:grid-cols-3 md:gap-6 lg:gap-10">
           {steps.map((step, index) => (
             <Reveal key={step.number} delay={index * 0.08} className="h-full">
-              <article className="group flex h-full flex-col border-t-2 border-ink/10 pt-7 transition-colors duration-500 hover:border-teal">
+              <article className="group flex h-full flex-col border-t-2 border-ink/15 pt-7 transition-colors duration-300 hover:border-ink">
                 <div className="flex items-center justify-between">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary text-white shadow-[3px_3px_0_0_#071826] transition duration-500 group-hover:-rotate-6 group-hover:scale-105">
+                  <span className="grid h-12 w-12 place-items-center rounded-[2px] bg-ink text-aqua shadow-[3px_3px_0_0_#5eead4] transition duration-300 group-hover:-rotate-3">
                     <step.icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <span
                     aria-hidden="true"
-                    className="select-none font-display text-5xl italic leading-none text-transparent transition-colors duration-500 [-webkit-text-stroke:1.5px_rgba(11,110,143,0.45)] group-hover:text-primary/10 sm:text-6xl"
+                    className="select-none font-display text-5xl font-extrabold uppercase leading-none text-transparent transition-colors duration-300 [-webkit-text-stroke:1.5px_rgba(7,19,28,0.35)] [font-stretch:82%] group-hover:text-ink/5 sm:text-6xl"
                   >
                     {step.number}
                   </span>
                 </div>
-                <h3 className="mt-7 text-xl font-extrabold tracking-[-0.025em] text-ink sm:text-2xl">
+                <h3 className="mt-7 font-display text-xl font-extrabold uppercase leading-[0.98] tracking-[-0.025em] text-ink [font-stretch:92%] sm:text-2xl">
                   {step.title}
                 </h3>
-                <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-ink/60">
+                <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-ink/65">
                   {step.description}
                 </p>
               </article>
@@ -621,7 +628,7 @@ export function HomePage() {
       <section className="relative overflow-hidden bg-white py-20 lg:py-28">
         <div
           aria-hidden="true"
-          className="bg-dots-light pointer-events-none absolute inset-0"
+          className="bg-grid-light pointer-events-none absolute inset-0"
         />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
@@ -631,11 +638,11 @@ export function HomePage() {
               title={
                 <>
                   Historias de{' '}
-                  <em className="font-display font-normal italic text-primary">recuperación</em> y
+                  <em className="not-italic bg-aqua px-1.5 text-ink">recuperación</em> y
                   bienestar
                 </>
               }
-              description="Personas que confiaron en FisioMarca para volver a moverse y sentirse mejor."
+              description="Personas que confiaron en Temple para volver a moverse y sentirse mejor."
             />
           </Reveal>
 
@@ -649,17 +656,17 @@ export function HomePage() {
                 delay={index * 0.04}
                 className="w-[85%] shrink-0 snap-start sm:w-[22rem] lg:w-[calc((100%-2.5rem)/3)]"
               >
-                <figure className="flex h-full flex-col rounded-[1.75rem] border border-ink/[0.06] bg-mist p-7 transition duration-500 hover:-translate-y-1.5 hover:bg-white hover:shadow-[0_30px_60px_-35px_rgba(7,24,38,0.4)]">
+                <figure className="flex h-full flex-col rounded-[3px] border border-ink/15 bg-mist p-7 transition duration-300 hover:-translate-y-1 hover:border-ink/50 hover:bg-white">
                   <span
                     aria-hidden="true"
-                    className="select-none font-display text-6xl italic leading-[0.6] text-coral"
+                    className="grid h-9 w-9 place-items-center bg-aqua font-display text-3xl font-extrabold leading-none text-ink"
                   >
                     “
                   </span>
                   <blockquote className="mt-4 flex-1 text-[15px] leading-relaxed text-ink/75">
                     {story.text}
                   </blockquote>
-                  <figcaption className="mt-6 flex items-center gap-3 border-t border-ink/[0.07] pt-5">
+                  <figcaption className="mt-6 flex items-center gap-3 border-t border-ink/10 pt-5">
                     <img
                       src={story.image}
                       alt=""
@@ -667,11 +674,13 @@ export function HomePage() {
                       height={44}
                       loading="lazy"
                       decoding="async"
-                      className="h-11 w-11 rounded-xl object-cover shadow-md ring-2 ring-white"
+                      className="h-11 w-11 rounded-[2px] object-cover grayscale ring-1 ring-ink/20"
                     />
                     <span>
                       <span className="block text-sm font-bold text-ink">{story.name}</span>
-                      <span className="block text-xs text-ink/50">Historia de recuperación</span>
+                      <span className="mt-0.5 block font-mono text-[9px] font-medium uppercase tracking-[0.08em] text-ink/50">
+                        Historia de recuperación
+                      </span>
                     </span>
                   </figcaption>
                 </figure>
@@ -680,7 +689,7 @@ export function HomePage() {
           </div>
 
           <div className="mt-6 flex items-center justify-between gap-4">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink/40">
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-ink/50">
               {stories.length} historias que inspiran
             </p>
             <div className="flex gap-2">
@@ -688,7 +697,7 @@ export function HomePage() {
                 type="button"
                 onClick={() => scrollStories(-1)}
                 aria-label="Ver testimonios anteriores"
-                className="grid h-11 w-11 place-items-center rounded-2xl border border-ink/10 bg-white text-ink shadow-sm transition hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary"
+                className="grid h-10 w-10 place-items-center rounded-[2px] border border-ink/25 bg-white text-ink transition hover:border-ink hover:bg-aqua"
               >
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -696,7 +705,7 @@ export function HomePage() {
                 type="button"
                 onClick={() => scrollStories(1)}
                 aria-label="Ver testimonios siguientes"
-                className="grid h-11 w-11 place-items-center rounded-2xl bg-primary text-white shadow-[3px_3px_0_0_#071826] transition hover:-translate-y-0.5 hover:bg-ocean"
+                className="grid h-10 w-10 place-items-center rounded-[2px] border border-ink bg-ink text-aqua shadow-[3px_3px_0_0_#5eead4] transition hover:-translate-y-0.5 hover:bg-aqua hover:text-ink hover:shadow-[3px_3px_0_0_#07131c]"
               >
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </button>

@@ -15,7 +15,7 @@ export function CtaBand({
   title = (
     <>
       ¿Listo para dar el{' '}
-      <em className="font-display font-normal italic text-aqua">siguiente paso</em>?
+      <em className="not-italic text-aqua">siguiente paso</em>?
     </>
   ),
   description = 'Elige el servicio que necesitas y reserva tu cita. Estamos para acompañarte en tu recuperación.',
@@ -23,23 +23,23 @@ export function CtaBand({
   return (
     <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
       <Reveal>
-        <div className="relative isolate overflow-hidden rounded-[2.5rem] bg-night px-6 py-16 text-center text-white shadow-[0_50px_100px_-50px_rgba(4,16,26,0.9)] sm:px-12 lg:py-20">
+        <div className="relative isolate overflow-hidden rounded-[3px] border border-paper/15 bg-ink px-6 py-16 text-center text-paper sm:px-12 lg:py-20">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
             <div className="bg-grid-dark absolute inset-0" />
-            <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-aqua/[0.08]" />
-            <div className="absolute -bottom-28 -left-20 h-80 w-80 rounded-full border-[28px] border-coral/20" />
-            <div className="absolute bottom-8 right-12 hidden h-20 w-20 rotate-12 rounded-2xl bg-primary/50 lg:block" />
+            <div className="absolute -right-8 -top-8 h-28 w-28 bg-aqua/15" />
+            <div className="absolute -bottom-12 -left-6 h-24 w-24 border border-aqua/40" />
+            <div className="absolute bottom-8 right-12 hidden h-10 w-10 bg-aqua lg:block" />
           </div>
 
           <div className="relative mx-auto max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-aqua">
+            <span className="inline-flex items-center gap-2 rounded-[2px] border border-paper/20 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-aqua">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               Da el siguiente paso
             </span>
-            <h2 className="mt-6 text-3xl font-extrabold leading-[1.04] tracking-[-0.035em] sm:text-5xl">
+            <h2 className="mt-6 font-display text-3xl font-extrabold uppercase leading-[0.95] tracking-[-0.04em] text-paper [font-stretch:84%] sm:text-5xl">
               {title}
             </h2>
-            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/65 sm:text-lg">
+            <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-paper/65 sm:text-base">
               {description}
             </p>
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
@@ -54,7 +54,7 @@ export function CtaBand({
                 href={whatsAppUrl(WHATSAPP_GENERAL_MESSAGE)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-glass btn-lg w-full sm:w-auto"
+                className="btn btn-on-dark btn-lg w-full sm:w-auto"
               >
                 <ButtonIcon>
                   <MessageCircle className="h-4 w-4" />

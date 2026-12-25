@@ -11,16 +11,16 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
   return (
     <div
       role="alert"
-      className="flex flex-col items-center gap-5 rounded-[2rem] border border-coral/20 bg-white px-6 py-12 text-center shadow-[0_24px_60px_-40px_rgba(7,24,38,0.4)]"
+      className="flex flex-col items-center gap-5 rounded-[3px] border border-ink/20 bg-white px-6 py-12 text-center"
     >
-      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-coral text-ink shadow-[4px_4px_0_0_#071826]">
+      <span className="grid h-14 w-14 place-items-center rounded-[2px] bg-ink text-aqua shadow-[4px_4px_0_0_#5eead4]">
         <CircleAlert className="h-6 w-6" aria-hidden="true" />
       </span>
       <div>
-        <p className="text-lg font-extrabold tracking-[-0.02em] text-ink">
+        <p className="font-display text-lg font-extrabold uppercase tracking-[-0.02em] text-ink [font-stretch:94%]">
           No pudimos cargar la información
         </p>
-        <p className="mt-1.5 text-sm text-ink/60">{message}</p>
+        <p className="mt-1.5 text-sm text-ink/65">{message}</p>
       </div>
       <button type="button" onClick={onRetry} className="btn btn-primary btn-sm">
         <ButtonIcon>

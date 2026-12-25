@@ -133,7 +133,7 @@ export function ProfilePage() {
         title={
           <>
             Hola,{' '}
-            <em className="block font-display text-[1.1em] font-normal italic leading-[0.95] tracking-[-0.01em] text-aqua">
+            <em className="mt-2 inline-block bg-aqua px-2 pb-1.5 pt-0.5 text-[0.82em] not-italic leading-[0.95] text-ink">
               {firstName}
             </em>
           </>
@@ -146,22 +146,22 @@ export function ProfilePage() {
           <section className="lg:col-span-7" aria-labelledby="profile-data-title">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-white">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[2px] bg-ink text-aqua shadow-[3px_3px_0_0_#5eead4]">
                   <UserRound className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
                   <h2
                     id="profile-data-title"
-                    className="text-xl font-extrabold tracking-[-0.025em] text-ink"
+                    className="font-display text-xl font-extrabold uppercase tracking-[-0.025em] text-ink [font-stretch:90%]"
                   >
                     Datos personales
                   </h2>
-                  <p className="mt-1 text-sm leading-relaxed text-ink/60">
+                  <p className="mt-1 text-sm leading-relaxed text-ink/65">
                     Nombre y teléfono de contacto de tu cuenta.
                   </p>
                 </div>
               </div>
-              <span className="hidden shrink-0 rounded-lg bg-primary/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-primary sm:inline-flex">
+              <span className="hidden shrink-0 rounded-[2px] border border-ink/20 px-2.5 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.1em] text-ink sm:inline-flex">
                 {roleLabel(user.role)}
               </span>
             </div>
@@ -224,20 +224,20 @@ export function ProfilePage() {
           <div className="lg:col-span-5">
             <section
               aria-labelledby="profile-password-title"
-              className="rounded-2xl border border-ink/[0.08] bg-mist/60 p-5 sm:p-6"
+              className="rounded-[2px] border border-ink/20 bg-mist/60 p-5 sm:p-6"
             >
               <div className="flex items-start gap-3">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ink text-aqua">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[2px] bg-ink text-aqua">
                   <LockKeyhole className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
                   <h2
                     id="profile-password-title"
-                    className="text-xl font-extrabold tracking-[-0.025em] text-ink"
+                    className="font-display text-xl font-extrabold uppercase tracking-[-0.025em] text-ink [font-stretch:90%]"
                   >
                     Cambiar contraseña
                   </h2>
-                  <p className="mt-1 text-sm leading-relaxed text-ink/60">
+                  <p className="mt-1 text-sm leading-relaxed text-ink/65">
                     Se cerrarán todas tus sesiones, incluida esta.
                   </p>
                 </div>
@@ -317,14 +317,14 @@ export function ProfilePage() {
               </form>
             </section>
 
-            <div className="mt-4 rounded-2xl bg-night p-5 text-white">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-aqua">
+            <div className="mt-4 rounded-[3px] border border-paper/15 bg-ink p-5 text-paper">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-aqua">
                 {user.role === 'Admin' ? 'Administración' : 'Próximamente'}
               </p>
-              <h2 className="mt-2 text-lg font-extrabold tracking-[-0.02em]">
+              <h2 className="mt-2 font-display text-lg font-extrabold uppercase tracking-[-0.02em] [font-stretch:90%]">
                 {user.role === 'Admin' ? 'Tu panel de administración' : 'Mis reservas'}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-white/65">
+              <p className="mt-2 text-sm leading-relaxed text-paper/65">
                 {user.role === 'Admin'
                   ? 'El panel con servicios, citas e indicadores se habilitará en la siguiente porción.'
                   : 'Muy pronto podrás reservar, cancelar y reprogramar tus citas desde tu cuenta.'}
