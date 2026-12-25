@@ -53,6 +53,17 @@ services:
       ASPNETCORE_ENVIRONMENT: "Development"
       # `db` es el nombre del servicio en esta red de Docker.
       ConnectionStrings__DefaultConnection: "Server=db,1433;Database=FisioMarca;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True"
+      # Firma de los JWT: mínimo 32 caracteres, definida en `.env` (nunca en el repo).
+      Jwt__Key: "${JWT_KEY:?Copia .env.example a .env y define JWT_KEY (mínimo 32 caracteres)}"
+      # URL pública del frontend para armar los enlaces de recuperación de contraseña.
+      App__FrontendUrl: "${APP_FRONTEND_URL:-http://localhost:8080}"
+      # SMTP opcional: si SMTP_HOST está vacío, el correo se registra en el log (modo desarrollo).
+      Smtp__Host: "${SMTP_HOST:-}"
+      Smtp__Port: "${SMTP_PORT:-587}"
+      Smtp__User: "${SMTP_USER:-}"
+      Smtp__Password: "${SMTP_PASSWORD:-}"
+      Smtp__FromEmail: "${SMTP_FROM_EMAIL:-no-reply@fisiomarca.local}"
+      Smtp__FromName: "${SMTP_FROM_NAME:-FisioMarca}"
     ports:
       # http://localhost:8081/api/health
       - "8081:8080"

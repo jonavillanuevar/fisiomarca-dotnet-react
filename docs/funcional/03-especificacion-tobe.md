@@ -12,7 +12,7 @@ El proyecto se construye por **porciones verticales**:
 | Porción | Contenido | Estado |
 |---|---|---|
 | 1 | Sitio público, catálogo de servicios y datos semilla iniciales | Completada |
-| 2 | Cuentas y seguridad (registro, login, JWT, roles, recuperación de contraseña, perfil) | Pendiente |
+| 2 | Cuentas y seguridad (registro, login, JWT, roles, recuperación de contraseña, perfil) | Completada |
 | 3 | Reservas del cliente (disponibilidad, creación, cancelación, reprogramación, "Mis reservas") | Pendiente |
 | 4 | Panel de administración (servicios, reservas, dashboard con Ingresos, calendario, PDF y Excel) | Pendiente |
 | 5 | Cierre (CI, demo desplegada, README/caso de estudio) | Pendiente |

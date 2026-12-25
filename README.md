@@ -2,7 +2,7 @@
 
 Aplicación de gestión para una clínica de fisioterapia (Lima, Perú): catálogo de servicios, cuentas de clientes, reserva de citas y panel de administración con indicadores.
 
-> **Estado actual: Porción 1 completada** — sitio público (Inicio, Servicios y Nosotros) y catálogo con API REST, SQL Server y datos semilla. Las funcionalidades se construyen por porciones verticales; ver el [roadmap](#roadmap).
+> **Estado actual: Porción 2 completada** — sitio público y catálogo, más cuentas y seguridad con ASP.NET Core Identity, JWT, refresh token en cookie `HttpOnly`, roles, perfil y recuperación de contraseña. Las funcionalidades se construyen por porciones verticales; ver el [roadmap](#roadmap).
 
 ## Origen del proyecto
 
@@ -63,6 +63,48 @@ En desarrollo, la documentación interactiva está en http://localhost:5080/scal
 Invoke-RestMethod "http://localhost:5080/api/services?search=masaje&maxPrice=70"
 ```
 
+## Qué incluye la porción 2
+
+- **Backend**
+  - ASP.NET Core Identity con roles `Admin` y `Cliente`; registro abierto, email único normalizado y contraseña de mínimo 8 caracteres con mayúscula, minúscula y dígito.
+  - Sesión con **JWT de acceso de 15 minutos** (la SPA lo guarda solo en memoria) + **refresh token de 7 días** en cookie `HttpOnly` (`fisiomarca_refresh`, `SameSite=Lax`, `Secure` en HTTPS y ruta `/api/auth`). El refresh se guarda hasheado en la base y rota en cada renovación; reutilizar uno anterior devuelve `401`.
+  - Logout con revocación; cambiar o restablecer la contraseña cierra todas las sesiones del usuario.
+  - Perfil (nombre y teléfono) y cambio de contraseña pidiendo la actual.
+  - Recuperación de contraseña con token de Identity de 2 horas y un solo uso, enviado mediante `IEmailSender`: en desarrollo/tests se registra en el log; en despliegue se configura SMTP por variables de entorno.
+  - Rate limiting en login: máximo 5 intentos fallidos por minuto por IP + correo; al superarlo responde `429` con `Retry-After`.
+  - Autorización: `/api/profile` exige sesión y siempre opera sobre el usuario del JWT; `/api/admin/*` exige rol `Admin` (un cliente recibe `403`).
+- **Frontend**
+  - `/login` (con cuentas demo para rellenar el formulario), `/registro`, `/recuperar-password`, `/restablecer-password`, `/mi-cuenta` (perfil y cambio de contraseña) y `/admin` (panel mínimo con verificación de rol hasta la porción 4).
+  - La sesión se renueva al recargar la página; si el refresh falla, redirige a `/login`. Las rutas privadas están protegidas por sesión y rol.
+
+### Endpoints de la porción 2
+
+| Método y ruta | Descripción | Acceso |
+|---|---|---|
+| `POST /api/auth/register` | Crea un cliente con rol `Cliente` e inicia sesión automáticamente. | Público |
+| `POST /api/auth/login` | Valida credenciales; devuelve el JWT y coloca la cookie de refresh. | Público (con rate limit) |
+| `POST /api/auth/refresh` | Renueva el JWT con la cookie y rota el refresh token. | Cookie de refresh |
+| `POST /api/auth/logout` | Revoca la sesión actual y limpia la cookie. | Público/cookie |
+| `POST /api/auth/forgot-password` | Envía el enlace de recuperación si el correo existe; la respuesta es genérica siempre. | Público |
+| `POST /api/auth/reset-password` | Fija la nueva contraseña con el token recibido por correo. | Público con token |
+| `GET /api/profile` | Datos del usuario autenticado. | `Cliente` o `Admin` |
+| `PUT /api/profile` | Actualiza nombre y teléfono. | `Cliente` o `Admin` |
+| `POST /api/profile/change-password` | Cambia la contraseña pidiendo la actual; cierra las demás sesiones. | `Cliente` o `Admin` |
+| `GET /api/admin/health` | Comprobación de acceso al panel (base de la porción 4). | Solo `Admin` |
+
+### Cuentas demo
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador | `admin@demo.com` | `Admin1234` |
+| Cliente | `cliente@demo.com` | `Cliente1234` |
+
+Son públicas por diseño para probar la demo, aparecen en la pantalla de login y se crean en la semilla al arrancar la API. No reutilices estas contraseñas en un entorno real.
+
+### Correo de recuperación en desarrollo
+
+Sin SMTP configurado, el enlace de recuperación se escribe en el log de la API (la consola donde corre `dotnet run`). Para enviar correos reales, define `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL` y `SMTP_FROM_NAME` (por variables de entorno o user-secrets); no hace falta cambiar código.
+
 ## Requisitos
 
 - Docker Desktop (para la base de datos, los tests de integración y el modo completo).
@@ -71,9 +113,9 @@ Invoke-RestMethod "http://localhost:5080/api/services?search=masaje&maxPrice=70"
 
 ## Puesta en marcha
 
-### 1. Configurar la contraseña de SQL Server
+### 1. Configurar las claves de entorno
 
-Copia `.env.example` a `.env` y cambia la contraseña. SQL Server exige mayúsculas, minúsculas, número y símbolo (mínimo 8 caracteres).
+Copia `.env.example` a `.env` y cambia `MSSQL_SA_PASSWORD` y `JWT_KEY`. SQL Server exige mayúsculas, minúsculas, número y símbolo (mínimo 8 caracteres); `JWT_KEY` debe tener al menos 32 caracteres. Opcionalmente puedes definir las variables `SMTP_*` para enviar correos reales.
 
 ```powershell
 Copy-Item .env.example .env
@@ -103,9 +145,10 @@ Se usa el mismo `docker-compose.yml`, pero solo se arranca la base de datos:
 # 1) Solo la base de datos en Docker
 docker compose up -d db
 
-# 2) Configurar una sola vez la cadena de conexión local de la API (user-secrets, fuera del repo)
-#    Usa la misma contraseña que pusiste en .env. Este comando no se guarda en Git.
+# 2) Configurar una sola vez la cadena de conexión y la clave JWT local (user-secrets, fuera del repo)
+#    Usa la misma contraseña que pusiste en .env. Estos comandos no se guardan en Git.
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost,14330;Database=FisioMarca;User Id=sa;Password=TU_CONTRASENA;TrustServerCertificate=True;Encrypt=True" --project src/FisioMarca.Api
+dotnet user-secrets set "Jwt:Key" "UNA_CLAVE_ALEATORIA_DE_AL_MENOS_32_CARACTERES" --project src/FisioMarca.Api
 
 # 3) API en tu máquina (se recarga al guardar) → http://localhost:5080
 dotnet watch --project src/FisioMarca.Api run
@@ -118,7 +161,7 @@ npm install
 npm run dev
 ```
 
-En este modo el frontend (Vite) reenvía `/api` a `http://localhost:5080` y la API se conecta a la base de datos publicada en `localhost:14330`. Al arrancar, la API aplica las migraciones pendientes y siembra los datos iniciales si la base está vacía. Al terminar una porción se ejecuta el modo completo (`docker compose up --build`) para confirmar que todo sigue funcionando junto.
+En este modo el frontend (Vite) reenvía `/api` a `http://localhost:5080` y la API se conecta a la base de datos publicada en `localhost:14330`. Al arrancar, la API aplica las migraciones pendientes y siembra los datos iniciales (categorías, servicios, roles y cuentas demo) si aún no existen. Al terminar una porción se ejecuta el modo completo (`docker compose up --build`) para confirmar que todo sigue funcionando junto.
 
 > La API también se puede arrancar con el perfil de desarrollo (`dotnet run --project src/FisioMarca.Api`), que es el que carga los user-secrets y muestra la documentación en `/scalar/v1`.
 
@@ -134,7 +177,12 @@ Con Docker en marcha, los tests de integración levantan automáticamente un con
 
 - `ArchitectureTests`: comprueba que las capas internas no referencian a las externas.
 - `CatalogServiceTests` (unitarios): normalización de filtros y mapeo a DTOs con un repositorio falso.
+- `AccountRulesTests` (unitarios): política de contraseña, normalización de email y validación de nombre y teléfono.
+- `AccountServiceTests` (unitarios): registro, login, rotación/expiración de refresh tokens, logout, perfil, cambio de contraseña y recuperación, con dobles en memoria.
 - `CatalogEndpointsTests` (integración): HTTP → controlador → caso de uso → EF Core → SQL Server; cubren listado, búsqueda, filtros combinados, comodines literales, categorías/servicios inactivos y salud de la API.
+- `AccountEndpointsTests` (integración): registro y duplicados, login con cuentas demo, rate limiting, refresh/logout, verificación de rol (`403` en admin), perfil, cambio de contraseña y recuperación con token válido, reutilizado y vencido.
+
+En total son **87 tests** (la mayoría de integración se ejecutan contra SQL Server 2025 real).
 
 Para el frontend:
 
@@ -157,7 +205,7 @@ npm run lint    # oxlint
 - [x] **Fase 0** — guía de trabajo, esqueleto de la solución, Docker Compose con los tres servicios.
 - [x] **Análisis funcional** — AS-IS documentado y especificación TO-BE acordada.
 - [x] **Porción 1** — sitio público, catálogo con búsqueda/filtros, API REST, datos semilla y tests.
-- [ ] **Porción 2** — cuentas y seguridad (Identity + JWT + roles + recuperación de contraseña + perfil).
+- [x] **Porción 2** — cuentas y seguridad (Identity + JWT + roles + recuperación de contraseña + perfil).
 - [ ] **Porción 3** — reservas del cliente (disponibilidad, crear, cancelar y reprogramar).
 - [ ] **Porción 4** — panel de administración (servicios, reservas, KPIs con Ingresos, calendario, PDF y Excel).
 - [ ] **Cierre** — CI, demo desplegada y caso de estudio.
