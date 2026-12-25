@@ -347,17 +347,31 @@
     background-color: var(--color-coral);
   }
 
-  /* Sobre secciones oscuras la sombra dura cambia a aqua para mantener el contraste. */
-  :is([class*="bg-night"], [data-surface="dark"]) .btn-primary,
-  :is([class*="bg-night"], [data-surface="dark"]) .btn-ocean {
-    --btn-shadow: var(--color-aqua);
+  /* Sobre secciones oscuras la sombra dura es tonal (nunca mezcla coral con aqua):
+     el primario usa coral profundo y su hover se vuelve blanco para despegarse del fondo. */
+  :is([class*="bg-night"], [data-surface="dark"]) .btn-primary {
+    --btn-shadow: #c2472d;
 
     border-color: rgb(255 255 255 / 0.18);
   }
 
-  :is([class*="bg-night"], [data-surface="dark"]) .btn-primary:hover,
+  :is([class*="bg-night"], [data-surface="dark"]) .btn-primary:hover {
+    --btn-shadow: #c2472d;
+
+    color: var(--color-ink);
+    background-color: #fff;
+    border-color: #fff;
+  }
+
+  /* El botón océano usa teal profundo en oscuro para no introducir un segundo acento verde. */
+  :is([class*="bg-night"], [data-surface="dark"]) .btn-ocean {
+    --btn-shadow: #075a6c;
+
+    border-color: rgb(255 255 255 / 0.18);
+  }
+
   :is([class*="bg-night"], [data-surface="dark"]) .btn-ocean:hover {
-    --btn-shadow: var(--color-aqua);
+    --btn-shadow: #075a6c;
 
     border-color: rgb(255 255 255 / 0.3);
   }

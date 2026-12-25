@@ -20,7 +20,7 @@ Esta guía resume el lenguaje visual de la SPA. Los tokens están en `frontend/s
 | `primary` | `#0B6E8F` | Marca, tarjetas destacadas sólidas, iconos y acento de titulares (serif en cursiva) sobre claro. |
 | `ocean` | `#0C7E96` | Foco sobre fondos claros, texto de etiquetas, chips activos y relleno del deslizador. |
 | `teal` | `#19B3A6` | Acento fresco: iconos, líneas, hilo superior del pie y hover de controles océano. |
-| `aqua` | `#5EEAD4` | Acento luminoso sobre oscuro: palabra de titulares, etiquetas, slab del botón de vidrio, foco y sombra dura en secciones oscuras. |
+| `aqua` | `#5EEAD4` | Acento luminoso sobre oscuro: palabra de titulares, etiquetas, slab del botón de vidrio y foco. Nunca se usa como sombra dura de otro acento. |
 | `coral` | `#FF7A59` | Acento cálido: acción principal plana, líneas de eyebrow, comillas decorativas y hover de iconos sociales. |
 | `mist` | `#F3F8FA` | Fondo general de la aplicación y tarjetas suaves. |
 | `white` | `#FFFFFF` | Tarjetas y superficies elevadas. |
@@ -58,7 +58,7 @@ Escala usada en la web pública:
 - Contenedor: `mx-auto max-w-7xl px-4 sm:px-6 lg:px-8`.
 - Secciones: `py-20 lg:py-28` en la web pública; separación entre bloques `gap-4`/`gap-6`.
 - Radios: **botones `rounded-2xl` equivalentes (1,15 rem; `sm` 0,95 rem; `lg` 1,35 rem), nunca píldoras**; chips e inputs `rounded-xl`/`rounded-2xl`; tarjetas `rounded-[1.75rem]`/`rounded-[2rem]`; imágenes destacadas y bandas `rounded-[2.25rem]`/`rounded-[2.5rem]`. Los únicos elementos `rounded-full` son badges decorativos no interactivos, avatares, los puntos de la retícula y la pista del deslizador.
-- **Sombras duras** (sin blur, `box-shadow: Xpx Ypx 0 0 color`): botones, placas de precio, chips activos, tiles de icono y algunas tarjetas flotantes. En fondos claros la sombra es `#071826`; en secciones `bg-night` (o `[data-surface="dark"]`) pasa a `aqua` para los botones principales y a un azul oscuro sólido (`#0c2537`) para los botones de vidrio.
+- **Sombras duras** (sin blur, `box-shadow: Xpx Ypx 0 0 color`): botones, placas de precio, chips activos, tiles de icono y algunas tarjetas flotantes. En fondos claros la sombra es `#071826`; en secciones `bg-night` (o `[data-surface="dark"]`) la sombra es tonal para no mezclar dos acentos: coral profundo (`#c2472d`) en el botón primario, teal profundo (`#075a6c`) en el océano y azul oscuro sólido (`#0c2537`) en el botón de vidrio.
 - **Sombras suaves de elevación** (con blur, sin tinte de degradado) solo en tarjetas y contenedores grandes, p. ej. `shadow-[0_18px_40px_-30px_rgba(7,24,38,0.4)]`. Hover de tarjetas: `-translate-y-1.5` y sombra más profunda.
 - **Decoración geométrica plana**: círculos sólidos a baja opacidad, anillos con `border-[Npx]`, bloques girados (`rotate-12`), retículas SVG `bg-grid-dark`/`bg-grid-light` y puntos `bg-dots-light`. Nada de `blur-2xl`/`blur-3xl`, `animate-aurora` ni máscaras de desvanecido.
 - Bordes: `border border-ink/[0.06]` sobre superficies claras; `border-white/10` sobre oscuras.
@@ -81,14 +81,14 @@ Anatomía y movimiento:
 
 | Clase | Reposo | Hover | Uso |
 |---|---|---|---|
-| `.btn .btn-primary` | Cuerpo coral `#FF7A59`, texto y borde `ink`, slab `ink` con flecha coral, sombra dura `ink`. En oscuro: borde `white/18` y sombra `aqua`. | Cuerpo `ink`, texto coral, slab coral con flecha `ink`; en claro la sombra pasa a coral; en oscuro se mantiene `aqua`. | Acción principal: "Reservar cita", "Reservar", "Limpiar filtros" (vacío), CTA de WhatsApp en bandas oscuras. |
-| `.btn .btn-ocean` | Cuerpo océano `#0C7E96`, texto blanco, slab `ink` con flecha `aqua`, sombra `ink`. | Cuerpo `ink`, texto `aqua`, slab `aqua` con flecha `ink`, sombra `teal`. | Acción afirmativa secundaria: "Reintentar". |
+| `.btn .btn-primary` | Cuerpo coral `#FF7A59`, texto y borde `ink`, slab `ink` con flecha coral, sombra dura `ink`. En oscuro: borde `white/18` y sombra coral profundo `#c2472d`. | Cuerpo `ink`, texto coral, slab coral con flecha `ink`; en claro la sombra pasa a coral. En oscuro el cuerpo pasa a blanco con texto `ink`, borde blanco, slab coral con flecha `ink` y sombra `#c2472d`. | Acción principal: "Reservar cita", "Reservar", "Limpiar filtros" (vacío), CTA de WhatsApp en bandas oscuras. |
+| `.btn .btn-ocean` | Cuerpo océano `#0C7E96`, texto blanco, slab `ink` con flecha `aqua`, sombra `ink`. En oscuro: borde `white/18` y sombra teal profundo `#075a6c`. | Cuerpo `ink`, texto `aqua`, slab `aqua` con flecha `ink`, sombra `teal` (en oscuro `#075a6c`). | Acción afirmativa secundaria: "Reintentar". |
 | `.btn .btn-glass` | Fondo `white/6`, borde `white/18`, texto blanco, slab `aqua` con flecha `ink`, sombra sólida `#0c2537`, `backdrop-blur`. | Fondo blanco, texto `ink`, slab `ink` con flecha `aqua`. | Acción secundaria sobre fondos oscuros (WhatsApp en hero, "Ver en Google Maps", menú móvil). |
 | `.btn .btn-outline` | Fondo blanco, borde `ink/14`, texto `ink`, slab `ink` con flecha `aqua`, sombra `#c7d9e1`. | Cuerpo `ink`, texto blanco, slab coral con flecha `ink`, sombra coral. | Acción neutra sobre fondos claros ("Limpiar filtros" en la tarjeta de filtros). |
 
-Contraste: coral + `ink` ≈ 7:1; océano + blanco ≈ 4,7:1; `aqua` + `ink` > 10:1.
+Contraste: coral + `ink` ≈ 7:1; océano + blanco ≈ 4,7:1; blanco + `ink` > 14:1; `aqua` + `ink` > 10:1.
 
-Las secciones oscuras se detectan con `:is([class*="bg-night"], [data-surface="dark"])`; la cabecera fija lleva `data-surface="dark"` para que su CTA mantenga la sombra `aqua` también cuando es transparente sobre el hero. Para ancho completo en móvil se añade `w-full sm:w-auto`. Los objetivos táctiles se mantienen ≥ 40 px.
+Las secciones oscuras se detectan con `:is([class*="bg-night"], [data-surface="dark"])`; la cabecera fija lleva `data-surface="dark"` para que su CTA use la sombra coral profundo y el hover blanco también cuando es transparente sobre el hero. Para ancho completo en móvil se añade `w-full sm:w-auto`. Los objetivos táctiles se mantienen ≥ 40 px.
 
 ### Layout
 
