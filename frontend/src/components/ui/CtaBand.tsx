@@ -15,7 +15,7 @@ export function CtaBand({
   title = (
     <>
       ¿Listo para dar el{' '}
-      <em className="font-display font-normal italic text-accent-light">siguiente paso</em>?
+      <em className="font-display font-normal italic text-aqua">siguiente paso</em>?
     </>
   ),
   description = 'Elige el servicio que necesitas y reserva tu cita. Estamos para acompañarte en tu recuperación.',
@@ -25,9 +25,10 @@ export function CtaBand({
       <Reveal>
         <div className="relative isolate overflow-hidden rounded-[2.5rem] bg-night px-6 py-16 text-center text-white shadow-[0_50px_100px_-50px_rgba(4,16,26,0.9)] sm:px-12 lg:py-20">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-            <div className="absolute -left-24 -top-24 h-96 w-96 animate-aurora rounded-full bg-[radial-gradient(circle_at_center,rgba(25,179,166,0.45),transparent_65%)] blur-2xl" />
-            <div className="absolute -bottom-28 -right-20 h-96 w-96 animate-aurora rounded-full bg-[radial-gradient(circle_at_center,rgba(255,122,89,0.35),transparent_65%)] blur-2xl [animation-delay:-7s]" />
-            <div className="bg-grid-fade absolute inset-0" />
+            <div className="bg-grid-dark absolute inset-0" />
+            <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-aqua/[0.08]" />
+            <div className="absolute -bottom-28 -left-20 h-80 w-80 rounded-full border-[28px] border-coral/20" />
+            <div className="absolute bottom-8 right-12 hidden h-20 w-20 rotate-12 rounded-2xl bg-primary/50 lg:block" />
           </div>
 
           <div className="relative mx-auto max-w-3xl">
@@ -43,7 +44,7 @@ export function CtaBand({
             </p>
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
               {/* En la porción 3 este botón llevará al flujo de reserva. */}
-              <Link to="/servicios" className="btn btn-ember btn-lg w-full sm:w-auto">
+              <Link to="/servicios" className="btn btn-primary btn-lg w-full sm:w-auto">
                 Reservar cita
                 <ButtonIcon>
                   <ArrowRight className="h-4 w-4" strokeWidth={2.5} />

@@ -32,10 +32,7 @@ export function SectionHeading({
             dark ? 'text-aqua' : 'text-ocean'
           }`}
         >
-          <span
-            aria-hidden="true"
-            className="h-px w-7 bg-gradient-to-r from-teal to-coral"
-          />
+          <span aria-hidden="true" className="h-[2px] w-7 bg-coral" />
           {eyebrow}
         </p>
         <h2

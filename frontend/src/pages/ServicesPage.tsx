@@ -10,7 +10,6 @@ import {
   X,
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import type { CSSProperties } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ServiceCard } from '../components/catalog/ServiceCard'
 import { ServiceCardSkeleton } from '../components/catalog/ServiceCardSkeleton'
@@ -27,10 +26,10 @@ const MIN_PRICE = 30
 const PRICE_STEP = 10
 
 function chipClass(active: boolean): string {
-  return `rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-300 ${
+  return `rounded-xl border px-4 py-2.5 text-sm font-bold transition-all duration-200 ${
     active
-      ? 'scale-[1.02] bg-gradient-to-r from-[#093f63] via-primary to-ocean text-white shadow-[0_12px_24px_-10px_rgba(11,110,143,0.75)]'
-      : 'border border-ink/10 bg-white text-ink/60 hover:-translate-y-0.5 hover:border-ocean/40 hover:text-primary hover:shadow-sm'
+      ? 'border-ocean bg-ocean text-white shadow-[3px_3px_0_0_#071826] hover:-translate-y-0.5 hover:bg-primary'
+      : 'border-ink/10 bg-white text-ink/60 hover:-translate-y-0.5 hover:border-ocean/40 hover:text-primary'
   }`
 }
 
@@ -116,9 +115,9 @@ export function ServicesPage() {
       {/* Portada oscura */}
       <section className="relative isolate overflow-hidden bg-night text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="absolute -left-32 -top-32 h-[30rem] w-[30rem] animate-aurora rounded-full bg-[radial-gradient(circle_at_center,rgba(25,179,166,0.42),transparent_65%)] blur-2xl" />
-          <div className="absolute -right-24 top-0 h-[26rem] w-[26rem] animate-aurora rounded-full bg-[radial-gradient(circle_at_center,rgba(255,122,89,0.26),transparent_65%)] blur-2xl [animation-delay:-6s]" />
-          <div className="bg-grid-fade absolute inset-0" />
+          <div className="bg-grid-dark absolute inset-0" />
+          <div className="absolute -left-28 -top-32 h-[30rem] w-[30rem] rounded-full bg-aqua/[0.07]" />
+          <div className="absolute -right-24 top-6 h-[26rem] w-[26rem] rounded-full border-[40px] border-coral/20" />
         </div>
 
         <div className="relative mx-auto max-w-7xl px-4 pb-36 pt-32 sm:px-6 lg:px-8 lg:pb-40 lg:pt-40">
@@ -129,7 +128,7 @@ export function ServicesPage() {
             </span>
             <h1 className="mt-6 max-w-4xl text-[2.5rem] font-extrabold leading-[1] tracking-[-0.04em] sm:text-5xl lg:text-6xl xl:text-7xl">
               Encuentra el tratamiento{' '}
-              <span className="block font-display text-[1.1em] font-normal italic leading-[0.95] tracking-[-0.01em] text-accent-light">
+              <span className="block font-display text-[1.1em] font-normal italic leading-[0.95] tracking-[-0.01em] text-aqua">
                 que necesitas
               </span>
             </h1>
@@ -207,21 +206,32 @@ export function ServicesPage() {
                   {formatSoles(maxPrice)}
                 </span>
               </div>
-              <input
-                id="precio-maximo"
-                type="range"
-                min={MIN_PRICE}
-                max={MAX_PRICE}
-                step={PRICE_STEP}
-                value={maxPrice}
-                onChange={(event) => {
-                  const value = Number(event.target.value)
-                  updateParam('precio', value >= MAX_PRICE ? null : String(value))
-                }}
-                aria-valuetext={`Hasta ${formatSoles(maxPrice)}`}
-                className="range mt-2.5"
-                style={{ '--fill': `${priceFill}%` } as CSSProperties}
-              />
+              <div className="relative mt-2.5 h-7">
+                {/* Pista plana: tramo océano hasta el valor y resto en tinta tenue. */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 overflow-hidden rounded-full bg-ink/10"
+                >
+                  <div
+                    className="h-full rounded-full bg-ocean"
+                    style={{ width: `${priceFill}%` }}
+                  />
+                </div>
+                <input
+                  id="precio-maximo"
+                  type="range"
+                  min={MIN_PRICE}
+                  max={MAX_PRICE}
+                  step={PRICE_STEP}
+                  value={maxPrice}
+                  onChange={(event) => {
+                    const value = Number(event.target.value)
+                    updateParam('precio', value >= MAX_PRICE ? null : String(value))
+                  }}
+                  aria-valuetext={`Hasta ${formatSoles(maxPrice)}`}
+                  className="range relative z-10"
+                />
+              </div>
               <div className="mt-0.5 flex justify-between text-xs font-medium text-ink/45">
                 <span>{formatSoles(MIN_PRICE)}</span>
                 <span>{formatSoles(MAX_PRICE)}</span>
@@ -318,7 +328,7 @@ export function ServicesPage() {
             <ErrorState message={services.error} onRetry={services.reload} />
           ) : services.data && services.data.length === 0 ? (
             <div className="flex flex-col items-center rounded-[2rem] border border-ink/[0.06] bg-white px-6 py-16 text-center shadow-[0_24px_60px_-40px_rgba(7,24,38,0.4)]">
-              <span className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-primary to-ocean text-white shadow-[0_16px_32px_-14px_rgba(11,110,143,0.75)]">
+              <span className="grid h-16 w-16 place-items-center rounded-2xl bg-primary text-white shadow-[4px_4px_0_0_#071826]">
                 <SearchX className="h-7 w-7" aria-hidden="true" />
               </span>
               <h2 className="mt-6 text-2xl font-extrabold tracking-[-0.03em] text-ink">
@@ -327,7 +337,7 @@ export function ServicesPage() {
               <p className="mt-2 max-w-md text-sm leading-relaxed text-ink/60 sm:text-base">
                 Prueba con otra palabra clave, amplía el precio máximo o elige otra categoría.
               </p>
-              <button type="button" onClick={clearFilters} className="btn btn-ember btn-sm mt-7">
+              <button type="button" onClick={clearFilters} className="btn btn-primary btn-sm mt-7">
                 <ButtonIcon>
                   <X className="h-4 w-4" />
                 </ButtonIcon>
@@ -350,14 +360,15 @@ export function ServicesPage() {
         {/* Ayuda para elegir */}
         <div className="relative isolate mt-16 overflow-hidden rounded-[2rem] bg-night p-7 text-white shadow-[0_40px_80px_-45px_rgba(4,16,26,0.9)] sm:p-10">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-            <div className="absolute -right-20 -top-24 h-72 w-72 animate-aurora rounded-full bg-[radial-gradient(circle_at_center,rgba(25,179,166,0.45),transparent_65%)] blur-2xl" />
-            <div className="bg-grid-fade absolute inset-0" />
+            <div className="bg-grid-dark absolute inset-0" />
+            <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full bg-aqua/[0.08]" />
+            <div className="absolute -bottom-28 left-[18%] h-64 w-64 rounded-full border-[24px] border-coral/20" />
           </div>
           <div className="relative flex flex-col items-start justify-between gap-7 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
               <h2 className="text-2xl font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-3xl">
                 ¿No sabes qué servicio{' '}
-                <em className="font-display font-normal italic text-accent-light">elegir</em>?
+                <em className="font-display font-normal italic text-aqua">elegir</em>?
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-white/65 sm:text-base">
                 Escríbenos por WhatsApp y te orientamos según tu caso. Te respondemos en horario de
@@ -370,7 +381,7 @@ export function ServicesPage() {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-ember btn-lg w-full shrink-0 sm:w-auto"
+              className="btn btn-primary btn-lg w-full shrink-0 sm:w-auto"
             >
               <ButtonIcon>
                 <MessageCircle className="h-4 w-4" />

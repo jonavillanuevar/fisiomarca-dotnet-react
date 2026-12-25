@@ -32,18 +32,16 @@ const features = [
     title: 'Evaluación personalizada',
     description:
       'Analizamos tu caso de forma integral para definir un plan de tratamiento adaptado a ti.',
-    iconWrap:
-      'bg-gradient-to-br from-coral to-ember text-night shadow-[0_14px_28px_-12px_rgba(255,107,74,0.7)]',
-    line: 'from-coral to-ember',
+    iconWrap: 'bg-coral text-ink shadow-[3px_3px_0_0_#071826]',
+    line: 'bg-coral',
   },
   {
     icon: HeartHandshake,
     title: 'Acompañamiento cercano',
     description:
       'Combinamos tratamientos basados en evidencia con un trato humano, cálido y profesional.',
-    iconWrap:
-      'bg-gradient-to-br from-teal to-aqua text-night shadow-[0_14px_28px_-12px_rgba(25,179,166,0.7)]',
-    line: 'from-teal to-aqua',
+    iconWrap: 'bg-teal text-ink shadow-[3px_3px_0_0_#071826]',
+    line: 'bg-teal',
   },
 ]
 
@@ -136,10 +134,10 @@ export function HomePage() {
       {/* Portada */}
       <section className="relative isolate overflow-hidden bg-night text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="absolute -left-40 -top-40 h-[34rem] w-[34rem] animate-aurora rounded-full bg-[radial-gradient(circle_at_center,rgba(25,179,166,0.45),transparent_65%)] blur-2xl" />
-          <div className="absolute -right-32 top-10 h-[30rem] w-[30rem] animate-aurora rounded-full bg-[radial-gradient(circle_at_center,rgba(255,122,89,0.3),transparent_65%)] blur-2xl [animation-delay:-6s]" />
-          <div className="absolute -bottom-56 left-1/3 h-[28rem] w-[28rem] animate-aurora rounded-full bg-[radial-gradient(circle_at_center,rgba(11,110,143,0.6),transparent_65%)] blur-2xl [animation-delay:-11s]" />
-          <div className="bg-grid-fade absolute inset-0" />
+          <div className="bg-grid-dark absolute inset-0" />
+          <div className="absolute -left-28 -top-32 h-[30rem] w-[30rem] rounded-full bg-aqua/[0.07]" />
+          <div className="absolute -right-24 top-10 h-[28rem] w-[28rem] rounded-full border-[44px] border-primary/45" />
+          <div className="absolute -bottom-28 left-[30%] h-72 w-72 rotate-12 rounded-[3.5rem] bg-coral/[0.08]" />
         </div>
 
         <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-4 pb-36 pt-32 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-44 lg:pt-40">
@@ -158,7 +156,7 @@ export function HomePage() {
               <h1 className="mt-7 text-[2.65rem] font-extrabold leading-[0.98] tracking-[-0.04em] text-white sm:text-6xl lg:text-7xl xl:text-[5.2rem]">
                 Recupera tu{' '}
                 <span className="block">movimiento,</span>
-                <span className="mt-1 block font-display text-[1.1em] font-normal italic leading-[0.95] tracking-[-0.01em] text-accent-light">
+                <span className="mt-1 block font-display text-[1.1em] font-normal italic leading-[0.95] tracking-[-0.01em] text-aqua">
                   vuelve a sentirte bien
                 </span>
               </h1>
@@ -173,7 +171,7 @@ export function HomePage() {
 
             <Reveal delay={0.18}>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <Link to="/servicios" className="btn btn-ember btn-lg w-full sm:w-auto">
+                <Link to="/servicios" className="btn btn-primary btn-lg w-full sm:w-auto">
                   Reservar cita
                   <ButtonIcon>
                     <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
@@ -228,7 +226,7 @@ export function HomePage() {
               <div className="relative mx-auto mb-6 mt-4 w-full max-w-sm sm:max-w-md lg:mb-0 lg:mt-0 lg:max-w-none">
                 <div
                   aria-hidden="true"
-                  className="absolute -inset-5 -z-10 rounded-[3rem] bg-gradient-to-br from-teal/35 via-primary/20 to-coral/30 blur-2xl"
+                  className="absolute inset-0 translate-x-3 translate-y-3 rounded-[2.25rem] bg-primary/80 sm:translate-x-4 sm:translate-y-4"
                 />
 
                 <div className="relative overflow-hidden rounded-[2.25rem] border border-white/[0.14] bg-white/[0.05] p-2 shadow-[0_45px_90px_-35px_rgba(0,0,0,0.85)] backdrop-blur-sm">
@@ -240,17 +238,13 @@ export function HomePage() {
                     fetchPriority="high"
                     className="aspect-[4/5] w-full rounded-[1.8rem] object-cover object-left"
                   />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-2 rounded-[1.8rem] bg-gradient-to-t from-night/75 via-transparent to-transparent"
-                  />
-                  <p className="absolute bottom-6 left-6 right-6 text-xs font-bold uppercase tracking-[0.2em] text-white/80">
+                  <p className="absolute bottom-5 left-5 right-5 rounded-xl bg-night px-4 py-3 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-white ring-1 ring-white/10">
                     Evaluación · Terapia · Seguimiento
                   </p>
                 </div>
 
                 <motion.div
-                  className="glass absolute -left-3 top-8 flex items-center gap-3 rounded-2xl px-3.5 py-3 sm:-left-8"
+                  className="absolute -left-3 top-8 flex items-center gap-3 rounded-2xl border border-white/15 bg-night px-3.5 py-3 shadow-[0_24px_48px_-20px_rgba(0,0,0,0.8)] sm:-left-8"
                   animate={reduceMotion ? undefined : { y: [0, -9, 0] }}
                   transition={
                     reduceMotion
@@ -258,7 +252,7 @@ export function HomePage() {
                       : { duration: 5.5, repeat: Infinity, ease: 'easeInOut' }
                   }
                 >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-teal to-aqua text-night">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-aqua text-night">
                     <Timer className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <span>
@@ -270,7 +264,7 @@ export function HomePage() {
                 </motion.div>
 
                 <motion.div
-                  className="glass absolute -bottom-7 right-2 flex max-w-[16rem] items-center gap-3 rounded-2xl px-3.5 py-3 sm:-right-6"
+                  className="absolute -bottom-7 right-2 flex max-w-[16rem] items-center gap-3 rounded-2xl border border-white/15 bg-night px-3.5 py-3 shadow-[0_24px_48px_-20px_rgba(0,0,0,0.8)] sm:-right-6"
                   animate={reduceMotion ? undefined : { y: [0, 8, 0] }}
                   transition={
                     reduceMotion
@@ -298,7 +292,7 @@ export function HomePage() {
                   aria-hidden="true"
                   className="absolute -right-3 -top-7 hidden h-24 w-24 sm:block lg:-right-7 lg:h-28 lg:w-28"
                 >
-                  <div className="relative grid h-full w-full place-items-center rounded-full border border-white/10 bg-night/60 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md">
+                  <div className="relative grid h-full w-full place-items-center rounded-full border border-white/10 bg-night shadow-[0_20px_40px_-20px_rgba(0,0,0,0.8)]">
                     <div className="absolute inset-0 animate-turn">
                       <svg viewBox="0 0 100 100" className="h-full w-full">
                         <defs>
@@ -317,7 +311,7 @@ export function HomePage() {
                         </text>
                       </svg>
                     </div>
-                    <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-coral to-ember text-night shadow-lg">
+                    <span className="grid h-10 w-10 place-items-center rounded-2xl bg-coral text-night">
                       <HeartPulse className="h-5 w-5" />
                     </span>
                   </div>
@@ -332,7 +326,7 @@ export function HomePage() {
       <section aria-label="Por qué elegir FisioMarca" className="relative z-10 mx-auto -mt-20 max-w-7xl px-4 sm:px-6 lg:-mt-24 lg:px-8">
         <div className="grid gap-4 lg:grid-cols-12">
           <Reveal className="h-full lg:col-span-5">
-            <article className="group relative flex h-full min-h-[16rem] flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#093f63] via-[#0b6e8f] to-[#0c7e96] p-7 text-white shadow-[0_30px_60px_-25px_rgba(9,63,99,0.65)] sm:p-8">
+            <article className="group relative flex h-full min-h-[16rem] flex-col justify-between overflow-hidden rounded-[2rem] bg-primary p-7 text-white shadow-[0_30px_60px_-25px_rgba(9,63,99,0.65)] sm:p-8">
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-3 -top-6 select-none font-display text-[10rem] italic leading-none text-white/10"
@@ -341,7 +335,7 @@ export function HomePage() {
               </span>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-16 -left-10 h-48 w-48 rounded-full bg-aqua/25 blur-3xl transition-transform duration-700 group-hover:scale-125"
+                className="pointer-events-none absolute -bottom-24 -right-14 h-60 w-60 rounded-full border-[32px] border-white/10 transition-transform duration-700 group-hover:scale-110"
               />
               <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-white/[0.12] text-aqua ring-1 ring-white/20">
                 <Timer className="h-5 w-5" aria-hidden="true" />
@@ -367,7 +361,7 @@ export function HomePage() {
                 <article className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-ink/[0.06] bg-white p-7 shadow-[0_20px_50px_-38px_rgba(7,24,38,0.5)] transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_35px_60px_-32px_rgba(7,24,38,0.4)] sm:p-8">
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-x-8 top-0 h-[3px] rounded-b-full bg-gradient-to-r ${feature.line} opacity-0 transition duration-500 group-hover:opacity-100`}
+                    className={`absolute inset-x-8 top-0 h-[3px] ${feature.line} opacity-0 transition duration-500 group-hover:opacity-100`}
                   />
                   <span
                     className={`grid h-12 w-12 place-items-center rounded-2xl ${feature.iconWrap} transition duration-500 group-hover:-rotate-6`}
@@ -426,7 +420,7 @@ export function HomePage() {
                 to="/servicios"
                 className="group inline-flex items-center gap-3 text-sm font-bold text-ink transition hover:text-primary"
               >
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-white text-primary shadow-[0_8px_20px_-12px_rgba(7,24,38,0.45)] ring-1 ring-ink/10 transition duration-300 group-hover:bg-gradient-to-br group-hover:from-primary group-hover:to-ocean group-hover:text-white group-hover:ring-transparent">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-white text-primary ring-1 ring-ink/10 transition duration-300 group-hover:bg-primary group-hover:text-white group-hover:ring-primary">
                   <ArrowRight
                     className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
                     aria-hidden="true"
@@ -462,9 +456,9 @@ export function HomePage() {
       {/* Categorías: banda oscura con grilla bento */}
       <section className="relative isolate overflow-hidden bg-night py-20 text-white lg:py-28">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="absolute -right-32 -top-32 h-[28rem] w-[28rem] animate-aurora rounded-full bg-[radial-gradient(circle_at_center,rgba(25,179,166,0.4),transparent_65%)] blur-2xl" />
-          <div className="absolute -bottom-40 -left-24 h-[26rem] w-[26rem] animate-aurora rounded-full bg-[radial-gradient(circle_at_center,rgba(255,122,89,0.25),transparent_65%)] blur-2xl [animation-delay:-8s]" />
-          <div className="bg-grid-fade absolute inset-0" />
+          <div className="bg-grid-dark absolute inset-0" />
+          <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-aqua/[0.07]" />
+          <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full border-[28px] border-coral/20" />
         </div>
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -475,7 +469,7 @@ export function HomePage() {
               title={
                 <>
                   Explora por{' '}
-                  <em className="font-display font-normal italic text-accent-light">categoría</em>
+                  <em className="font-display font-normal italic text-aqua">categoría</em>
                 </>
               }
               description="Encuentra el tratamiento que necesitas según tu etapa de recuperación."
@@ -519,7 +513,7 @@ export function HomePage() {
                   >
                     <Link
                       to={`/servicios?categoria=${category.id}`}
-                      className={`group relative flex h-full flex-col justify-end overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.04] p-6 transition duration-500 hover:-translate-y-1.5 hover:border-aqua/40 ${
+                      className={`group relative flex h-full flex-col justify-end overflow-hidden rounded-[1.75rem] border border-white/10 bg-night p-2.5 transition duration-500 hover:-translate-y-1.5 hover:border-aqua/40 ${
                         index === 0 ? 'min-h-[20rem] sm:min-h-[18rem]' : 'min-h-[13.5rem]'
                       }`}
                     >
@@ -529,43 +523,44 @@ export function HomePage() {
                           alt=""
                           loading="lazy"
                           decoding="async"
-                          className="absolute inset-0 h-full w-full object-cover opacity-55 transition duration-700 ease-out group-hover:scale-105 group-hover:opacity-75"
+                          className="absolute inset-0 h-full w-full object-cover transition duration-700 ease-out group-hover:scale-105"
                         />
                       )}
+                      <span className="absolute left-5 top-5 rounded-lg bg-night px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-aqua ring-1 ring-white/15">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
                       <div
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-t from-night via-night/70 to-night/10"
-                      />
-                      <div className="relative">
-                        <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-aqua">
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
+                        className={`relative rounded-[1.35rem] bg-[#081926] ring-1 ring-white/10 ${
+                          index === 0 ? 'p-5 sm:p-7' : 'p-4 sm:p-5'
+                        }`}
+                      >
                         <h3
-                          className={`mt-2 font-extrabold tracking-[-0.025em] text-white ${
+                          className={`font-extrabold leading-snug tracking-[-0.025em] text-white ${
                             index === 0
                               ? 'text-2xl sm:text-3xl lg:text-4xl'
-                              : 'text-lg sm:text-xl'
+                              : 'text-base sm:text-lg'
                           }`}
                         >
                           {category.name}
                         </h3>
                         {category.description && (
                           <p
-                            className={`mt-2 leading-relaxed text-white/65 ${
+                            className={`mt-2 leading-relaxed text-white/60 ${
                               index === 0
                                 ? 'max-w-md text-sm sm:text-base'
-                                : 'line-clamp-2 text-sm'
+                                : 'line-clamp-1 text-sm'
                             }`}
                           >
                             {category.description}
                           </p>
                         )}
                         <span className="mt-4 inline-flex items-center gap-2.5 text-sm font-bold text-white">
-                          <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 ring-1 ring-white/15 backdrop-blur transition duration-300 group-hover:bg-gradient-to-br group-hover:from-coral group-hover:to-ember group-hover:text-night group-hover:ring-transparent">
-                            <ArrowRight
-                              className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
-                              aria-hidden="true"
-                            />
+                          <span
+                            className={`grid place-items-center rounded-lg bg-coral text-night transition-transform duration-300 group-hover:translate-x-1 ${
+                              index === 0 ? 'h-8 w-8' : 'h-7 w-7'
+                            }`}
+                          >
+                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
                           </span>
                           Ver servicios
                         </span>
@@ -600,7 +595,7 @@ export function HomePage() {
             <Reveal key={step.number} delay={index * 0.08} className="h-full">
               <article className="group flex h-full flex-col border-t-2 border-ink/10 pt-7 transition-colors duration-500 hover:border-teal">
                 <div className="flex items-center justify-between">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-primary to-ocean text-white shadow-[0_12px_24px_-10px_rgba(11,110,143,0.7)] transition duration-500 group-hover:-rotate-6 group-hover:scale-105">
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary text-white shadow-[3px_3px_0_0_#071826] transition duration-500 group-hover:-rotate-6 group-hover:scale-105">
                     <step.icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <span
@@ -701,7 +696,7 @@ export function HomePage() {
                 type="button"
                 onClick={() => scrollStories(1)}
                 aria-label="Ver testimonios siguientes"
-                className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-primary to-ocean text-white shadow-[0_12px_24px_-10px_rgba(11,110,143,0.7)] transition hover:-translate-y-0.5"
+                className="grid h-11 w-11 place-items-center rounded-2xl bg-primary text-white shadow-[3px_3px_0_0_#071826] transition hover:-translate-y-0.5 hover:bg-ocean"
               >
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </button>

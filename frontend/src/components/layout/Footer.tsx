@@ -22,13 +22,10 @@ const currentYear = new Date().getFullYear()
 export function Footer() {
   return (
     <footer className="relative overflow-hidden bg-night text-white">
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-teal" />
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-teal/70 to-transparent"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-40 left-1/2 h-[30rem] w-[46rem] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(25,179,166,0.22),transparent_65%)] blur-2xl"
+        className="pointer-events-none absolute -bottom-72 left-1/2 h-[42rem] w-[42rem] -translate-x-1/2 rounded-full border-[56px] border-primary/25"
       />
 
       <div className="relative mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8 lg:pt-20">
@@ -47,7 +44,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${label} de FisioMarca`}
-                  className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-white/80 transition duration-300 hover:-translate-y-0.5 hover:border-transparent hover:bg-gradient-to-br hover:from-coral hover:to-ember hover:text-night"
+                  className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-white/80 transition duration-300 hover:-translate-y-0.5 hover:border-coral hover:bg-coral hover:text-night"
                 >
                   <Icon className="h-[18px] w-[18px]" />
                 </a>
@@ -141,12 +138,12 @@ export function Footer() {
         {/* Marca de agua tipográfica: el pie "grande" editorial. */}
         <p
           aria-hidden="true"
-          className="pointer-events-none mt-14 select-none bg-gradient-to-b from-white/[0.09] to-white/[0.01] bg-clip-text text-center text-[16.5vw] font-extrabold leading-[0.78] tracking-[-0.06em] text-transparent lg:text-[12.5rem]"
+          className="pointer-events-none relative mt-14 select-none text-center text-[16.5vw] font-extrabold leading-[0.78] tracking-[-0.06em] text-white/[0.06] lg:text-[12.5rem]"
         >
           FisioMarca
         </p>
 
-        <div className="relative flex flex-col gap-2 border-t border-white/10 py-6 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex flex-col gap-2 border-t border-white/10 py-6 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
           <p>© {currentYear} FisioMarca. Todos los derechos reservados.</p>
           <p>Fisioterapia y rehabilitación integral en Los Olivos, Lima.</p>
         </div>

@@ -6,7 +6,7 @@ export function ServiceCardSkeleton() {
       aria-hidden="true"
     >
       <div className="relative aspect-[4/3] animate-pulse bg-ink/[0.07]">
-        <div className="absolute left-4 top-4 h-6 w-24 rounded-full bg-white/50" />
+        <div className="absolute left-4 top-4 h-6 w-24 rounded-xl bg-white/50" />
         <div className="absolute bottom-4 left-4 h-9 w-24 rounded-2xl bg-white/60" />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-6">

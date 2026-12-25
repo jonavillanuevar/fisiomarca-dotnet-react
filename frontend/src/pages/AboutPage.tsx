@@ -29,16 +29,14 @@ const pillars = [
     icon: Eye,
     title: 'Visión',
     text: 'Ser referencia en rehabilitación física en el Perú.',
-    iconWrap:
-      'bg-gradient-to-br from-coral to-ember text-night shadow-[0_14px_28px_-12px_rgba(255,107,74,0.7)]',
+    iconWrap: 'bg-coral text-ink shadow-[3px_3px_0_0_#071826]',
     span: 'lg:col-span-4',
   },
   {
     icon: Target,
     title: 'Misión',
     text: 'Brindar terapias efectivas y seguras con atención cálida y profesional.',
-    iconWrap:
-      'bg-gradient-to-br from-primary to-ocean text-white shadow-[0_14px_28px_-12px_rgba(11,110,143,0.7)]',
+    iconWrap: 'bg-primary text-white shadow-[3px_3px_0_0_#071826]',
     span: 'lg:col-span-3',
   },
 ]
@@ -92,9 +90,10 @@ export function AboutPage() {
       {/* Portada oscura */}
       <section className="relative isolate overflow-hidden bg-night text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="absolute -left-32 -top-32 h-[30rem] w-[30rem] animate-aurora rounded-full bg-[radial-gradient(circle_at_center,rgba(25,179,166,0.42),transparent_65%)] blur-2xl" />
-          <div className="absolute -right-24 top-0 h-[26rem] w-[26rem] animate-aurora rounded-full bg-[radial-gradient(circle_at_center,rgba(255,122,89,0.26),transparent_65%)] blur-2xl [animation-delay:-6s]" />
-          <div className="bg-grid-fade absolute inset-0" />
+          <div className="bg-grid-dark absolute inset-0" />
+          <div className="absolute -left-28 -top-32 h-[30rem] w-[30rem] rounded-full bg-aqua/[0.07]" />
+          <div className="absolute -right-24 top-6 h-[26rem] w-[26rem] rounded-full border-[40px] border-coral/20" />
+          <div className="absolute -bottom-24 left-[34%] h-64 w-64 rotate-12 rounded-[3rem] bg-primary/40" />
         </div>
 
         <div className="relative mx-auto max-w-7xl px-4 pb-24 pt-32 sm:px-6 lg:px-8 lg:pb-32 lg:pt-40">
@@ -105,7 +104,7 @@ export function AboutPage() {
             </span>
             <h1 className="mt-6 max-w-4xl text-[2.5rem] font-extrabold leading-[1] tracking-[-0.04em] sm:text-5xl lg:text-6xl xl:text-7xl">
               Cuidamos tu movimiento,{' '}
-              <span className="block font-display text-[1.1em] font-normal italic leading-[0.95] tracking-[-0.01em] text-accent-light">
+              <span className="block font-display text-[1.1em] font-normal italic leading-[0.95] tracking-[-0.01em] text-aqua">
                 acompañamos tu recuperación
               </span>
             </h1>
@@ -136,7 +135,7 @@ export function AboutPage() {
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-16">
           <Reveal>
             <p className="inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-ocean">
-              <span aria-hidden="true" className="h-px w-7 bg-gradient-to-r from-teal to-coral" />
+              <span aria-hidden="true" className="h-[2px] w-7 bg-coral" />
               ¿Quiénes somos?
             </p>
             <h2 className="mt-4 text-3xl font-extrabold leading-[1.04] tracking-[-0.035em] text-ink sm:text-4xl lg:text-[2.85rem]">
@@ -159,7 +158,7 @@ export function AboutPage() {
                   key={item}
                   className="flex items-center gap-3 rounded-2xl border border-ink/[0.06] bg-white px-4 py-3.5 text-sm font-bold text-ink shadow-[0_12px_30px_-24px_rgba(7,24,38,0.5)]"
                 >
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-teal to-aqua text-night">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-teal text-night">
                     <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" />
                   </span>
                   {item}
@@ -172,9 +171,9 @@ export function AboutPage() {
             <div className="relative mx-auto w-full max-w-md pb-8 lg:max-w-none">
               <div
                 aria-hidden="true"
-                className="absolute -inset-3 -z-10 rotate-2 rounded-[2.75rem] bg-gradient-to-br from-teal/30 via-transparent to-coral/30"
+                className="absolute inset-0 rotate-2 rounded-[2.75rem] bg-teal/35"
               />
-              <div className="overflow-hidden rounded-[2.25rem] border-[6px] border-white shadow-[0_45px_90px_-45px_rgba(7,24,38,0.55)]">
+              <div className="relative overflow-hidden rounded-[2.25rem] border-[6px] border-white shadow-[0_45px_90px_-45px_rgba(7,24,38,0.55)]">
                 <img
                   src="/images/nosotros/doc.webp"
                   alt="Terapeuta de FisioMarca atendiendo a un paciente"
@@ -186,8 +185,8 @@ export function AboutPage() {
                 />
               </div>
 
-              <div className="absolute bottom-0 left-2 flex items-center gap-3 rounded-2xl border border-white/70 bg-white/95 px-4 py-3.5 shadow-[0_24px_50px_-24px_rgba(7,24,38,0.5)] backdrop-blur sm:left-6">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-teal to-aqua text-night">
+              <div className="absolute bottom-0 left-2 flex items-center gap-3 rounded-2xl border border-ink/10 bg-white px-4 py-3.5 shadow-[4px_4px_0_0_#071826] sm:left-6">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal text-night">
                   <MapPin className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span>
@@ -227,7 +226,7 @@ export function AboutPage() {
                 className={`h-full ${pillar.highlight ? 'lg:col-span-5' : pillar.span}`}
               >
                 {pillar.highlight ? (
-                  <article className="group relative flex h-full min-h-[15rem] flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#093f63] via-[#0b6e8f] to-[#0c7e96] p-7 text-white shadow-[0_30px_60px_-25px_rgba(9,63,99,0.65)] sm:p-8">
+                  <article className="group relative flex h-full min-h-[15rem] flex-col justify-between overflow-hidden rounded-[2rem] bg-primary p-7 text-white shadow-[0_30px_60px_-25px_rgba(9,63,99,0.65)] sm:p-8">
                     <span
                       aria-hidden="true"
                       className="pointer-events-none absolute -bottom-10 -right-2 select-none font-display text-[12rem] italic leading-none text-white/10"
@@ -236,7 +235,7 @@ export function AboutPage() {
                     </span>
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute -left-10 -top-12 h-44 w-44 rounded-full bg-aqua/25 blur-3xl transition-transform duration-700 group-hover:scale-125"
+                      className="pointer-events-none absolute -left-16 -top-16 h-52 w-52 rounded-full border-[28px] border-white/10 transition-transform duration-700 group-hover:scale-110"
                     />
                     <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-white/[0.12] text-aqua ring-1 ring-white/20">
                       <pillar.icon className="h-5 w-5" aria-hidden="true" />
@@ -278,9 +277,9 @@ export function AboutPage() {
             <div className="relative mx-auto max-w-md lg:max-w-none">
               <div
                 aria-hidden="true"
-                className="absolute -inset-4 -z-10 rounded-[2.75rem] bg-gradient-to-br from-primary/20 via-transparent to-teal/30 blur-sm"
+                className="absolute inset-0 translate-x-4 translate-y-4 rounded-[2.25rem] bg-teal/40"
               />
-              <div className="overflow-hidden rounded-[2.25rem] shadow-[0_45px_90px_-45px_rgba(7,24,38,0.55)]">
+              <div className="relative overflow-hidden rounded-[2.25rem] shadow-[0_45px_90px_-45px_rgba(7,24,38,0.55)]">
                 <img
                   src="/images/nosotros/docnos.webp"
                   alt="Especialista de FisioMarca durante una sesión de terapia"
@@ -291,8 +290,8 @@ export function AboutPage() {
                   className="aspect-[4/5] w-full object-cover"
                 />
               </div>
-              <div className="absolute right-3 top-6 flex items-center gap-2.5 rounded-2xl border border-white/15 bg-night/70 px-4 py-3 text-white shadow-xl backdrop-blur-md sm:right-6">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-coral to-ember text-night">
+              <div className="absolute right-3 top-6 flex items-center gap-2.5 rounded-2xl border border-white/15 bg-night px-4 py-3 text-white shadow-[0_20px_40px_-20px_rgba(0,0,0,0.8)] sm:right-6">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-coral text-night">
                   <HeartPulse className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <span className="text-sm font-bold">Atención cercana</span>
@@ -302,7 +301,7 @@ export function AboutPage() {
 
           <Reveal delay={0.1} className="lg:col-span-7">
             <p className="inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-ocean">
-              <span aria-hidden="true" className="h-px w-7 bg-gradient-to-r from-teal to-coral" />
+              <span aria-hidden="true" className="h-[2px] w-7 bg-coral" />
               Nuestro enfoque
             </p>
             <h2 className="mt-4 text-3xl font-extrabold leading-[1.04] tracking-[-0.035em] text-ink sm:text-4xl lg:text-[2.85rem]">
@@ -320,7 +319,7 @@ export function AboutPage() {
                   key={item.title}
                   className="group flex items-start gap-4 rounded-2xl border border-transparent p-4 transition duration-300 hover:border-ink/[0.06] hover:bg-white hover:shadow-[0_20px_40px_-32px_rgba(7,24,38,0.5)]"
                 >
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-ocean text-white shadow-[0_12px_24px_-12px_rgba(11,110,143,0.75)] transition duration-300 group-hover:-rotate-6">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary text-white shadow-[3px_3px_0_0_#071826] transition duration-300 group-hover:-rotate-6">
                     <item.icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div className="pt-0.5">
@@ -382,12 +381,8 @@ export function AboutPage() {
                     decoding="async"
                     className="absolute inset-0 h-full w-full object-cover transition duration-700 ease-out group-hover:scale-105"
                   />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-night/85 via-night/25 to-transparent"
-                  />
-                  <figcaption className="absolute inset-x-0 bottom-0 flex items-center gap-2.5 p-5 text-sm font-bold text-white sm:p-6">
-                    <span className="font-display text-lg italic text-aqua">
+                  <figcaption className="absolute inset-x-2.5 bottom-2.5 flex items-center gap-2.5 rounded-2xl bg-night px-4 py-3 text-sm font-bold text-white ring-1 ring-white/10">
+                    <span className="font-display text-lg italic leading-none text-aqua">
                       0{index + 1}
                     </span>
                     {image.caption}
@@ -400,12 +395,13 @@ export function AboutPage() {
           <Reveal delay={0.1}>
             <div className="relative isolate mt-10 overflow-hidden rounded-[2rem] bg-night p-7 text-white shadow-[0_40px_80px_-45px_rgba(4,16,26,0.9)] sm:p-10">
               <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-                <div className="absolute -left-16 -top-24 h-72 w-72 animate-aurora rounded-full bg-[radial-gradient(circle_at_center,rgba(25,179,166,0.45),transparent_65%)] blur-2xl" />
-                <div className="absolute -bottom-24 right-10 h-64 w-64 animate-aurora rounded-full bg-[radial-gradient(circle_at_center,rgba(255,122,89,0.28),transparent_65%)] blur-2xl [animation-delay:-7s]" />
+                <div className="bg-grid-dark absolute inset-0" />
+                <div className="absolute -left-16 -top-24 h-72 w-72 rounded-full bg-aqua/[0.08]" />
+                <div className="absolute -bottom-24 right-10 h-64 w-64 rounded-full border-[24px] border-coral/20" />
               </div>
               <div className="relative flex flex-col items-start justify-between gap-7 md:flex-row md:items-center">
                 <div className="flex items-start gap-4">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-teal to-aqua text-night shadow-[0_16px_30px_-12px_rgba(25,179,166,0.7)]">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-aqua text-night shadow-[3px_3px_0_0_#0c7e96]">
                     <MapPin className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
@@ -420,7 +416,7 @@ export function AboutPage() {
                   href={CLINIC.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-ember btn-lg w-full shrink-0 sm:w-auto"
+                  className="btn btn-primary btn-lg w-full shrink-0 sm:w-auto"
                 >
                   Ver en Google Maps
                   <ButtonIcon>
@@ -437,7 +433,7 @@ export function AboutPage() {
         title={
           <>
             Conversemos sobre tu{' '}
-            <em className="font-display font-normal italic text-accent-light">recuperación</em>
+            <em className="font-display font-normal italic text-aqua">recuperación</em>
           </>
         }
         description="Escríbenos o revisa nuestros servicios para dar el primer paso con un equipo que te acompaña."

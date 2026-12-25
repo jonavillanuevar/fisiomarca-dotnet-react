@@ -48,6 +48,7 @@ export function Navbar() {
 
   return (
     <header
+      data-surface="dark"
       className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500 ${
         scrolled || open
           ? 'border-white/10 bg-night/85 shadow-[0_20px_50px_-25px_rgba(0,0,0,0.9)] backdrop-blur-xl'
@@ -66,7 +67,7 @@ export function Navbar() {
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-3.5 -bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-aqua via-teal to-ember"
+                      className="absolute inset-x-3.5 -bottom-0.5 h-[2px] bg-aqua"
                     />
                   )}
                 </>
@@ -77,7 +78,7 @@ export function Navbar() {
 
         <div className="flex items-center gap-2.5">
           {/* En la porción 3 este botón llevará al flujo de reserva. */}
-          <Link to="/servicios" className="btn btn-ember btn-sm hidden sm:inline-flex">
+          <Link to="/servicios" className="btn btn-primary btn-sm hidden sm:inline-flex">
             Reservar cita
             <ButtonIcon>
               <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
@@ -104,8 +105,8 @@ export function Navbar() {
       {/* Barra de progreso de lectura. */}
       <motion.span
         aria-hidden="true"
-        style={{ scaleX: progress }}
-        className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-aqua via-teal to-ember"
+        style={{ scaleX: progress, opacity: scrolled ? 1 : 0 }}
+        className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-aqua transition-opacity duration-300"
       />
 
       <AnimatePresence>
@@ -113,7 +114,7 @@ export function Navbar() {
           <motion.nav
             id="menu-movil"
             aria-label="Navegación móvil"
-            className="absolute inset-x-0 top-full overflow-hidden border-y border-white/10 bg-night/95 backdrop-blur-2xl md:hidden"
+            className="absolute inset-x-0 top-full overflow-hidden border-y border-white/10 bg-night shadow-[0_30px_50px_-25px_rgba(0,0,0,0.9)] md:hidden"
             initial={reduceMotion ? false : { height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
@@ -142,7 +143,7 @@ export function Navbar() {
                 </NavLink>
               ))}
 
-              <Link to="/servicios" onClick={closeMenu} className="btn btn-ember btn-lg mt-4 w-full">
+              <Link to="/servicios" onClick={closeMenu} className="btn btn-primary btn-lg mt-4 w-full">
                 Reservar cita
                 <ButtonIcon>
                   <ArrowRight className="h-4 w-4" strokeWidth={2.5} />

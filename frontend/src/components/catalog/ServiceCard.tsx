@@ -27,16 +27,12 @@ export function ServiceCard({ service }: ServiceCardProps) {
             Sin imagen
           </div>
         )}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-night/60 via-night/5 to-transparent"
-        />
         {service.categoryName && (
-          <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-night/50 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur-md">
+          <span className="absolute left-4 top-4 rounded-xl border border-white/15 bg-night/90 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white">
             {service.categoryName}
           </span>
         )}
-        <span className="absolute bottom-4 left-4 rounded-2xl bg-white/95 px-3.5 py-2 shadow-[0_10px_24px_-10px_rgba(7,24,38,0.55)] backdrop-blur">
+        <span className="absolute bottom-4 left-4 rounded-xl bg-white px-3.5 py-2 shadow-[3px_3px_0_0_rgba(4,16,26,0.55)]">
           <span className="text-lg font-extrabold tracking-[-0.02em] text-ink">
             {formatSoles(service.price)}
           </span>
@@ -63,7 +59,7 @@ export function ServiceCard({ service }: ServiceCardProps) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Reservar ${service.name} por WhatsApp`}
-            className="btn btn-ember btn-sm w-full"
+            className="btn btn-primary btn-sm w-full"
           >
             Reservar
             <ButtonIcon>
