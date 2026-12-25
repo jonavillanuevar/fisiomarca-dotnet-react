@@ -1,7 +1,12 @@
+using FisioMarca.Api.Security;
+using FisioMarca.Application.Accounts;
 using FisioMarca.Application.Catalog;
 using FisioMarca.Infrastructure;
+using FisioMarca.Infrastructure.Identity;
 using FisioMarca.Infrastructure.Persistence;
 using FisioMarca.Infrastructure.Persistence.Seed;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
@@ -13,11 +18,26 @@ builder.Services.AddControllers();
 // OpenAPI: genera la especificación de la API.
 builder.Services.AddOpenApi();
 
-// Infraestructura: DbContext (SQL Server) y repositorios.
+// Infraestructura: DbContext (SQL Server), Identity, JWT, refresh tokens y correo.
 builder.Services.AddInfrastructure(builder.Configuration);
 
 // Casos de uso de la capa Application.
 builder.Services.AddScoped<CatalogService>();
+builder.Services.AddScoped<AccountService>();
+
+// Limitador en memoria de intentos fallidos de login.
+builder.Services.AddSingleton<LoginAttemptLimiter>();
+
+// CORS limitado al origen del frontend (la SPA usa el proxy /api, así que es same-origin en la práctica).
+var frontendUrl = builder.Configuration["App:FrontendUrl"] ?? "http://localhost:5173";
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+        policy.WithOrigins(frontendUrl.TrimEnd('/'))
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials());
+});
 
 var app = builder.Build();
 
@@ -25,10 +45,20 @@ var app = builder.Build();
 // Ambas operaciones son idempotentes: si ya está todo, no cambian nada.
 await using (var scope = app.Services.CreateAsyncScope())
 {
-    var dbContext = scope.ServiceProvider.GetRequiredService<FisioMarcaDbContext>();
+    var services = scope.ServiceProvider;
+    var dbContext = services.GetRequiredService<FisioMarcaDbContext>();
     await dbContext.Database.MigrateAsync();
     await DbSeeder.SeedAsync(dbContext);
+    await IdentitySeeder.SeedAsync(
+        services.GetRequiredService<RoleManager<IdentityRole>>(),
+        services.GetRequiredService<UserManager<AppUser>>());
 }
+
+// Respeta X-Forwarded-Proto cuando la API está detrás de nginx para marcar la cookie Secure en HTTPS.
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
 
 // La documentación de la API solo se expone en desarrollo: /scalar/v1 (UI) y /openapi/v1.json.
 if (app.Environment.IsDevelopment())
@@ -36,6 +66,10 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
+
+app.UseCors("Frontend");
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 

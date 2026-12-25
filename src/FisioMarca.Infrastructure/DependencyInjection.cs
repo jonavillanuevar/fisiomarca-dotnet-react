@@ -1,13 +1,24 @@
+using System.Globalization;
+using System.Text;
+using FisioMarca.Application.Accounts;
 using FisioMarca.Application.Catalog;
+using FisioMarca.Domain;
+using FisioMarca.Infrastructure.Email;
+using FisioMarca.Infrastructure.Identity;
 using FisioMarca.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 
 namespace FisioMarca.Infrastructure;
 
 /// <summary>
-/// Registro de los servicios de Infrastructure en el contenedor de dependencias.
+/// Registro de los servicios de Infrastructure en el contenedor de dependencias:
+/// EF Core/SQL Server, Identity, JWT, refresh tokens y envío de correo.
 /// </summary>
 public static class DependencyInjection
 {
@@ -25,6 +36,133 @@ public static class DependencyInjection
 
         services.AddScoped<IServiceRepository, ServiceRepository>();
 
+        AddAuthOptions(services, configuration);
+        AddIdentityAndJwt(services, configuration);
+
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddSingleton<IAccessTokenService, JwtAccessTokenService>();
+        AddEmailSender(services, configuration);
+
         return services;
+    }
+
+    private static void AddAuthOptions(IServiceCollection services, IConfiguration configuration)
+    {
+        var accessTokenMinutes = int.TryParse(configuration["Auth:AccessTokenMinutes"], out var minutes) && minutes > 0
+            ? minutes
+            : 15;
+        var refreshTokenDays = int.TryParse(configuration["Auth:RefreshTokenDays"], out var days) && days > 0
+            ? days
+            : 7;
+        var frontendUrl = configuration["App:FrontendUrl"];
+
+        services.AddSingleton(new AuthOptions
+        {
+            AccessTokenMinutes = accessTokenMinutes,
+            RefreshTokenDays = refreshTokenDays
+        });
+        services.AddSingleton(new AppOptions
+        {
+            FrontendUrl = string.IsNullOrWhiteSpace(frontendUrl) ? "http://localhost:5173" : frontendUrl.TrimEnd('/')
+        });
+        services.AddSingleton<TimeProvider>(TimeProvider.System);
+    }
+
+    private static void AddIdentityAndJwt(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddDataProtection();
+        services.AddIdentityCore<AppUser>(options =>
+            {
+                options.Password.RequiredLength = AccountRules.PasswordMinLength;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireDigit = true;
+                options.Password.RequireNonAlphanumeric = false;
+                options.User.RequireUniqueEmail = true;
+            })
+            .AddRoles<IdentityRole>()
+            .AddEntityFrameworkStores<FisioMarcaDbContext>()
+            .AddDefaultTokenProviders();
+
+        // El enlace de recuperación de contraseña vence a las 2 horas (configurable para tests).
+        // Se lee la configuración final del contenedor para respetar overrides de WebApplicationFactory.
+        services.AddOptions<DataProtectionTokenProviderOptions>()
+            .Configure<IConfiguration>((options, runtimeConfiguration) =>
+            {
+                var configured = runtimeConfiguration["Auth:PasswordResetTokenMinutes"];
+                var resetTokenMinutes =
+                    double.TryParse(configured, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedMinutes)
+                    && parsedMinutes > 0
+                        ? parsedMinutes
+                        : 120;
+                options.TokenLifespan = TimeSpan.FromMinutes(resetTokenMinutes);
+            });
+
+        services.AddScoped<IAccountStore, IdentityAccountStore>();
+
+        var signingKey = configuration["Jwt:Key"];
+        if (string.IsNullOrWhiteSpace(signingKey) || Encoding.UTF8.GetByteCount(signingKey) < 32)
+        {
+            throw new InvalidOperationException(
+                "Falta configurar 'Jwt:Key' con al menos 32 bytes. " +
+                "En local se configura con user-secrets; en Docker, con la variable de entorno JWT_KEY.");
+        }
+
+        var jwtOptions = new JwtOptions
+        {
+            Issuer = configuration["Jwt:Issuer"] ?? "FisioMarca",
+            Audience = configuration["Jwt:Audience"] ?? "FisioMarca",
+            SigningKey = signingKey
+        };
+        services.AddSingleton(jwtOptions);
+
+        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SigningKey));
+
+        services
+            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                // Los claims viajan con sus nombres estándar: sub, email, name y role.
+                options.MapInboundClaims = false;
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidIssuer = jwtOptions.Issuer,
+                    ValidateAudience = true,
+                    ValidAudience = jwtOptions.Audience,
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = securityKey,
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.FromSeconds(30),
+                    NameClaimType = "name",
+                    RoleClaimType = "role"
+                };
+            });
+        services.AddAuthorization();
+    }
+
+    private static void AddEmailSender(IServiceCollection services, IConfiguration configuration)
+    {
+        var host = configuration["Smtp:Host"];
+        if (string.IsNullOrWhiteSpace(host))
+        {
+            // Sin SMTP configurado (desarrollo/tests): el correo se registra en el log.
+            services.AddScoped<IEmailSender, LoggingEmailSender>();
+            return;
+        }
+
+        var smtpOptions = new SmtpOptions
+        {
+            Host = host,
+            Port = int.TryParse(configuration["Smtp:Port"], out var port) && port > 0 ? port : 587,
+            User = configuration["Smtp:User"] ?? string.Empty,
+            Password = configuration["Smtp:Password"] ?? string.Empty,
+            FromEmail = configuration["Smtp:FromEmail"] ?? "no-reply@fisiomarca.local",
+            FromName = configuration["Smtp:FromName"] ?? "FisioMarca",
+            EnableSsl = !bool.TryParse(configuration["Smtp:EnableSsl"], out var enableSsl) || enableSsl
+        };
+
+        services.AddSingleton(smtpOptions);
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
     }
 }
