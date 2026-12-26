@@ -606,3 +606,39 @@ html[data-admin-theme='dark'] .admin-root .v2-label {
 html[data-admin-theme='dark'] .admin-root .v2-chip {
   color: #cbd5e1;
 }
+
+/* Botones y acentos más legibles en modo oscuro */
+html[data-admin-theme='dark'] .admin-root .v2-btn-outline-dark {
+  border-color: rgba(127, 166, 255, 0.55);
+  background-color: rgba(31, 91, 255, 0.16);
+  color: #eaf0ff;
+}
+
+html[data-admin-theme='dark'] .admin-root .v2-btn-outline-dark:hover {
+  border-color: #1f5bff;
+  background-color: #1f5bff;
+  color: #ffffff;
+}
+
+html[data-admin-theme='dark'] .admin-root [class~='text-emerald-700'],
+html[data-admin-theme='dark'] .admin-root [class~='text-emerald-600'] {
+  color: #6ee7b7 !important;
+}
+
+html[data-admin-theme='dark'] .admin-root [class~='border-emerald-200'] {
+  border-color: rgba(52, 211, 153, 0.6) !important;
+}
+
+html[data-admin-theme='dark'] .admin-root [class~='bg-emerald-50'] {
+  background-color: rgba(16, 185, 129, 0.22) !important;
+}
+
+html[data-admin-theme='dark'] .admin-root [class~='text-red-600'],
+html[data-admin-theme='dark'] .admin-root [class~='text-red-700'],
+html[data-admin-theme='dark'] .admin-root [class~='text-red-500'] {
+  color: #fca5a5 !important;
+}
+
+html[data-admin-theme='dark'] .admin-root [class~='border-red-200'] {
+  border-color: rgba(248, 113, 113, 0.55) !important;
+}
