@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using FisioMarca.Application.Accounts;
+using FisioMarca.Application.Admin;
 using FisioMarca.Application.Bookings;
 using FisioMarca.Application.Catalog;
 using FisioMarca.Domain;
@@ -37,6 +38,7 @@ public static class DependencyInjection
 
         services.AddScoped<IServiceRepository, ServiceRepository>();
         services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+        services.AddScoped<IDashboardRepository, DashboardRepository>();
 
         AddAuthOptions(services, configuration);
         AddIdentityAndJwt(services, configuration);

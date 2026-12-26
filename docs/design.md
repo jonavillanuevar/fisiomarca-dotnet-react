@@ -51,3 +51,12 @@ El frontend React (v2, en `frontend/`) usa una identidad propia: azul marino pro
 - **Mis reservas** (`/mis-reservas`): próximas sesiones e historial; cada cita muestra fecha en Lima, hora, servicio, precio y estado. Cancelar pide confirmación; reprogramar abre el selector de fecha/franjas en línea.
 - **Estados**: `Programada` (azul), `Atendida` (verde) y `Cancelada` (rojo). Las acciones de cliente solo aparecen cuando la API marca `canCancel`/`canReschedule`.
 - **Zona horaria**: la API envía UTC; la SPA lo muestra en `America/Lima` con utilidades de `lib/appointments.ts`.
+
+## 6. Panel de administración
+
+- **Dashboard** (`/admin`, solo rol `Admin`): hero navy con saludo y accesos a la web pública/cierre de sesión; debajo una barra blanca con el rango activo y los botones de rango `Hoy · Semana · Mes · Personalizado` (con inputs de fecha y validación) más un botón de actualizar.
+- **KPIs**: tarjeta navy destacada de **Ingresos (S/)**, tarjeta de **Citas totales**, tarjeta de **Tasa de cancelación** con barra de progreso y tres tarjetas por estado (Programadas azul, Atendidas verde, Canceladas rojo) con porcentaje y barra.
+- **Gráficas**: “Reservas por día” en barras apiladas por estado (altura proporcional al máximo; se completan los días del rango aunque no tengan citas) y “Top servicios” con ranking, barra de proporción, citas atendidas e ingresos.
+- **Calendario mensual**: cuadrícula de lunes a domingo con navegación de mes, día de hoy resaltado en azul eléctrico, puntos de color por estado y total de citas por día; leyenda inferior.
+- **Próximas 24 horas**: lista de citas `Programada` con cliente, servicio, fecha/hora en Lima, precio y botón `Avisar por WhatsApp` (`wa.me`) solo si el cliente tiene teléfono; estado vacío ilustrado cuando no hay citas próximas.
+- **Estados de carga/error**: carga inicial con spinner, actualizaciones suaves conservando los datos previos, alertas con reintento y estados vacíos para gráficas, top y próximas citas.

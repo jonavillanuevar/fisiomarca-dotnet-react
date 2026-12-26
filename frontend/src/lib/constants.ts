@@ -23,5 +23,18 @@ export function whatsAppUrl(message: string): string {
   return `https://wa.me/${CLINIC.whatsappNumber}?text=${encodeURIComponent(message)}`
 }
 
+/**
+ * Enlace wa.me para el teléfono de un cliente (por defecto Perú, +51).
+ * Normaliza espacios, guiones y prefijos; nunca envía mensajes automáticamente.
+ */
+export function whatsAppUrlForPhone(phone: string, message: string): string {
+  let digits = phone.replace(/\D/g, '')
+  if (digits.startsWith('00')) digits = digits.slice(2)
+  if (digits.startsWith('0')) digits = digits.slice(1)
+  if (!digits.startsWith('51')) digits = `51${digits}`
+
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`
+}
+
 export const WHATSAPP_GENERAL_MESSAGE =
   'Hola FisioMarca, quiero información sobre sus servicios y reservas.'

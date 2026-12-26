@@ -53,7 +53,7 @@ frontend/
 - `/mis-reservas` — citas del cliente con cancelar/reprogramar según reglas (requiere sesión).
 - `/login`, `/registro`, `/recuperar-password`, `/restablecer-password` — cuentas.
 - `/mi-cuenta` — perfil y cambio de contraseña (la tarjeta de contraseña se abre desde el botón “¿Olvidaste tu contraseña?”; requiere sesión).
-- `/admin` — panel mínimo (requiere rol `Admin`).
+- `/admin` — dashboard de administración con rango Hoy/Semana/Mes/Personalizado, Ingresos (S/), indicadores, reservas por día, top de servicios, calendario mensual y próximas 24 horas (requiere rol `Admin`).
 - `*` — 404.
 
 ## Identidad y efectos

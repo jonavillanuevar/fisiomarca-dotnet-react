@@ -1,5 +1,6 @@
 using FisioMarca.Api.Security;
 using FisioMarca.Application.Accounts;
+using FisioMarca.Application.Admin;
 using FisioMarca.Application.Bookings;
 using FisioMarca.Application.Catalog;
 using FisioMarca.Infrastructure;
@@ -26,6 +27,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<CatalogService>();
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<AppointmentService>();
+builder.Services.AddScoped<DashboardService>();
 
 // Limitador en memoria de intentos fallidos de login.
 builder.Services.AddSingleton<LoginAttemptLimiter>();
@@ -55,6 +57,10 @@ await using (var scope = app.Services.CreateAsyncScope())
     await IdentitySeeder.SeedAsync(
         services.GetRequiredService<RoleManager<IdentityRole>>(),
         services.GetRequiredService<UserManager<AppUser>>());
+    await DemoDataSeeder.SeedAsync(
+        dbContext,
+        services.GetRequiredService<UserManager<AppUser>>(),
+        services.GetRequiredService<TimeProvider>());
 }
 
 // Respeta X-Forwarded-Proto cuando la API está detrás de nginx para marcar la cookie Secure en HTTPS.

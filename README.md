@@ -4,7 +4,7 @@ Aplicación de gestión para una clínica de fisioterapia (Lima, Perú): catálo
 
 > **Diseño:** el frontend React usa una identidad propia (v2): azul marino profundo, azul eléctrico, superficies claras, tipografía Manrope, botones píldora, tarjetas redondeadas y animaciones de scroll con tilt, parallax y spotlight. Ver [`docs/design.md`](docs/design.md).
 >
-> **Estado actual: Porción 3 completada** — sitio público y catálogo, cuentas y seguridad, y reservas del cliente: carrito sin cantidades, checkout con disponibilidad real, “Mis reservas” con cancelación y reprogramación, agenda protegida ante concurrencia y feriados del Perú. Las funcionalidades se construyen por porciones verticales; ver el [roadmap](#roadmap).
+> **Estado actual: Porción 3 completada y Porción 4 en progreso** — sitio público y catálogo, cuentas y seguridad, reservas del cliente, y el **dashboard de administración** con indicadores, Ingresos (S/), gráficos, calendario y próximas 24 horas. Faltan los módulos de servicios, reservas y exportaciones del panel. Las funcionalidades se construyen por porciones verticales; ver el [roadmap](#roadmap).
 
 ## Origen del proyecto
 
@@ -101,7 +101,7 @@ Invoke-RestMethod "http://localhost:5080/api/services?search=masaje&maxPrice=70"
 | Administrador | `admin@demo.com` | `Admin1234` |
 | Cliente | `cliente@demo.com` | `Cliente1234` |
 
-Son públicas por diseño para probar la demo, están documentadas aquí y se crean en la semilla al arrancar la API; la interfaz no las muestra. No reutilices estas contraseñas en un entorno real.
+Son públicas por diseño para probar la demo, están documentadas aquí y se crean en la semilla al arrancar la API; la interfaz no las muestra. No reutilices estas contraseñas en un entorno real. La semilla también crea 6 clientes ficticios `@demo.com` con citas de ejemplo para alimentar el dashboard.
 
 ### Correo de recuperación en desarrollo
 
@@ -138,6 +138,29 @@ Sin SMTP configurado, el enlace de recuperación se escribe en el log de la API 
 | `POST /api/appointments/{id}/attend` | Marca como `Atendida` una cita `Programada` cuya hora de inicio ya pasó. | Solo `Admin` |
 
 Ejemplo de flujo con `curl`/PowerShell: inicia sesión en `/api/auth/login`, usa el `accessToken` como `Bearer` y consulta primero `/api/appointments/availability`. Los errores devuelven `{ "message": "..." }` con `400`/`403`/`404`/`409` según el caso.
+
+## Panel de administración (porción 4, en progreso)
+
+### Dashboard (listo)
+
+- **Endpoint:** `GET /api/admin/dashboard?from=YYYY-MM-DD&to=YYYY-MM-DD&month=YYYY-MM` (solo rol `Admin`). Si no se envía rango, usa el día de hoy en Lima; `month` es opcional y por defecto toma el mes de `from`. Valida fechas, orden del rango, formato de mes y un máximo de 366 días (`400`).
+- **Indicadores por rango** (RN-IND-01 a 04):
+  - Citas totales, programadas, atendidas y canceladas; tasa de cancelación (con 0 citas es `0 %`).
+  - **Ingresos (S/)**: suma de `ServicePrice` de las citas `Atendida` del rango; programadas y canceladas no suman.
+  - Reservas por día, top 5 de servicios (citas y ingresos) y próximas 24 horas con nombre y teléfono del cliente.
+  - Calendario mensual con conteo por estado; se puede navegar entre meses sin cambiar el rango de los indicadores.
+- **Frontend `/admin`:**
+  - Selector de rango **Hoy / Semana / Mes / Personalizado** (semana de lunes a domingo y mes calendario en hora de Lima), con validación del rango personalizado y botón de actualización.
+  - Tarjetas de Ingresos, Citas totales, Tasa de cancelación y desglose por estado, gráfica de reservas por día, top de servicios, calendario mensual y lista de próximas 24 horas con enlace `wa.me` de “Avisar por WhatsApp” cuando el cliente tiene teléfono.
+  - Rutas protegidas por sesión y rol `Admin`.
+- **Datos de ejemplo:** la semilla crea 6 clientes ficticios `@demo.com` y citas de ejemplo repartidas en los últimos 4 meses (Atendida y Cancelada) y en los próximos días hábiles (Programada), sin pisar datos existentes. Así el dashboard y los gráficos tienen información realista desde el primer arranque.
+- **Tests:** `DashboardServiceTests` (unitarios) y `DashboardEndpointsTests` (integración con permisos, ingresos, tasa de cancelación, calendario y próximas 24 horas).
+
+### Pendiente de la porción 4
+
+- Gestión de servicios (alta, edición, activación/desactivación).
+- Gestión de reservas del panel (filtros, cambio de estado, reprogramación, WhatsApp).
+- Exportaciones a PDF y Excel.
 
 ## Requisitos
 
@@ -218,8 +241,10 @@ Con Docker en marcha, los tests de integración levantan automáticamente un con
 - `CatalogEndpointsTests` (integración): HTTP → controlador → caso de uso → EF Core → SQL Server; cubren listado, búsqueda, filtros combinados, comodines literales, categorías/servicios inactivos y salud de la API.
 - `AccountEndpointsTests` (integración): registro y duplicados, login con cuentas demo, rate limiting, refresh/logout, verificación de rol (`403` en admin), perfil, cambio de contraseña y recuperación con token válido, reutilizado y vencido.
 - `AppointmentEndpointsTests` (integración): disponibilidad y motivos de cierre, reserva simple/múltiple, límite de 3 servicios, rechazos por fecha/feriado, concurrencia real, cancelación, reprogramación, cita ajena y permisos de admin.
+- `DashboardServiceTests` (unitarios): ingresos solo de citas atendidas, tasa de cancelación, agrupación por día en Lima, calendario independiente del rango, próximas 24 horas y validación de parámetros.
+- `DashboardEndpointsTests` (integración): permisos (`401`/`403`/`200`), indicadores y revenue del rango, top de servicios, calendario, próximas 24 horas con datos del cliente y rangos inválidos.
 
-En total son **127 tests** (la mayoría de integración se ejecutan contra SQL Server 2025 real).
+En total son **137 tests** (la mayoría de integración se ejecutan contra SQL Server 2025 real).
 
 Para el frontend:
 
@@ -245,4 +270,6 @@ npm run lint    # oxlint
 - [x] **Porción 2** — cuentas y seguridad (Identity + JWT + roles + recuperación de contraseña + perfil).
 - [x] **Porción 3** — reservas del cliente (carrito, disponibilidad, crear, cancelar y reprogramar).
 - [ ] **Porción 4** — panel de administración (servicios, reservas, KPIs con Ingresos, calendario, PDF y Excel).
+  - [x] Dashboard con indicadores, Ingresos (S/), reservas por día, top de servicios, calendario y próximas 24 horas.
+  - [ ] Gestión de servicios, gestión de reservas y exportaciones PDF/Excel.
 - [ ] **Cierre** — CI, demo desplegada y caso de estudio.
