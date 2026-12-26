@@ -1,7 +1,9 @@
 import { ArrowUpRight, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ParallaxImage } from '../components/ui/ParallaxImage'
 import { Reveal } from '../components/ui/Reveal'
+import { handleSpotlightMove } from '../lib/spotlight'
 
 const values = [
   {
@@ -110,22 +112,26 @@ export function AboutPage() {
               </ul>
             </Reveal>
 
-            <Reveal delay={0.08} className="lg:col-span-5">
+            <Reveal delay={0.08} variant="tilt" className="lg:col-span-5">
               <div className="relative">
                 <div aria-hidden="true" className="absolute -right-4 -top-4 h-full w-full rounded-[2.3rem] bg-electric/15" />
-                <div className="relative overflow-hidden rounded-[2.3rem] bg-navy shadow-[0_28px_60px_-35px_rgba(3,15,43,0.6)]">
-                  <img
-                    src="/images/nosotros/doc.webp"
-                    alt="Terapeuta de FisioMarca atendiendo a un paciente"
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-[4/5] w-full object-cover"
-                  />
-                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy-deep/75 via-transparent to-transparent" />
-                  <span className="v2-chip absolute left-5 top-5 bg-white/95 text-navy">
+                <div
+                  onMouseMove={handleSpotlightMove}
+                  className="v2-spotlight group relative overflow-hidden rounded-[2.3rem] bg-navy shadow-[0_28px_60px_-35px_rgba(3,15,43,0.6)] ring-1 ring-transparent transition duration-300 hover:ring-electric/30"
+                >
+                  <div className="relative aspect-[4/5] w-full overflow-hidden">
+                    <ParallaxImage
+                      src="/images/nosotros/doc.webp"
+                      alt="Terapeuta de FisioMarca atendiendo a un paciente"
+                      distance={7}
+                      className="relative h-full w-full"
+                    />
+                  </div>
+                  <div aria-hidden="true" className="absolute inset-0 z-[1] bg-gradient-to-t from-navy-deep/75 via-transparent to-transparent" />
+                  <span className="v2-chip absolute left-5 top-5 z-[2] bg-white/95 text-navy">
                     Los Olivos, Lima
                   </span>
-                  <p className="absolute bottom-6 left-6 right-6 text-sm font-bold text-white">
+                  <p className="absolute bottom-6 left-6 right-6 z-[2] text-sm font-bold text-white">
                     Atención personalizada en cada sesión
                   </p>
                 </div>
@@ -148,9 +154,12 @@ export function AboutPage() {
 
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {values.map((value, index) => (
-              <Reveal key={value.title} delay={index * 0.06}>
-                <article className="flex h-full flex-col items-center rounded-[2rem] border border-line bg-white p-8 text-center shadow-[0_20px_50px_-40px_rgba(3,15,43,0.5)]">
-                  <span className="grid h-24 w-24 place-items-center rounded-full bg-mist">
+              <Reveal key={value.title} delay={index * 0.09} variant="tilt" className="h-full">
+                <article
+                  onMouseMove={handleSpotlightMove}
+                  className="v2-spotlight v2-spotlight-light group flex h-full flex-col items-center rounded-[2rem] border border-line bg-white p-8 text-center shadow-[0_20px_50px_-40px_rgba(3,15,43,0.5)] transition duration-300 hover:-translate-y-1.5 hover:border-electric/30 hover:shadow-[0_32px_65px_-32px_rgba(31,91,255,0.4)]"
+                >
+                  <span className="grid h-24 w-24 place-items-center rounded-full bg-mist transition duration-500 group-hover:scale-110 group-hover:bg-electric/10">
                     <img
                       src={value.icon}
                       alt=""
@@ -192,7 +201,7 @@ export function AboutPage() {
                 {sedes.map((sede) => (
                   <div
                     key={sede}
-                    className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3.5 text-sm font-bold text-white/90"
+                    className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3.5 text-sm font-bold text-white/90 transition duration-300 hover:-translate-y-0.5 hover:border-electric-soft/40 hover:bg-white/[0.09]"
                   >
                     <span className="h-2 w-2 shrink-0 rounded-full bg-electric-soft shadow-[0_0_0_5px_rgba(111,155,255,0.15)]" aria-hidden="true" />
                     {sede}
@@ -201,13 +210,13 @@ export function AboutPage() {
               </div>
             </Reveal>
 
-            <Reveal delay={0.08} className="lg:col-span-7">
+            <Reveal delay={0.1} variant="tilt" className="lg:col-span-7">
               <div className="relative overflow-hidden rounded-[2.2rem] border border-white/10 bg-navy-soft">
                 <img
                   key={sedeImages[sedeIndex].src}
                   src={sedeImages[sedeIndex].src}
                   alt={sedeImages[sedeIndex].alt}
-                  className="aspect-[4/3] w-full object-cover lg:aspect-[16/11]"
+                  className="v2-fade-up aspect-[4/3] w-full object-cover lg:aspect-[16/11]"
                 />
                 <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy-deep/55 via-transparent to-transparent" />
 
@@ -251,7 +260,7 @@ export function AboutPage() {
       {/* CTA */}
       <section className="bg-white py-20 lg:py-24">
         <div className="v2-container">
-          <Reveal>
+          <Reveal variant="scale">
             <div className="v2-blue-pattern rounded-[2.3rem] px-6 py-14 text-center text-white sm:px-12 lg:py-16">
               <h2 className="v2-section-title mx-auto max-w-3xl text-white">
                 Conversemos sobre tu recuperación.

@@ -1,7 +1,9 @@
 import { ArrowUpRight } from 'lucide-react'
 import { whatsAppUrl } from '../../lib/constants'
 import { formatSoles } from '../../lib/format'
+import { handleSpotlightMove } from '../../lib/spotlight'
 import type { ServiceCatalogItem } from '../../types/catalog'
+import { ParallaxImage } from '../ui/ParallaxImage'
 
 interface ServiceCardProps {
   service: ServiceCatalogItem
@@ -11,25 +13,29 @@ export function ServiceCard({ service }: ServiceCardProps) {
   const bookingMessage = `Hola FisioMarca, quiero reservar una cita para el servicio de ${service.name}.`
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[1.9rem] border border-line bg-white shadow-[0_20px_50px_-38px_rgba(3,15,43,0.45)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(3,15,43,0.5)]">
+    <article
+      onMouseMove={handleSpotlightMove}
+      className="v2-spotlight v2-spotlight-light group flex h-full flex-col overflow-hidden rounded-[1.9rem] border border-line bg-white shadow-[0_20px_50px_-38px_rgba(3,15,43,0.45)] transition duration-300 hover:-translate-y-1.5 hover:border-electric/30 hover:shadow-[0_32px_65px_-32px_rgba(31,91,255,0.45)]"
+    >
       <div className="relative m-3 mb-0 aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-mist">
         {service.imageUrl ? (
-          <img
-            src={service.imageUrl}
-            alt={service.name}
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.05]"
-          />
+          <div className="absolute inset-0 transition duration-700 ease-out group-hover:scale-[1.04]">
+            <ParallaxImage
+              src={service.imageUrl}
+              alt={service.name}
+              distance={6}
+              className="relative h-full w-full"
+            />
+          </div>
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-muted">Sin imagen</div>
         )}
         {service.categoryName && (
-          <span className="v2-chip absolute left-4 top-4 max-w-[calc(100%-2rem)] truncate bg-white/95 text-navy">
+          <span className="v2-chip absolute left-4 top-4 z-[2] max-w-[calc(100%-2rem)] truncate bg-white/95 text-navy">
             {service.categoryName}
           </span>
         )}
-        <span className="v2-chip absolute bottom-4 left-4 bg-navy/90 text-white">
+        <span className="v2-chip absolute bottom-4 left-4 z-[2] bg-navy/90 text-white">
           {formatSoles(service.price)}
         </span>
       </div>

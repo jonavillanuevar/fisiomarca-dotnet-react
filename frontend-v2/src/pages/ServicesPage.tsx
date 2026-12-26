@@ -314,8 +314,16 @@ export function ServicesPage() {
                   services.loading ? 'opacity-60' : 'opacity-100'
                 }`}
               >
-                {services.data?.map((service) => (
-                  <ServiceCard key={service.id} service={service} />
+                {services.data?.map((service, index) => (
+                  <Reveal
+                    key={service.id}
+                    variant="tilt"
+                    delay={(index % 3) * 0.09}
+                    className="h-full"
+                    amount={0.12}
+                  >
+                    <ServiceCard service={service} />
+                  </Reveal>
                 ))}
               </div>
             )}

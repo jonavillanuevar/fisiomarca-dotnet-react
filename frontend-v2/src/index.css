@@ -284,6 +284,41 @@
     background-size: 300px 300px;
   }
 
+  /* ---------- Brillo que sigue al cursor en las tarjetas ---------- */
+  .v2-spotlight {
+    position: relative;
+    --mx: 50%;
+    --my: 50%;
+  }
+
+  .v2-spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    background: radial-gradient(
+      420px circle at var(--mx) var(--my),
+      rgba(111, 155, 255, 0.26),
+      transparent 62%
+    );
+  }
+
+  .v2-spotlight:hover::after {
+    opacity: 1;
+  }
+
+  .v2-spotlight-light::after {
+    background: radial-gradient(
+      380px circle at var(--mx) var(--my),
+      rgba(31, 91, 255, 0.12),
+      transparent 62%
+    );
+  }
+
   /* ---------- Animaciones suaves ---------- */
   .v2-fade-up {
     animation: v2-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;

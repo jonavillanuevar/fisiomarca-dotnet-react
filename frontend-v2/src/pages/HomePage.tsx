@@ -11,11 +11,14 @@ import {
 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { CountUp } from '../components/ui/CountUp'
+import { ParallaxImage } from '../components/ui/ParallaxImage'
 import { Reveal } from '../components/ui/Reveal'
 import { useAuth } from '../context/auth-context'
 import { getCategories, getServices } from '../lib/api'
 import { CLINIC, whatsAppUrl } from '../lib/constants'
 import { formatSoles } from '../lib/format'
+import { handleSpotlightMove } from '../lib/spotlight'
 import { useApi } from '../lib/useApi'
 
 const steps = [
@@ -190,20 +193,24 @@ export function HomePage() {
           </div>
 
           <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-12">
-            <Reveal className="lg:col-span-5">
-              <div className="relative overflow-hidden rounded-[2.2rem] border border-white/10 bg-navy-soft">
-                <img
-                  src="/images/nosotros/doc.webp"
-                  alt="Terapeuta de FisioMarca atendiendo a un paciente"
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[4/5] w-full object-cover"
-                />
-                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy-deep/80 via-transparent to-transparent" />
-                <span className="v2-chip absolute left-5 top-5 bg-white/95 text-navy">
+            <Reveal variant="tilt" className="lg:col-span-5">
+              <div
+                className="v2-spotlight group relative overflow-hidden rounded-[2.2rem] border border-white/10 bg-navy-soft transition-colors duration-300 hover:border-electric-soft/50"
+                onMouseMove={handleSpotlightMove}
+              >
+                <div className="relative aspect-[4/5] w-full overflow-hidden">
+                  <ParallaxImage
+                    src="/images/nosotros/doc.webp"
+                    alt="Terapeuta de FisioMarca atendiendo a un paciente"
+                    distance={7}
+                    className="relative h-full w-full"
+                  />
+                </div>
+                <div aria-hidden="true" className="absolute inset-0 z-[1] bg-gradient-to-t from-navy-deep/80 via-transparent to-transparent" />
+                <span className="v2-chip absolute left-5 top-5 z-[2] bg-white/95 text-navy">
                   Fisioterapia integral
                 </span>
-                <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between gap-3">
+                <div className="absolute bottom-5 left-5 right-5 z-[2] flex items-center justify-between gap-3">
                   <span className="text-sm font-bold text-white">Atención humana y profesional</span>
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-navy">
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -246,7 +253,11 @@ export function HomePage() {
                     Sesión
                   </dt>
                   <dd className="mt-1.5 text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
-                    45 <span className="text-base font-bold text-electric-soft">min</span>
+                    <CountUp
+                      value={45}
+                      suffix=" min"
+                      suffixClassName="text-base font-bold text-electric-soft"
+                    />
                   </dd>
                 </div>
                 <div>
@@ -254,7 +265,7 @@ export function HomePage() {
                     Especialidades
                   </dt>
                   <dd className="mt-1.5 text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
-                    {categories.data?.length ?? 5}
+                    <CountUp value={categories.data?.length ?? 5} />
                   </dd>
                 </div>
                 <div>
@@ -262,7 +273,7 @@ export function HomePage() {
                     Tratamientos
                   </dt>
                   <dd className="mt-1.5 text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
-                    {services.data?.length ?? 14}
+                    <CountUp value={services.data?.length ?? 14} />
                   </dd>
                 </div>
               </dl>
@@ -320,34 +331,36 @@ export function HomePage() {
             ) : (
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {featuredServices.map((service, index) => (
-                  <Reveal key={service.id} delay={index * 0.06}>
+                  <Reveal key={service.id} delay={index * 0.09} variant="tilt" className="h-full">
                     <Link
                       to={`/servicios?categoria=${service.categoryId}`}
-                      className="group block h-full"
+                      onMouseMove={handleSpotlightMove}
+                      className="v2-spotlight v2-spotlight-light group flex h-full flex-col rounded-[1.9rem]"
                     >
-                      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.9rem] bg-mist">
+                      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.9rem] bg-mist transition-shadow duration-500 group-hover:shadow-[0_30px_60px_-30px_rgba(31,91,255,0.45)]">
                         {service.imageUrl ? (
-                          <img
-                            src={service.imageUrl}
-                            alt={service.name}
-                            loading="lazy"
-                            decoding="async"
-                            className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.05]"
-                          />
+                          <div className="absolute inset-0 transition duration-700 ease-out group-hover:scale-[1.04]">
+                            <ParallaxImage
+                              src={service.imageUrl}
+                              alt={service.name}
+                              distance={6}
+                              className="relative h-full w-full"
+                            />
+                          </div>
                         ) : (
                           <div className="flex h-full items-center justify-center text-sm text-muted">
                             Sin imagen
                           </div>
                         )}
-                        <span className="v2-chip absolute left-4 top-4 bg-white/95 text-navy">
+                        <span className="v2-chip absolute left-4 top-4 z-[2] bg-white/95 text-navy">
                           {service.categoryName ?? 'Fisioterapia'}
                         </span>
-                        <span className="v2-chip absolute bottom-4 left-4 bg-navy/90 text-white">
+                        <span className="v2-chip absolute bottom-4 left-4 z-[2] bg-navy/90 text-white">
                           {formatSoles(service.price)}
                         </span>
                       </div>
 
-                      <div className="mt-5 flex items-start justify-between gap-4">
+                      <div className="mt-5 flex items-start justify-between gap-4 px-1">
                         <div>
                           <h3 className="text-xl font-extrabold leading-tight tracking-[-0.03em] text-ink">
                             {service.name}
@@ -356,7 +369,7 @@ export function HomePage() {
                             {service.description ?? 'Tratamiento fisioterapéutico especializado.'}
                           </p>
                         </div>
-                        <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink/10 text-ink transition duration-300 group-hover:border-electric group-hover:bg-electric group-hover:text-white">
+                        <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink/10 text-ink transition duration-300 group-hover:-translate-y-0.5 group-hover:border-electric group-hover:bg-electric group-hover:text-white">
                           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                         </span>
                       </div>
@@ -414,25 +427,27 @@ export function HomePage() {
             ) : cats.length > 0 ? (
               <div className="grid gap-4 lg:grid-cols-12">
                 {/* Tarjeta grande izquierda */}
-                <Reveal className="lg:col-span-5 lg:row-span-2">
+                <Reveal variant="tilt" className="lg:col-span-5 lg:row-span-2">
                   <Link
                     to={`/servicios?categoria=${cats[0].id}`}
-                    className="group relative flex h-full min-h-[320px] flex-col justify-end overflow-hidden rounded-[2rem] bg-navy-soft lg:min-h-[560px]"
+                    onMouseMove={handleSpotlightMove}
+                    className="v2-spotlight group relative flex h-full min-h-[320px] flex-col justify-end overflow-hidden rounded-[2rem] bg-navy-soft ring-1 ring-white/10 transition duration-300 hover:ring-electric-soft/50 lg:min-h-[560px]"
                   >
                     {cats[0].imageUrl && (
-                      <img
-                        src={cats[0].imageUrl}
-                        alt={cats[0].name}
-                        loading="lazy"
-                        decoding="async"
-                        className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
-                      />
+                      <div className="absolute inset-0 transition duration-700 group-hover:scale-[1.04]">
+                        <ParallaxImage
+                          src={cats[0].imageUrl}
+                          alt={cats[0].name}
+                          distance={7}
+                          className="relative h-full w-full"
+                        />
+                      </div>
                     )}
-                    <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy-deep via-navy-deep/45 to-navy-deep/5" />
-                    <span className="v2-chip absolute left-5 top-5 bg-white/95 text-navy">
+                    <div aria-hidden="true" className="absolute inset-0 z-[1] bg-gradient-to-t from-navy-deep via-navy-deep/45 to-navy-deep/5" />
+                    <span className="v2-chip absolute left-5 top-5 z-[2] bg-white/95 text-navy">
                       01 · Especialidad
                     </span>
-                    <div className="relative p-6 sm:p-7">
+                    <div className="relative z-[2] p-6 sm:p-7">
                       <h3 className="v2-card-title max-w-sm text-white">{cats[0].name}</h3>
                       <p className="mt-3 line-clamp-2 max-w-md text-sm leading-relaxed text-white/70">
                         {cats[0].description ?? 'Tratamientos especializados para tu recuperación.'}
@@ -449,28 +464,30 @@ export function HomePage() {
 
                 {/* Tarjeta destacada ancha */}
                 {cats[1] && (
-                  <Reveal delay={0.06} className="lg:col-span-7">
+                  <Reveal delay={0.08} variant="tilt" className="lg:col-span-7">
                     <Link
                       to={`/servicios?categoria=${cats[1].id}`}
-                      className="group relative flex min-h-[270px] flex-col justify-between overflow-hidden rounded-[2rem] bg-navy-soft p-6 sm:p-7"
+                      onMouseMove={handleSpotlightMove}
+                      className="v2-spotlight group relative flex min-h-[270px] flex-col justify-between overflow-hidden rounded-[2rem] bg-navy-soft p-6 ring-1 ring-white/10 transition duration-300 hover:ring-electric-soft/50 sm:p-7"
                     >
                       {cats[1].imageUrl && (
-                        <img
-                          src={cats[1].imageUrl}
-                          alt={cats[1].name}
-                          loading="lazy"
-                          decoding="async"
-                          className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
-                        />
+                        <div className="absolute inset-0 transition duration-700 group-hover:scale-[1.04]">
+                          <ParallaxImage
+                            src={cats[1].imageUrl}
+                            alt={cats[1].name}
+                            distance={7}
+                            className="relative h-full w-full"
+                          />
+                        </div>
                       )}
-                      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-navy-deep via-navy-deep/80 to-navy-deep/25" />
-                      <div className="relative flex items-center justify-between gap-3">
+                      <div aria-hidden="true" className="absolute inset-0 z-[1] bg-gradient-to-r from-navy-deep via-navy-deep/80 to-navy-deep/25" />
+                      <div className="relative z-[2] flex items-center justify-between gap-3">
                         <span className="v2-chip bg-electric text-white">Tratamiento destacado</span>
                         <span className="v2-chip border border-white/20 bg-white/10 text-white">
                           02
                         </span>
                       </div>
-                      <div className="relative mt-10 max-w-md">
+                      <div className="relative z-[2] mt-10 max-w-md">
                         <h3 className="v2-card-title text-white">{cats[1].name}</h3>
                         <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-white/70">
                           {cats[1].description ?? 'Terapias personalizadas según tu etapa de recuperación.'}
@@ -487,25 +504,27 @@ export function HomePage() {
                 {/* Dos tarjetas inferiores */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
                   {cats.slice(2, 4).map((category, index) => (
-                    <Reveal key={category.id} delay={0.1 + index * 0.06}>
+                    <Reveal key={category.id} delay={0.14 + index * 0.09} variant="tilt" className="h-full">
                       <Link
                         to={`/servicios?categoria=${category.id}`}
-                        className="group relative flex min-h-[250px] flex-col justify-end overflow-hidden rounded-[2rem] bg-navy-soft p-6"
+                        onMouseMove={handleSpotlightMove}
+                        className="v2-spotlight group relative flex h-full min-h-[250px] flex-col justify-end overflow-hidden rounded-[2rem] bg-navy-soft p-6 ring-1 ring-white/10 transition duration-300 hover:ring-electric-soft/50"
                       >
                         {category.imageUrl && (
-                          <img
-                            src={category.imageUrl}
-                            alt={category.name}
-                            loading="lazy"
-                            decoding="async"
-                            className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.05]"
-                          />
+                          <div className="absolute inset-0 transition duration-700 group-hover:scale-[1.05]">
+                            <ParallaxImage
+                              src={category.imageUrl}
+                              alt={category.name}
+                              distance={7}
+                              className="relative h-full w-full"
+                            />
+                          </div>
                         )}
-                        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy-deep via-navy-deep/45 to-navy-deep/5" />
-                        <span className="v2-chip absolute left-5 top-5 bg-white/95 text-navy">
+                        <div aria-hidden="true" className="absolute inset-0 z-[1] bg-gradient-to-t from-navy-deep via-navy-deep/45 to-navy-deep/5" />
+                        <span className="v2-chip absolute left-5 top-5 z-[2] bg-white/95 text-navy">
                           0{index + 3}
                         </span>
-                        <div className="relative">
+                        <div className="relative z-[2]">
                           <h3 className="text-xl font-extrabold leading-tight tracking-[-0.03em] text-white">
                             {category.name}
                           </h3>
@@ -528,20 +547,24 @@ export function HomePage() {
       <section className="bg-mist py-24 text-ink lg:py-32">
         <div className="v2-container">
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <Reveal className="lg:col-span-6">
-              <div className="relative overflow-hidden rounded-[2.2rem] bg-navy">
-                <img
-                  src="/images/nosotros/docnos.webp"
-                  alt="Especialista de FisioMarca durante una sesión de terapia"
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[4/5] w-full object-cover sm:aspect-[5/5]"
-                />
-                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy-deep/75 via-transparent to-transparent" />
-                <span className="v2-chip absolute left-5 top-5 bg-white/95 text-navy">
+            <Reveal variant="tilt" className="lg:col-span-6">
+              <div
+                className="v2-spotlight group relative overflow-hidden rounded-[2.2rem] bg-navy ring-1 ring-transparent transition duration-300 hover:ring-electric/30"
+                onMouseMove={handleSpotlightMove}
+              >
+                <div className="relative aspect-[4/5] w-full overflow-hidden sm:aspect-[5/5]">
+                  <ParallaxImage
+                    src="/images/nosotros/docnos.webp"
+                    alt="Especialista de FisioMarca durante una sesión de terapia"
+                    distance={7}
+                    className="relative h-full w-full"
+                  />
+                </div>
+                <div aria-hidden="true" className="absolute inset-0 z-[1] bg-gradient-to-t from-navy-deep/75 via-transparent to-transparent" />
+                <span className="v2-chip absolute left-5 top-5 z-[2] bg-white/95 text-navy">
                   Atención cercana
                 </span>
-                <p className="absolute bottom-6 left-6 right-6 text-sm font-semibold leading-relaxed text-white sm:text-base">
+                <p className="absolute bottom-6 left-6 right-6 z-[2] text-sm font-semibold leading-relaxed text-white sm:text-base">
                   Un equipo que te escucha, te explica cada paso y celebra tus avances contigo.
                 </p>
               </div>
@@ -560,25 +583,27 @@ export function HomePage() {
                 tenga un propósito claro.
               </p>
 
-              <ol className="mt-8 divide-y divide-ink/10 border-y border-ink/10">
-                {steps.map((step) => (
-                  <li key={step.number} className="flex gap-5 py-5">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-electric/10 text-xs font-extrabold text-electric">
-                      {step.number}
-                    </span>
-                    <div>
-                      <h3 className="text-lg font-extrabold tracking-[-0.02em] text-ink">
-                        {step.title}
-                      </h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.description}</p>
-                    </div>
-                  </li>
+              <ol className="mt-8 space-y-2">
+                {steps.map((step, index) => (
+                  <Reveal key={step.number} variant="right" delay={index * 0.09}>
+                    <li className="group flex gap-4 rounded-2xl border border-transparent px-3 py-4 transition duration-300 hover:border-line hover:bg-white hover:shadow-[0_20px_45px_-30px_rgba(3,15,43,0.35)]">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-electric/10 text-xs font-extrabold text-electric transition duration-300 group-hover:bg-electric group-hover:text-white">
+                        {step.number}
+                      </span>
+                      <div>
+                        <h3 className="text-lg font-extrabold tracking-[-0.02em] text-ink">
+                          {step.title}
+                        </h3>
+                        <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.description}</p>
+                      </div>
+                    </li>
+                  </Reveal>
                 ))}
               </ol>
             </Reveal>
           </div>
 
-          <Reveal delay={0.08}>
+          <Reveal delay={0.08} variant="scale">
             <div className="v2-blue-pattern relative mt-16 overflow-hidden rounded-[2.3rem] px-6 py-14 text-center text-white sm:px-12 lg:mt-20 lg:py-20">
               <span className="v2-chip border border-white/25 bg-white/10 text-white">
                 Fisioterapia integral en Los Olivos
@@ -679,11 +704,12 @@ export function HomePage() {
               </div>
             </Reveal>
 
-            <Reveal delay={0.08} className="lg:col-span-7">
+            <Reveal delay={0.08} variant="tilt" className="lg:col-span-7">
               <form
                 onSubmit={handleContactSubmit}
                 noValidate
-                className="rounded-[2.2rem] bg-mist p-6 sm:p-8 lg:p-10"
+                onMouseMove={handleSpotlightMove}
+                className="v2-spotlight v2-spotlight-light rounded-[2.2rem] bg-mist p-6 sm:p-8 lg:p-10"
               >
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
@@ -777,7 +803,7 @@ export function HomePage() {
             </Reveal>
           </div>
 
-          <Reveal delay={0.05}>
+          <Reveal delay={0.05} variant="scale">
             <div className="mt-12 overflow-hidden rounded-[2.2rem] border border-line bg-mist">
               <iframe
                 title="Ubicación de FisioMarca en Los Olivos, Lima"
