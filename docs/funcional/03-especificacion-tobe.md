@@ -153,7 +153,7 @@ El proyecto se construye por **porciones verticales**:
 ### 5.1 Sitio público (porción 1)
 
 - **RF-PUB-01 Inicio** — Portada con propuesta de valor, beneficios, servicios destacados, categorías, pasos de atención, historias de recuperación y llamada a la acción. El botón "Reservar cita" lleva al flujo de reserva (en la porción 1, al catálogo).
-- **RF-PUB-02 Servicios** — Catálogo con búsqueda por texto (con retardo de 350 ms), filtro por categoría y precio máximo (deslizador de S/ 30 a S/ 300; 300 equivale a "sin filtro"). Los filtros se reflejan en la URL para compartir enlaces. Muestra estados de carga, error con reintento y resultado vacío con opción de limpiar filtros.
+- **RF-PUB-02 Servicios** — Catálogo con búsqueda por texto (con retardo de 350 ms), filtro por categoría y precio máximo (deslizador de S/ 50 a S/ 100 en pasos de S/ 5; 100 equivale a "sin filtro" y el filtro se aplica al soltar el deslizador o pulsar "Aplicar"). Los filtros se reflejan en la URL para compartir enlaces. Muestra estados de carga, error con reintento y resultado vacío con opción de limpiar filtros.
 - **RF-PUB-03 Nosotros** — Contenido institucional del monolito original (quiénes somos, valores, visión, misión, enfoque, instalaciones y ubicación) con imágenes optimizadas.
 - **RF-PUB-04 Navegación y pie** — Menú con Inicio, Servicios, Nosotros y CTA "Reservar cita"; menú móvil accesible; pie con contacto, WhatsApp, redes sociales, navegación y ubicación. Página 404 para rutas desconocidas.
 - **RF-PUB-05 API pública** — `GET /api/health`, `GET /api/categories` y `GET /api/services?search=&categoryId=&maxPrice=`. Documentación OpenAPI/Scalar solo en desarrollo.
@@ -208,8 +208,8 @@ Los criterios usan el formato Dado / Cuando / Entonces y se traducen en tests au
 **CA-CAT-04 — Filtros combinados y precio máximo**
 - Dado el catálogo semilla,
 - cuando se filtra por la categoría "Masajes y Técnicas Manuales", texto "masaje" y precio máximo S/ 70,
-- entonces solo se devuelven "Descarga muscular", "Masaje descontracturante" y "Masaje relajante".
-- Y con `maxPrice=60` se devuelven solo servicios de hasta S/ 60.
+- entonces solo se devuelven "Descarga muscular" (S/ 60) y "Masaje relajante" (S/ 70); quedan fuera "Masaje descontracturante" (S/ 80), "Masaje reductor" (S/ 90) y "Piedras calientes" (S/ 95).
+- Y con `maxPrice=60` se devuelven solo 3 servicios de hasta S/ 60.
 
 **CA-CAT-05 — Servicios o categorías inactivos**
 - Dado un servicio inactivo o una categoría inactiva,
@@ -384,22 +384,22 @@ Los criterios usan el formato Dado / Cuando / Entonces y se traducen en tests au
 
 | Servicio | Categoría | Precio demo (S/) |
 |---|---|---|
-| Rehabilitación de ACV | Neurología Funcional | 80 |
-| Parálisis facial | Neurología Funcional | 70 |
-| Cervicalgia | Recuperación Muscular y Articular | 60 |
-| Lumbalgia | Recuperación Muscular y Articular | 60 |
-| Desgarros musculares | Recuperación Muscular y Articular | 70 |
-| Lesiones de ligamentos | Recuperación Muscular y Articular | 70 |
-| Rehabilitación postoperatoria | Recuperación Postquirúrgica | 80 |
+| Rehabilitación de ACV | Neurología Funcional | 100 |
+| Parálisis facial | Neurología Funcional | 75 |
+| Cervicalgia | Recuperación Muscular y Articular | 65 |
+| Lumbalgia | Recuperación Muscular y Articular | 70 |
+| Desgarros musculares | Recuperación Muscular y Articular | 85 |
+| Lesiones de ligamentos | Recuperación Muscular y Articular | 90 |
+| Rehabilitación postoperatoria | Recuperación Postquirúrgica | 85 |
 | Vendaje neuromuscular | Recuperación Postquirúrgica | 50 |
-| Masaje descontracturante | Masajes y Técnicas Manuales | 70 |
+| Masaje descontracturante | Masajes y Técnicas Manuales | 80 |
 | Descarga muscular | Masajes y Técnicas Manuales | 60 |
-| Masaje reductor | Masajes y Técnicas Manuales | 80 |
-| Masaje relajante | Masajes y Técnicas Manuales | 60 |
-| Piedras calientes | Masajes y Técnicas Manuales | 90 |
+| Masaje reductor | Masajes y Técnicas Manuales | 90 |
+| Masaje relajante | Masajes y Técnicas Manuales | 70 |
+| Piedras calientes | Masajes y Técnicas Manuales | 95 |
 | Ventosas terapéuticas | Prevención y Bienestar Integral | 55 |
 
-Los nombres, descripciones e imágenes provienen del monolito original; los precios son de ejemplo y se pueden ajustar desde el panel en la porción 4.
+Los nombres, descripciones e imágenes provienen del monolito original; los precios son de ejemplo, están distribuidos de S/ 50 a S/ 100 para que el filtro de precio muestre cambios en cada tramo de S/ 5 y se podrán ajustar desde el panel en la porción 4.
 
 ### 9.3 Clientes, citas y cuentas demo (porciones 2–3)
 

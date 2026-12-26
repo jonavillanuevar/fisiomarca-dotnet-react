@@ -8,8 +8,8 @@ import { getCategories, getServices } from '../lib/api'
 import { formatSoles } from '../lib/format'
 import { useApi } from '../lib/useApi'
 
-// El catálogo actual va de S/ 50 a S/ 90; el slider usa ese rango real.
-const MAX_PRICE = 90
+// El catálogo va de S/ 50 a S/ 100; el slider usa ese rango real en pasos de S/ 5.
+const MAX_PRICE = 100
 const MIN_PRICE = 50
 const PRICE_STEP = 5
 
@@ -37,6 +37,8 @@ export function ServicesPage() {
       : MAX_PRICE
 
   const [searchText, setSearchText] = useState(searchParams.get('q') ?? '')
+  // El slider trabaja con un valor borrador: el filtro se aplica al soltar o al pulsar "Aplicar".
+  const [priceDraft, setPriceDraft] = useState(maxPrice)
 
   const updateParam = useCallback(
     (key: string, value: string | null) => {
@@ -68,6 +70,12 @@ export function ServicesPage() {
     setSearchText((current) => (current.trim() === query ? current : query))
   }, [query])
 
+  // Mantiene el borrador del precio alineado con el valor aplicado en la URL.
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
+    setPriceDraft(maxPrice)
+  }, [maxPrice])
+
   const categories = useApi((signal) => getCategories(signal), [])
   const services = useApi(
     (signal) =>
@@ -84,6 +92,7 @@ export function ServicesPage() {
   )
 
   const hasFilters = query !== '' || categoryId !== null || maxPrice !== MAX_PRICE
+  const hasPendingPrice = priceDraft !== maxPrice
 
   const clearSearch = () => {
     setSearchText('')
@@ -92,17 +101,39 @@ export function ServicesPage() {
 
   const clearFilters = () => {
     setSearchText('')
+    setPriceDraft(MAX_PRICE)
     setSearchParams({}, { replace: true })
+  }
+
+  const clampPrice = (value: number) => Math.min(Math.max(value, MIN_PRICE), MAX_PRICE)
+
+  const commitPrice = (value: number) => {
+    const next = clampPrice(value)
+    if (next === maxPrice) return
+    updateParam('precio', next >= MAX_PRICE ? null : String(next))
   }
 
   const handleApply = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const trimmed = searchText.trim()
-    if (trimmed !== query) updateParam('q', trimmed || null)
+    const nextPrice = clampPrice(priceDraft)
+
+    // Aplica búsqueda y precio en una sola actualización de la URL.
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous)
+        if (trimmed) next.set('q', trimmed)
+        else next.delete('q')
+        if (nextPrice >= MAX_PRICE) next.delete('precio')
+        else next.set('precio', String(nextPrice))
+        return next
+      },
+      { replace: true },
+    )
   }
 
   const resultCount = services.data?.length ?? 0
-  const priceFill = ((maxPrice - MIN_PRICE) / (MAX_PRICE - MIN_PRICE)) * 100
+  const priceFill = ((priceDraft - MIN_PRICE) / (MAX_PRICE - MIN_PRICE)) * 100
 
   return (
     <div className="bg-white">
@@ -175,8 +206,14 @@ export function ServicesPage() {
                     <label htmlFor="precio-maximo" className="v2-label mb-0">
                       Precio máximo
                     </label>
-                    <span className="rounded-full bg-electric/10 px-3 py-1 text-xs font-extrabold text-electric">
-                      {formatSoles(maxPrice)}
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-extrabold transition-colors ${
+                        hasPendingPrice
+                          ? 'bg-electric text-white'
+                          : 'bg-electric/10 text-electric'
+                      }`}
+                    >
+                      {formatSoles(priceDraft)}
                     </span>
                   </div>
                   <div className="relative mt-4 flex h-6 items-center">
@@ -195,12 +232,13 @@ export function ServicesPage() {
                       min={MIN_PRICE}
                       max={MAX_PRICE}
                       step={PRICE_STEP}
-                      value={maxPrice}
-                      onChange={(event) => {
-                        const value = Number(event.target.value)
-                        updateParam('precio', value >= MAX_PRICE ? null : String(value))
-                      }}
-                      aria-valuetext={`Hasta ${formatSoles(maxPrice)}`}
+                      value={priceDraft}
+                      onChange={(event) => setPriceDraft(Number(event.target.value))}
+                      onPointerUp={(event) => commitPrice(Number(event.currentTarget.value))}
+                      onTouchEnd={(event) => commitPrice(Number(event.currentTarget.value))}
+                      onKeyUp={(event) => commitPrice(Number(event.currentTarget.value))}
+                      onBlur={(event) => commitPrice(Number(event.currentTarget.value))}
+                      aria-valuetext={`Hasta ${formatSoles(priceDraft)}`}
                       className="relative z-10 h-6 w-full cursor-pointer accent-[#1f5bff]"
                     />
                   </div>
@@ -208,6 +246,11 @@ export function ServicesPage() {
                     <span>{formatSoles(MIN_PRICE)}</span>
                     <span>{formatSoles(MAX_PRICE)}</span>
                   </div>
+                  {hasPendingPrice && (
+                    <p className="mt-1 text-[11px] font-semibold text-electric" aria-live="polite">
+                      Suelta para aplicar hasta {formatSoles(priceDraft)}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex gap-2.5 lg:col-span-3 lg:justify-end">
@@ -217,7 +260,7 @@ export function ServicesPage() {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    disabled={!hasFilters}
+                    disabled={!hasFilters && !hasPendingPrice}
                     className="v2-btn v2-btn-outline-dark v2-btn-sm flex-1 lg:flex-none"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />

@@ -122,9 +122,9 @@ public class CatalogEndpointsTests
         var services = await client.GetFromJsonAsync<List<ServiceCatalogItem>>("/api/services?maxPrice=60");
 
         Assert.NotNull(services);
-        Assert.Equal(6, services.Count);
+        Assert.Equal(3, services.Count);
         Assert.All(services, service => Assert.True(service.Price <= 60m));
-        Assert.Contains(services, service => service.Name == "Cervicalgia");
+        Assert.Contains(services, service => service.Name == "Descarga muscular");
         Assert.DoesNotContain(services, service => service.Name == "Piedras calientes");
     }
 
@@ -139,9 +139,10 @@ public class CatalogEndpointsTests
             $"/api/services?search=masaje&categoryId={massages.Id}&maxPrice=70");
 
         Assert.NotNull(services);
-        // Quedan fuera "Masaje reductor" (S/ 80) y "Piedras calientes" (S/ 90) por precio.
+        // Quedan fuera "Masaje descontracturante" (S/ 80), "Masaje reductor" (S/ 90)
+        // y "Piedras calientes" (S/ 95) por precio.
         Assert.Equal(
-            ["Descarga muscular", "Masaje descontracturante", "Masaje relajante"],
+            ["Descarga muscular", "Masaje relajante"],
             services.Select(service => service.Name));
     }
 

@@ -64,7 +64,7 @@ public static class DbSeeder
             {
                 Name = "Rehabilitación de ACV",
                 Description = "Terapia física orientada a recuperar movilidad, equilibrio y autonomía después de un accidente cerebrovascular.",
-                Price = 80m,
+                Price = 100m,
                 ImageUrl = "/images/services/acv.webp",
                 CategoryId = categoryIdByName["Neurología Funcional"]
             },
@@ -72,7 +72,7 @@ public static class DbSeeder
             {
                 Name = "Parálisis facial",
                 Description = "Tratamiento especializado para mejorar la movilidad y el tono muscular del rostro.",
-                Price = 70m,
+                Price = 75m,
                 ImageUrl = "/images/services/paralisis-facial.webp",
                 CategoryId = categoryIdByName["Neurología Funcional"]
             },
@@ -82,7 +82,7 @@ public static class DbSeeder
             {
                 Name = "Cervicalgia",
                 Description = "Alivio del dolor de cuello y recuperación de la movilidad cervical con terapia manual y ejercicios.",
-                Price = 60m,
+                Price = 65m,
                 ImageUrl = "/images/services/cervicalgia.webp",
                 CategoryId = categoryIdByName["Recuperación Muscular y Articular"]
             },
@@ -90,7 +90,7 @@ public static class DbSeeder
             {
                 Name = "Lumbalgia",
                 Description = "Tratamiento del dolor lumbar para reducir molestias y fortalecer la zona de forma segura.",
-                Price = 60m,
+                Price = 70m,
                 ImageUrl = "/images/services/lumbalgia.webp",
                 CategoryId = categoryIdByName["Recuperación Muscular y Articular"]
             },
@@ -98,7 +98,7 @@ public static class DbSeeder
             {
                 Name = "Desgarros musculares",
                 Description = "Rehabilitación progresiva de desgarros para recuperar fuerza y evitar recaídas.",
-                Price = 70m,
+                Price = 85m,
                 ImageUrl = "/images/services/desgarros.webp",
                 CategoryId = categoryIdByName["Recuperación Muscular y Articular"]
             },
@@ -106,7 +106,7 @@ public static class DbSeeder
             {
                 Name = "Lesiones de ligamentos",
                 Description = "Recuperación funcional de esguinces y lesiones ligamentarias adaptada a cada etapa.",
-                Price = 70m,
+                Price = 90m,
                 ImageUrl = "/images/services/ligamentos.webp",
                 CategoryId = categoryIdByName["Recuperación Muscular y Articular"]
             },
@@ -116,7 +116,7 @@ public static class DbSeeder
             {
                 Name = "Rehabilitación postoperatoria",
                 Description = "Acompañamiento terapéutico después de una cirugía para recuperar fuerza, movilidad y confianza.",
-                Price = 80m,
+                Price = 85m,
                 ImageUrl = "/images/services/post-operatorio.webp",
                 CategoryId = categoryIdByName["Recuperación Postquirúrgica"]
             },
@@ -134,7 +134,7 @@ public static class DbSeeder
             {
                 Name = "Masaje descontracturante",
                 Description = "Terapia manual para relajar contracturas y reducir la tensión muscular acumulada.",
-                Price = 70m,
+                Price = 80m,
                 ImageUrl = "/images/services/descontracturante.webp",
                 CategoryId = categoryIdByName["Masajes y Técnicas Manuales"]
             },
@@ -150,7 +150,7 @@ public static class DbSeeder
             {
                 Name = "Masaje reductor",
                 Description = "Técnica manual para mejorar el drenaje, la circulación y el contorno corporal.",
-                Price = 80m,
+                Price = 90m,
                 ImageUrl = "/images/services/masaje-reductor.webp",
                 CategoryId = categoryIdByName["Masajes y Técnicas Manuales"]
             },
@@ -158,7 +158,7 @@ public static class DbSeeder
             {
                 Name = "Masaje relajante",
                 Description = "Sesión de masaje suave para reducir el estrés y recuperar la sensación de bienestar.",
-                Price = 60m,
+                Price = 70m,
                 ImageUrl = "/images/services/relajante.webp",
                 CategoryId = categoryIdByName["Masajes y Técnicas Manuales"]
             },
@@ -166,7 +166,7 @@ public static class DbSeeder
             {
                 Name = "Piedras calientes",
                 Description = "Terapia con piedras volcánicas que combina calor y masaje para relajar profundamente.",
-                Price = 90m,
+                Price = 95m,
                 ImageUrl = "/images/services/piedras-calientes.webp",
                 CategoryId = categoryIdByName["Masajes y Técnicas Manuales"]
             },
