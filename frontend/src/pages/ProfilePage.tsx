@@ -172,9 +172,9 @@ export function ProfilePage() {
 
       <section className="relative z-10 pb-20 pt-10">
         <div className="v2-container">
-          <div className="grid gap-6 lg:grid-cols-12">
+          <div className="mx-auto max-w-3xl space-y-6">
             <section
-              className="rounded-[2rem] border border-line bg-white p-6 shadow-[0_28px_60px_-35px_rgba(3,15,43,0.4)] sm:p-8 lg:col-span-7"
+              className="rounded-[2rem] border border-line bg-white p-6 shadow-[0_28px_60px_-35px_rgba(3,15,43,0.4)] sm:p-8"
               aria-labelledby="profile-data-title"
             >
               <div className="flex items-center gap-4">
@@ -237,7 +237,7 @@ export function ProfilePage() {
                   hint="Opcional. Se usará solo para armar enlaces de WhatsApp."
                 />
 
-                <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
+                <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
                   <button type="submit" disabled={savingProfile} className="v2-btn v2-btn-blue">
                     {savingProfile ? 'Guardando…' : 'Guardar cambios'}
                     <Save className="h-4 w-4" aria-hidden="true" />
@@ -246,14 +246,22 @@ export function ProfilePage() {
                     Ir a servicios
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
+                  <button
+                    type="button"
+                    onClick={() => setShowPasswordForm(true)}
+                    className="inline-flex items-center gap-1.5 self-start text-sm font-bold text-electric underline decoration-electric/30 decoration-2 underline-offset-4 transition hover:text-electric/80 hover:decoration-electric sm:ml-auto sm:self-auto"
+                  >
+                    <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+                    ¿Olvidaste tu contraseña?
+                  </button>
                 </div>
               </form>
             </section>
 
-            {showPasswordForm ? (
+            {showPasswordForm && (
               <section
                 id="profile-password-panel"
-                className="h-fit rounded-[2rem] border border-line bg-white p-6 shadow-[0_28px_60px_-35px_rgba(3,15,43,0.4)] sm:p-8 lg:col-span-5"
+                className="rounded-[2rem] border border-line bg-white p-6 shadow-[0_28px_60px_-35px_rgba(3,15,43,0.4)] sm:p-8"
                 aria-labelledby="profile-password-title"
               >
                 <div className="flex items-start justify-between gap-3">
@@ -354,42 +362,6 @@ export function ProfilePage() {
                     {changingPassword ? 'Actualizando…' : 'Actualizar contraseña'}
                   </button>
                 </form>
-              </section>
-            ) : (
-              <section
-                className="h-fit rounded-[2rem] border border-line bg-white p-6 shadow-[0_28px_60px_-35px_rgba(3,15,43,0.4)] sm:p-8 lg:col-span-5"
-                aria-labelledby="profile-password-cta-title"
-              >
-                <div className="flex items-center gap-4">
-                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-electric/10 text-electric">
-                    <ShieldCheck className="h-6 w-6" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h2
-                      id="profile-password-cta-title"
-                      className="text-2xl font-extrabold tracking-[-0.03em] text-ink"
-                    >
-                      Contraseña
-                    </h2>
-                    <p className="mt-0.5 text-sm text-muted">
-                      Actualízala solo cuando lo necesites.
-                    </p>
-                  </div>
-                </div>
-
-                <p className="mt-5 text-sm leading-relaxed text-muted">
-                  Si olvidaste tu contraseña, pulsa el botón para cambiarla. Por seguridad, te
-                  pediremos la contraseña actual y se cerrarán todas tus sesiones, incluida esta.
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => setShowPasswordForm(true)}
-                  className="v2-btn v2-btn-blue mt-6 w-full"
-                >
-                  ¿Olvidaste tu contraseña?
-                  <KeyRound className="h-4 w-4" aria-hidden="true" />
-                </button>
               </section>
             )}
           </div>
