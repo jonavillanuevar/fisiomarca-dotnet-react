@@ -416,7 +416,7 @@ html[data-admin-theme='dark'] .admin-root [class~='border-line'] {
   border-color: #22304a !important;
 }
 
-html[data-admin-theme='dark'] .admin-root [class~='divide-line'] > :not([hidden]) ~ :not([hidden]) {
+html[data-admin-theme='dark'] .admin-root [class~='divide-line'] > :not([hidden]) {
   border-color: #22304a !important;
 }
 
