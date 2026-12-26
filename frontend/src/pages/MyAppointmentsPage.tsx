@@ -433,7 +433,7 @@ export function MyAppointmentsPage() {
 
   return (
     <div className="bg-mist">
-      <section className="relative overflow-hidden bg-navy pb-28 pt-36 text-white lg:pt-44">
+      <section className="relative overflow-hidden bg-navy pb-16 pt-36 text-white lg:pt-44">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-electric/30 blur-3xl"
@@ -470,7 +470,7 @@ export function MyAppointmentsPage() {
         </div>
       </section>
 
-      <section className="relative z-10 -mt-10 pb-24">
+      <section className="relative z-10 pb-24 pt-10">
         <div className="v2-container space-y-8">
           {actionSuccess && (
             <div
