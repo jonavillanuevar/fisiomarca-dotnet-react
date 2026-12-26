@@ -41,10 +41,14 @@ public sealed class ApiFixture : IAsyncLifetime
         };
 
         Factory = CreateFactory();
-        _ = Factory.Server;
     }
 
-    /// <summary>Crea una API de pruebas adicional sobre la misma base, con configuración extra opcional.</summary>
+    /// <summary>
+    /// Crea una API de pruebas adicional sobre la misma base, con configuración extra opcional.
+    /// La configuración se expone también como variables de entorno durante la construcción del
+    /// host porque Program lee algunas claves (cadena de conexión, JWT) al registrar servicios,
+    /// antes de que WebApplicationFactory aplique ConfigureAppConfiguration.
+    /// </summary>
     public WebApplicationFactory<Program> CreateFactory(IDictionary<string, string?>? overrides = null)
     {
         var settings = new Dictionary<string, string?>
@@ -64,19 +68,43 @@ public sealed class ApiFixture : IAsyncLifetime
             }
         }
 
-        return new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        var previousValues = new Dictionary<string, string?>();
+        foreach (var (key, value) in settings)
         {
-            builder.ConfigureAppConfiguration((_, configuration) =>
+            var environmentKey = key.Replace(":", "__", StringComparison.Ordinal);
+            previousValues[environmentKey] = Environment.GetEnvironmentVariable(environmentKey);
+            Environment.SetEnvironmentVariable(environmentKey, value);
+        }
+
+        try
+        {
+            var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             {
-                configuration.AddInMemoryCollection(settings);
+                builder.UseEnvironment("Development");
+
+                builder.ConfigureAppConfiguration((_, configuration) =>
+                {
+                    configuration.AddInMemoryCollection(settings);
+                });
+
+                builder.ConfigureServices(services =>
+                {
+                    services.RemoveAll<IEmailSender>();
+                    services.AddSingleton<IEmailSender>(EmailSender);
+                });
             });
 
-            builder.ConfigureServices(services =>
+            // Fuerza la construcción del host mientras las variables de entorno siguen activas.
+            _ = factory.Server;
+            return factory;
+        }
+        finally
+        {
+            foreach (var (environmentKey, value) in previousValues)
             {
-                services.RemoveAll<IEmailSender>();
-                services.AddSingleton<IEmailSender>(EmailSender);
-            });
-        });
+                Environment.SetEnvironmentVariable(environmentKey, value);
+            }
+        }
     }
 
     public async Task DisposeAsync()

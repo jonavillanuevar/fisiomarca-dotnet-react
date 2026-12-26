@@ -1,5 +1,5 @@
-import { ArrowUpRight } from 'lucide-react'
-import { whatsAppUrl } from '../../lib/constants'
+import { Check, Plus } from 'lucide-react'
+import { useCart } from '../../context/cart-context'
 import { formatSoles } from '../../lib/format'
 import { handleSpotlightMove } from '../../lib/spotlight'
 import type { ServiceCatalogItem } from '../../types/catalog'
@@ -10,7 +10,8 @@ interface ServiceCardProps {
 }
 
 export function ServiceCard({ service }: ServiceCardProps) {
-  const bookingMessage = `Hola FisioMarca, quiero reservar una cita para el servicio de ${service.name}.`
+  const { add, has } = useCart()
+  const inCart = has(service.id)
 
   return (
     <article
@@ -38,6 +39,12 @@ export function ServiceCard({ service }: ServiceCardProps) {
         <span className="v2-chip absolute bottom-4 left-4 z-[2] bg-navy/90 text-white">
           {formatSoles(service.price)}
         </span>
+        {inCart && (
+          <span className="v2-chip absolute bottom-4 right-4 z-[2] bg-electric text-white">
+            <Check className="h-3 w-3" aria-hidden="true" />
+            Agregado
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col p-6">
@@ -57,16 +64,32 @@ export function ServiceCard({ service }: ServiceCardProps) {
               {formatSoles(service.price)}
             </span>
           </div>
-          <a
-            href={whatsAppUrl(bookingMessage)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Reservar ${service.name} por WhatsApp`}
-            className="v2-btn v2-btn-blue v2-btn-sm"
+          <button
+            type="button"
+            onClick={() => add(service)}
+            aria-label={
+              inCart
+                ? `${service.name} ya está en el carrito`
+                : `Agregar ${service.name} al carrito`
+            }
+            className={`v2-btn v2-btn-sm ${
+              inCart
+                ? 'border border-electric/25 bg-electric/10 text-electric'
+                : 'v2-btn-blue'
+            }`}
           >
-            Reservar sesión
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+            {inCart ? (
+              <>
+                En el carrito
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              </>
+            ) : (
+              <>
+                Agregar
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              </>
+            )}
+          </button>
         </div>
       </div>
     </article>

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using FisioMarca.Application.Accounts;
+using FisioMarca.Application.Bookings;
 using FisioMarca.Application.Catalog;
 using FisioMarca.Domain;
 using FisioMarca.Infrastructure.Email;
@@ -35,6 +36,7 @@ public static class DependencyInjection
             options.UseSqlServer(connectionString));
 
         services.AddScoped<IServiceRepository, ServiceRepository>();
+        services.AddScoped<IAppointmentRepository, AppointmentRepository>();
 
         AddAuthOptions(services, configuration);
         AddIdentityAndJwt(services, configuration);
@@ -66,6 +68,12 @@ public static class DependencyInjection
             FrontendUrl = string.IsNullOrWhiteSpace(frontendUrl) ? "http://localhost:5173" : frontendUrl.TrimEnd('/')
         });
         services.AddSingleton<TimeProvider>(TimeProvider.System);
+
+        var timeZoneId = configuration["App:TimeZone"];
+        services.AddSingleton(new BookingOptions
+        {
+            TimeZoneId = string.IsNullOrWhiteSpace(timeZoneId) ? "America/Lima" : timeZoneId
+        });
     }
 
     private static void AddIdentityAndJwt(IServiceCollection services, IConfiguration configuration)

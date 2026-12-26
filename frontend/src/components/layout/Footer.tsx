@@ -1,5 +1,6 @@
 import { ArrowUpRight, MessageCircle, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../../context/auth-context'
 import { CLINIC, whatsAppUrl, WHATSAPP_GENERAL_MESSAGE } from '../../lib/constants'
 import { Logo } from './Logo'
 import { FacebookIcon, InstagramIcon, TikTokIcon } from '../ui/SocialIcons'
@@ -13,6 +14,9 @@ const socialLinks = [
 const currentYear = new Date().getFullYear()
 
 export function Footer() {
+  const { status, user } = useAuth()
+  const isAuthenticated = status === 'authenticated' && user !== null
+
   return (
     <footer className="bg-navy-deep text-white">
       <div className="v2-container py-12 lg:py-14">
@@ -70,8 +74,22 @@ export function Footer() {
               <li><Link to="/nosotros" className="transition hover:text-white">Nosotros</Link></li>
               <li><Link to="/servicios" className="transition hover:text-white">Servicios</Link></li>
               <li><Link to="/#contacto" className="transition hover:text-white">Contacto</Link></li>
-              <li><Link to="/login" className="transition hover:text-white">Iniciar sesión</Link></li>
-              <li><Link to="/registro" className="transition hover:text-white">Crear cuenta</Link></li>
+              <li><Link to="/carrito" className="transition hover:text-white">Carrito</Link></li>
+              {isAuthenticated && user ? (
+                user.role === 'Admin' ? (
+                  <li><Link to="/admin" className="transition hover:text-white">Dashboard</Link></li>
+                ) : (
+                  <>
+                    <li><Link to="/mis-reservas" className="transition hover:text-white">Mis reservas</Link></li>
+                    <li><Link to="/mi-cuenta" className="transition hover:text-white">Mi Panel</Link></li>
+                  </>
+                )
+              ) : (
+                <>
+                  <li><Link to="/login" className="transition hover:text-white">Iniciar sesión</Link></li>
+                  <li><Link to="/registro" className="transition hover:text-white">Crear cuenta</Link></li>
+                </>
+              )}
             </ul>
             <Link to="/servicios" className="v2-btn v2-btn-outline-light v2-btn-sm mt-5">
               Reservar cita

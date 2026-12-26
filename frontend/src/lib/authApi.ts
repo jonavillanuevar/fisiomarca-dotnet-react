@@ -52,7 +52,7 @@ async function parseError(response: Response): Promise<ApiError> {
   return new ApiError(response.status, message)
 }
 
-async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
 
   if (options.body !== undefined) {

@@ -17,6 +17,10 @@ public class FisioMarcaDbContext : IdentityDbContext<AppUser>
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
+    public DbSet<Appointment> Appointments => Set<Appointment>();
+
+    public DbSet<Holiday> Holidays => Set<Holiday>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

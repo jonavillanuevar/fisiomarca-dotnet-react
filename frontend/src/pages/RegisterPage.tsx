@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { AuthCard } from '../components/auth/AuthCard'
 import { AuthLoading } from '../components/auth/AuthLoading'
 import { FormAlert } from '../components/auth/FormAlert'
@@ -13,6 +13,8 @@ type RegisterField = 'fullName' | 'email' | 'phone' | 'password' | 'confirmPassw
 
 export function RegisterPage() {
   const { status, user, register } = useAuth()
+  const location = useLocation()
+  const locationState = location.state as { from?: string } | null
 
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -28,7 +30,14 @@ export function RegisterPage() {
   }
 
   if (status === 'authenticated' && user) {
-    return <Navigate to={homePathForRole(user.role)} replace />
+    const from =
+      locationState?.from &&
+      locationState.from.startsWith('/') &&
+      !locationState.from.startsWith('//')
+        ? locationState.from
+        : null
+
+    return <Navigate to={from ?? homePathForRole(user.role)} replace />
   }
 
   function clearFieldError(field: RegisterField) {

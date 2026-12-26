@@ -1,7 +1,18 @@
-import { ArrowUpRight, LayoutDashboard, LogIn, LogOut, Menu, UserRound, X } from 'lucide-react'
+import {
+  ArrowUpRight,
+  CalendarDays,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Menu,
+  ShoppingBag,
+  UserRound,
+  X,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/auth-context'
+import { useCart } from '../../context/cart-context'
 import { Logo } from './Logo'
 
 const publicLinks = [
@@ -14,6 +25,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const { status, user, logout } = useAuth()
+  const { count } = useCart()
   const navigate = useNavigate()
   const isAuthenticated = status === 'authenticated' && user !== null
 
@@ -66,14 +78,44 @@ export function Navbar() {
                 {link.label}
               </NavLink>
             ))}
-            <Link to="/#contacto" className="rounded-full px-3.5 py-2 text-[0.82rem] font-semibold text-white/70 transition-colors hover:text-white">
+            <Link
+              to="/#contacto"
+              className="rounded-full px-3.5 py-2 text-[0.82rem] font-semibold text-white/70 transition-colors hover:text-white"
+            >
               Contacto
             </Link>
           </div>
 
           <div className="hidden items-center gap-2 lg:flex">
+            <Link
+              to="/carrito"
+              aria-label={`Carrito de servicios (${count})`}
+              className="relative inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-2 text-[0.8rem] font-semibold text-white transition hover:border-white/35 hover:bg-white/10"
+            >
+              <ShoppingBag className="h-4 w-4 text-electric-soft" aria-hidden="true" />
+              Carrito
+              {count > 0 && (
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-electric px-1.5 text-[11px] font-extrabold text-white">
+                  {count}
+                </span>
+              )}
+            </Link>
+
             {isAuthenticated && user ? (
               <>
+                {user.role !== 'Admin' && (
+                  <NavLink
+                    to="/mis-reservas"
+                    className={({ isActive }) =>
+                      `inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[0.8rem] font-semibold transition ${
+                        isActive ? 'bg-white/10 text-white' : 'text-white/70 hover:text-white'
+                      }`
+                    }
+                  >
+                    <CalendarDays className="h-3.5 w-3.5 text-electric-soft" aria-hidden="true" />
+                    Mis reservas
+                  </NavLink>
+                )}
                 <Link
                   to={user.role === 'Admin' ? '/admin' : '/mi-cuenta'}
                   className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-2 text-[0.8rem] font-semibold text-white transition hover:border-white/35 hover:bg-white/10"
@@ -85,7 +127,10 @@ export function Navbar() {
                   )}
                   {user.role === 'Admin' ? 'Dashboard' : 'Mi Panel'}
                 </Link>
-                <span className="max-w-[10rem] truncate px-1 text-[0.8rem] font-semibold text-white/75" title={user.fullName}>
+                <span
+                  className="hidden max-w-[8.5rem] truncate px-1 text-[0.8rem] font-semibold text-white/75 xl:block"
+                  title={user.fullName}
+                >
                   Hola, {user.fullName}
                 </span>
                 <button
@@ -111,7 +156,7 @@ export function Navbar() {
                   <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                   Iniciar sesión
                 </Link>
-                <Link to="/login" className="v2-btn v2-btn-white v2-btn-sm">
+                <Link to="/servicios" className="v2-btn v2-btn-white v2-btn-sm">
                   Reservar cita
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
@@ -119,21 +164,35 @@ export function Navbar() {
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setOpen((value) => !value)}
-            aria-expanded={open}
-            aria-controls="menu-movil-v2"
-            aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
-            className="grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-white/[0.06] text-white transition hover:bg-white/15 lg:hidden"
-          >
-            {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
-          </button>
+          <div className="flex items-center gap-2 lg:hidden">
+            <Link
+              to="/carrito"
+              aria-label={`Carrito de servicios (${count})`}
+              className="relative grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-white/[0.06] text-white transition hover:bg-white/15"
+            >
+              <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
+              {count > 0 && (
+                <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-electric px-1.5 text-[10px] font-extrabold text-white">
+                  {count}
+                </span>
+              )}
+            </Link>
+            <button
+              type="button"
+              onClick={() => setOpen((value) => !value)}
+              aria-expanded={open}
+              aria-controls="menu-movil"
+              aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+              className="grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-white/[0.06] text-white transition hover:bg-white/15"
+            >
+              {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+            </button>
+          </div>
         </nav>
 
         {open && (
           <div
-            id="menu-movil-v2"
+            id="menu-movil"
             className="mt-2 rounded-[1.8rem] border border-white/10 bg-navy p-4 text-white shadow-[0_25px_60px_-20px_rgba(3,15,43,0.95)] lg:hidden"
           >
             <div className="flex flex-col gap-1">
@@ -159,11 +218,34 @@ export function Navbar() {
               >
                 Contacto
               </Link>
+              <Link
+                to="/carrito"
+                onClick={closeMenu}
+                className="flex items-center justify-between rounded-2xl px-4 py-3 text-base font-bold text-white/70 transition hover:bg-white/[0.06] hover:text-white"
+              >
+                <span className="flex items-center gap-2.5">
+                  <ShoppingBag className="h-4 w-4 text-electric-soft" aria-hidden="true" />
+                  Carrito
+                </span>
+                <span className="grid h-6 min-w-6 place-items-center rounded-full bg-electric px-1.5 text-xs font-extrabold text-white">
+                  {count}
+                </span>
+              </Link>
             </div>
 
             <div className="mt-4 border-t border-white/10 pt-4">
               {isAuthenticated && user ? (
                 <div className="flex flex-col gap-2.5">
+                  {user.role !== 'Admin' && (
+                    <Link
+                      to="/mis-reservas"
+                      onClick={closeMenu}
+                      className="flex items-center gap-2.5 rounded-2xl bg-white/[0.07] px-4 py-3 text-sm font-bold text-white"
+                    >
+                      <CalendarDays className="h-4 w-4 text-electric-soft" aria-hidden="true" />
+                      Mis reservas
+                    </Link>
+                  )}
                   <Link
                     to={user.role === 'Admin' ? '/admin' : '/mi-cuenta'}
                     onClick={closeMenu}
@@ -194,15 +276,11 @@ export function Navbar() {
                 </div>
               ) : (
                 <div className="flex flex-col gap-2.5">
-                  <Link to="/login" onClick={closeMenu} className="v2-btn v2-btn-white w-full">
+                  <Link to="/servicios" onClick={closeMenu} className="v2-btn v2-btn-white w-full">
                     Reservar cita
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
-                  <Link
-                    to="/login"
-                    onClick={closeMenu}
-                    className="v2-btn v2-btn-outline-light w-full"
-                  >
+                  <Link to="/login" onClick={closeMenu} className="v2-btn v2-btn-outline-light w-full">
                     <LogIn className="h-4 w-4" aria-hidden="true" />
                     Iniciar sesión
                   </Link>

@@ -32,12 +32,12 @@ frontend/
 │   ├── main.tsx             # Manrope Variable
 │   ├── components/
 │   │   ├── auth/            # AuthCard, TextField, FormAlert, AuthLoading, RequireAuth
-│   │   ├── cart/            # Contexto y UI del carrito (Slice 3)
+│   │   ├── booking/         # SlotPicker (franjas mañana/tarde)
 │   │   ├── catalog/         # ServiceCard, ServiceCardSkeleton
 │   │   ├── layout/          # Navbar flotante, Footer, Layout, Logo, ScrollToTop
 │   │   └── ui/              # Reveal, ParallaxImage, CountUp, SocialIcons
 │   ├── context/             # AuthProvider, CartProvider
-│   ├── lib/                 # api, authApi, appointmentsApi, constants, format, useApi, auth, spotlight
+│   ├── lib/                 # api, authApi, appointmentsApi, appointments, constants, format, useApi, spotlight
 │   └── pages/               # Home, Servicios, Nosotros, Carrito, Checkout, Mis reservas, auth, Mi cuenta, Admin, 404
 ├── index.html
 └── vite.config.ts           # puerto 5173 + proxy /api

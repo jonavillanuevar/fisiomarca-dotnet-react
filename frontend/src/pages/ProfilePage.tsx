@@ -144,6 +144,9 @@ export function ProfilePage() {
           </p>
           <div className="mt-7 flex flex-wrap gap-2.5">
             <span className="v2-btn v2-btn-white v2-btn-sm">Mi Perfil</span>
+            <Link to="/mis-reservas" className="v2-btn v2-btn-outline-light v2-btn-sm">
+              Mis reservas
+            </Link>
             <Link to="/servicios" className="v2-btn v2-btn-outline-light v2-btn-sm">
               Reservar sesión
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

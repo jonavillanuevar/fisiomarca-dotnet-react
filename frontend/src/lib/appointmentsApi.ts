@@ -1,0 +1,74 @@
+import type {
+  Appointment,
+  Availability,
+  BookingResult,
+  CreateAppointmentPayload,
+  RescheduleAppointmentPayload,
+} from '../types/appointments'
+import { request } from './authApi'
+
+/** Consulta las franjas de una fecha para uno o varios servicios. */
+export function getAvailability(
+  date: string,
+  serviceIds: number[],
+  excludeAppointmentId?: number,
+  signal?: AbortSignal,
+): Promise<Availability> {
+  const params = new URLSearchParams({ date, serviceIds: serviceIds.join(',') })
+
+  if (excludeAppointmentId) {
+    params.set('excludeAppointmentId', String(excludeAppointmentId))
+  }
+
+  return fetch(`/api/appointments/availability?${params.toString()}`, {
+    signal,
+    headers: { Accept: 'application/json' },
+  }).then(async (response) => {
+    if (!response.ok) {
+      let message = 'No se pudo consultar la disponibilidad.'
+      try {
+        const data = (await response.json()) as { message?: string }
+        if (data.message) message = data.message
+      } catch {
+        // Respuesta sin JSON: se conserva el mensaje genérico.
+      }
+      throw new Error(message)
+    }
+
+    return (await response.json()) as Availability
+  })
+}
+
+export function createAppointment(
+  accessToken: string,
+  payload: CreateAppointmentPayload,
+): Promise<BookingResult> {
+  return request<BookingResult>('/api/appointments', {
+    method: 'POST',
+    body: payload,
+    accessToken,
+  })
+}
+
+export function getMyAppointments(accessToken: string): Promise<Appointment[]> {
+  return request<Appointment[]>('/api/appointments', { accessToken })
+}
+
+export function cancelAppointment(accessToken: string, appointmentId: number): Promise<Appointment> {
+  return request<Appointment>(`/api/appointments/${appointmentId}/cancel`, {
+    method: 'POST',
+    accessToken,
+  })
+}
+
+export function rescheduleAppointment(
+  accessToken: string,
+  appointmentId: number,
+  payload: RescheduleAppointmentPayload,
+): Promise<Appointment> {
+  return request<Appointment>(`/api/appointments/${appointmentId}/reschedule`, {
+    method: 'PUT',
+    body: payload,
+    accessToken,
+  })
+}

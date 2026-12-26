@@ -43,7 +43,14 @@ export function LoginPage() {
   }
 
   if (status === 'authenticated' && user) {
-    return <Navigate to={homePathForRole(user.role)} replace />
+    const from =
+      locationState?.from &&
+      locationState.from.startsWith('/') &&
+      !locationState.from.startsWith('//')
+        ? locationState.from
+        : null
+
+    return <Navigate to={from ?? homePathForRole(user.role)} replace />
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -132,7 +139,11 @@ export function LoginPage() {
             {submitting ? 'Ingresando…' : 'Ingresar'}
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </button>
-          <Link to="/registro" className="v2-btn v2-btn-outline-dark w-full sm:w-auto">
+          <Link
+            to="/registro"
+            state={locationState?.from ? { from: locationState.from } : undefined}
+            className="v2-btn v2-btn-outline-dark w-full sm:w-auto"
+          >
             Crear cuenta
           </Link>
         </div>

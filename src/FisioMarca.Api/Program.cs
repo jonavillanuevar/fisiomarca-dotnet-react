@@ -1,5 +1,6 @@
 using FisioMarca.Api.Security;
 using FisioMarca.Application.Accounts;
+using FisioMarca.Application.Bookings;
 using FisioMarca.Application.Catalog;
 using FisioMarca.Infrastructure;
 using FisioMarca.Infrastructure.Identity;
@@ -24,6 +25,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 // Casos de uso de la capa Application.
 builder.Services.AddScoped<CatalogService>();
 builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<AppointmentService>();
 
 // Limitador en memoria de intentos fallidos de login.
 builder.Services.AddSingleton<LoginAttemptLimiter>();
@@ -49,6 +51,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     var dbContext = services.GetRequiredService<FisioMarcaDbContext>();
     await dbContext.Database.MigrateAsync();
     await DbSeeder.SeedAsync(dbContext);
+    await DbSeeder.SeedHolidaysAsync(dbContext);
     await IdentitySeeder.SeedAsync(
         services.GetRequiredService<RoleManager<IdentityRole>>(),
         services.GetRequiredService<UserManager<AppUser>>());

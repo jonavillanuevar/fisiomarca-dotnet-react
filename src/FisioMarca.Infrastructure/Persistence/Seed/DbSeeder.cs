@@ -185,4 +185,67 @@ public static class DbSeeder
         dbContext.Services.AddRange(services);
         await dbContext.SaveChangesAsync(cancellationToken);
     }
+
+    /// <summary>
+    /// Feriados nacionales del Perú (2026 y 2027) en los que la clínica no atiende.
+    /// Fuente: gob.pe/feriados (consultado el 25/12/2026). Es idempotente: agrega solo los
+    /// feriados que falten y no pisa fechas existentes, para poder actualizar la lista por ley.
+    /// </summary>
+    public static async Task SeedHolidaysAsync(FisioMarcaDbContext dbContext, CancellationToken cancellationToken = default)
+    {
+        var holidays = new List<Holiday>
+        {
+            // 2026
+            new() { Date = new DateOnly(2026, 1, 1), Name = "Año Nuevo" },
+            new() { Date = new DateOnly(2026, 4, 2), Name = "Jueves Santo" },
+            new() { Date = new DateOnly(2026, 4, 3), Name = "Viernes Santo" },
+            new() { Date = new DateOnly(2026, 5, 1), Name = "Día del Trabajo" },
+            new() { Date = new DateOnly(2026, 6, 7), Name = "Batalla de Arica y Día de la Bandera" },
+            new() { Date = new DateOnly(2026, 6, 29), Name = "Día de San Pedro y San Pablo" },
+            new() { Date = new DateOnly(2026, 7, 23), Name = "Día de la Fuerza Aérea del Perú" },
+            new() { Date = new DateOnly(2026, 7, 28), Name = "Fiestas Patrias" },
+            new() { Date = new DateOnly(2026, 7, 29), Name = "Fiestas Patrias" },
+            new() { Date = new DateOnly(2026, 8, 6), Name = "Batalla de Junín" },
+            new() { Date = new DateOnly(2026, 8, 30), Name = "Santa Rosa de Lima" },
+            new() { Date = new DateOnly(2026, 10, 8), Name = "Combate de Angamos" },
+            new() { Date = new DateOnly(2026, 11, 1), Name = "Día de Todos los Santos" },
+            new() { Date = new DateOnly(2026, 12, 8), Name = "Inmaculada Concepción" },
+            new() { Date = new DateOnly(2026, 12, 9), Name = "Batalla de Ayacucho" },
+            new() { Date = new DateOnly(2026, 12, 25), Name = "Navidad" },
+
+            // 2027
+            new() { Date = new DateOnly(2027, 1, 1), Name = "Año Nuevo" },
+            new() { Date = new DateOnly(2027, 3, 25), Name = "Jueves Santo" },
+            new() { Date = new DateOnly(2027, 3, 26), Name = "Viernes Santo" },
+            new() { Date = new DateOnly(2027, 5, 1), Name = "Día del Trabajo" },
+            new() { Date = new DateOnly(2027, 6, 7), Name = "Batalla de Arica y Día de la Bandera" },
+            new() { Date = new DateOnly(2027, 6, 29), Name = "Día de San Pedro y San Pablo" },
+            new() { Date = new DateOnly(2027, 7, 23), Name = "Día de la Fuerza Aérea del Perú" },
+            new() { Date = new DateOnly(2027, 7, 28), Name = "Fiestas Patrias" },
+            new() { Date = new DateOnly(2027, 7, 29), Name = "Fiestas Patrias" },
+            new() { Date = new DateOnly(2027, 8, 6), Name = "Batalla de Junín" },
+            new() { Date = new DateOnly(2027, 8, 30), Name = "Santa Rosa de Lima" },
+            new() { Date = new DateOnly(2027, 10, 8), Name = "Combate de Angamos" },
+            new() { Date = new DateOnly(2027, 11, 1), Name = "Día de Todos los Santos" },
+            new() { Date = new DateOnly(2027, 12, 8), Name = "Inmaculada Concepción" },
+            new() { Date = new DateOnly(2027, 12, 9), Name = "Batalla de Ayacucho" },
+            new() { Date = new DateOnly(2027, 12, 25), Name = "Navidad" }
+        };
+
+        var existingDates = await dbContext.Holidays
+            .AsNoTracking()
+            .Select(holiday => holiday.Date)
+            .ToListAsync(cancellationToken);
+
+        var existing = existingDates.ToHashSet();
+        var missing = holidays.Where(holiday => !existing.Contains(holiday.Date)).ToList();
+
+        if (missing.Count == 0)
+        {
+            return;
+        }
+
+        dbContext.Holidays.AddRange(missing);
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
 }

@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   ArrowUpRight,
+  Check,
   CheckCircle2,
   Clock3,
   LoaderCircle,
@@ -14,7 +15,7 @@ import { Link } from 'react-router-dom'
 import { CountUp } from '../components/ui/CountUp'
 import { ParallaxImage } from '../components/ui/ParallaxImage'
 import { Reveal } from '../components/ui/Reveal'
-import { useAuth } from '../context/auth-context'
+import { useCart } from '../context/cart-context'
 import { getCategories, getServices } from '../lib/api'
 import { CLINIC, whatsAppUrl } from '../lib/constants'
 import { formatSoles } from '../lib/format'
@@ -49,12 +50,11 @@ const highlights = [
 ]
 
 export function HomePage() {
-  const { status, user } = useAuth()
+  const { add, has } = useCart()
   const services = useApi((signal) => getServices({}, signal), [])
   const categories = useApi((signal) => getCategories(signal), [])
 
-  const isAuthenticated = status === 'authenticated' && user !== null
-  const bookTo = isAuthenticated ? '/servicios' : '/login'
+  const bookTo = '/servicios'
 
   const featuredServices = services.data?.slice(0, 4) ?? []
   const cats = categories.data ?? []
@@ -330,52 +330,78 @@ export function HomePage() {
               </div>
             ) : (
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {featuredServices.map((service, index) => (
-                  <Reveal key={service.id} delay={index * 0.12} variant="tilt" className="h-full">
-                    <Link
-                      to={`/servicios?categoria=${service.categoryId}`}
-                      onMouseMove={handleSpotlightMove}
-                      className="v2-spotlight v2-spotlight-light group flex h-full flex-col rounded-[1.9rem] transition duration-300 hover:-translate-y-1.5"
-                    >
-                      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.9rem] bg-mist transition-shadow duration-500 group-hover:shadow-[0_30px_60px_-30px_rgba(31,91,255,0.45)]">
-                        {service.imageUrl ? (
-                          <div className="absolute inset-0 transition duration-700 ease-out group-hover:scale-[1.04]">
-                            <ParallaxImage
-                              src={service.imageUrl}
-                              alt={service.name}
-                              distance={10}
-                              className="relative h-full w-full"
-                            />
-                          </div>
-                        ) : (
-                          <div className="flex h-full items-center justify-center text-sm text-muted">
-                            Sin imagen
-                          </div>
-                        )}
-                        <span className="v2-chip absolute left-4 top-4 z-[2] bg-white/95 text-navy">
-                          {service.categoryName ?? 'Fisioterapia'}
-                        </span>
-                        <span className="v2-chip absolute bottom-4 left-4 z-[2] bg-navy/90 text-white">
-                          {formatSoles(service.price)}
-                        </span>
-                      </div>
+                {featuredServices.map((service, index) => {
+                  const inCart = has(service.id)
 
-                      <div className="mt-5 flex items-start justify-between gap-4 px-1">
-                        <div>
-                          <h3 className="text-xl font-extrabold leading-tight tracking-[-0.03em] text-ink">
-                            {service.name}
-                          </h3>
-                          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
-                            {service.description ?? 'Tratamiento fisioterapéutico especializado.'}
-                          </p>
+                  return (
+                    <Reveal key={service.id} delay={index * 0.12} variant="tilt" className="h-full">
+                      <button
+                        type="button"
+                        onClick={() => add(service)}
+                        onMouseMove={handleSpotlightMove}
+                        aria-label={
+                          inCart
+                            ? `${service.name} ya está en el carrito`
+                            : `Agregar ${service.name} al carrito`
+                        }
+                        className="v2-spotlight v2-spotlight-light group flex h-full w-full flex-col rounded-[1.9rem] text-left transition duration-300 hover:-translate-y-1.5"
+                      >
+                        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.9rem] bg-mist transition-shadow duration-500 group-hover:shadow-[0_30px_60px_-30px_rgba(31,91,255,0.45)]">
+                          {service.imageUrl ? (
+                            <div className="absolute inset-0 transition duration-700 ease-out group-hover:scale-[1.04]">
+                              <ParallaxImage
+                                src={service.imageUrl}
+                                alt={service.name}
+                                distance={10}
+                                className="relative h-full w-full"
+                              />
+                            </div>
+                          ) : (
+                            <div className="flex h-full items-center justify-center text-sm text-muted">
+                              Sin imagen
+                            </div>
+                          )}
+                          <span className="v2-chip absolute left-4 top-4 z-[2] max-w-[calc(100%-2rem)] truncate bg-white/95 text-navy">
+                            {service.categoryName ?? 'Fisioterapia'}
+                          </span>
+                          <span className="v2-chip absolute bottom-4 left-4 z-[2] bg-navy/90 text-white">
+                            {formatSoles(service.price)}
+                          </span>
+                          {inCart && (
+                            <span className="v2-chip absolute bottom-4 right-4 z-[2] bg-electric text-white">
+                              <Check className="h-3 w-3" aria-hidden="true" />
+                              En el carrito
+                            </span>
+                          )}
                         </div>
-                        <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink/10 text-ink transition duration-300 group-hover:-translate-y-0.5 group-hover:border-electric group-hover:bg-electric group-hover:text-white">
-                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                        </span>
-                      </div>
-                    </Link>
-                  </Reveal>
-                ))}
+
+                        <div className="mt-5 flex w-full items-start justify-between gap-4 px-1">
+                          <div>
+                            <h3 className="text-xl font-extrabold leading-tight tracking-[-0.03em] text-ink">
+                              {service.name}
+                            </h3>
+                            <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
+                              {service.description ?? 'Tratamiento fisioterapéutico especializado.'}
+                            </p>
+                          </div>
+                          <span
+                            className={`mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full border transition duration-300 group-hover:-translate-y-0.5 ${
+                              inCart
+                                ? 'border-electric bg-electric text-white'
+                                : 'border-ink/10 text-ink group-hover:border-electric group-hover:bg-electric group-hover:text-white'
+                            }`}
+                          >
+                            {inCart ? (
+                              <Check className="h-4 w-4" aria-hidden="true" />
+                            ) : (
+                              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                            )}
+                          </span>
+                        </div>
+                      </button>
+                    </Reveal>
+                  )
+                })}
               </div>
             )}
           </div>
