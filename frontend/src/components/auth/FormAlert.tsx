@@ -5,15 +5,15 @@ type AlertTone = 'error' | 'success' | 'info'
 
 const tones: Record<AlertTone, { box: string; icon: ReactNode }> = {
   error: {
-    box: 'fm-alert fm-alert-danger',
+    box: 'v2-alert v2-alert-danger',
     icon: <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />,
   },
   success: {
-    box: 'fm-alert fm-alert-success',
+    box: 'v2-alert v2-alert-success',
     icon: <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />,
   },
   info: {
-    box: 'fm-alert fm-alert-info',
+    box: 'v2-alert v2-alert-info',
     icon: <Info className="h-4 w-4 shrink-0" aria-hidden="true" />,
   },
 }

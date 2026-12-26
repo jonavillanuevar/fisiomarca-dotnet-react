@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { AuthCard } from '../components/auth/AuthCard'
@@ -76,14 +77,18 @@ export function LoginPage() {
 
   return (
     <AuthCard>
-      <h2 className="auth-title">Iniciar sesión</h2>
+      <span className="v2-eyebrow text-electric">Acceso a tu cuenta</span>
+      <h2 className="mt-3 text-3xl font-extrabold tracking-[-0.04em] text-ink">Iniciar sesión</h2>
+      <p className="mt-2 text-sm leading-relaxed text-muted">
+        Entra para revisar tus datos, tus reservas y seguir tu proceso de recuperación.
+      </p>
 
-      <div className="mb-3 space-y-3">
+      <div className="mt-5 space-y-3">
         {flash?.notice && <FormAlert tone="success">{flash.notice}</FormAlert>}
         {formError && <FormAlert tone="error">{formError}</FormAlert>}
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
         <TextField
           id="login-email"
           label="Correo electrónico"
@@ -117,16 +122,17 @@ export function LoginPage() {
         />
 
         <div className="flex justify-end">
-          <Link to="/recuperar-password" className="fm-link text-sm">
+          <Link to="/recuperar-password" className="text-sm font-bold text-electric transition hover:text-electric-dark">
             ¿Olvidaste tu contraseña?
           </Link>
         </div>
 
-        <div className="auth-actions pt-1">
-          <button type="submit" disabled={submitting} className="btn btn-fm-primary">
+        <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
+          <button type="submit" disabled={submitting} className="v2-btn v2-btn-blue w-full sm:w-auto">
             {submitting ? 'Ingresando…' : 'Ingresar'}
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </button>
-          <Link to="/registro" className="btn btn-fm-outline">
+          <Link to="/registro" className="v2-btn v2-btn-outline-dark w-full sm:w-auto">
             Crear cuenta
           </Link>
         </div>

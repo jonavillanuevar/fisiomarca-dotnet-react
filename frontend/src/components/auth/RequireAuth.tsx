@@ -37,24 +37,24 @@ function Forbidden({ role, currentRole }: { role: UserRole; currentRole: UserRol
   return (
     <AuthCard>
       <div className="flex flex-col items-start gap-4">
-        <span className="grid h-14 w-14 place-items-center rounded-full bg-[#e7f1ff] text-[#0d6efd]">
+        <span className="grid h-14 w-14 place-items-center rounded-full bg-electric/10 text-electric">
           <ShieldAlert className="h-7 w-7" aria-hidden="true" />
         </span>
         <div>
-          <h2 className="auth-title text-[1.6rem]">Acceso restringido</h2>
-          <p className="text-[#64748b]">
+          <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-ink">Acceso restringido</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
             Esta zona es solo para administradores. Tu sesión es de tipo{' '}
-            <strong className="font-bold text-[#0f172a]">
+            <strong className="font-bold text-ink">
               {currentRole === 'Admin' ? 'Administrador' : 'Cliente'}
             </strong>
             . El panel de administración requiere el rol {role}.
           </p>
         </div>
-        <div className="auth-actions w-full">
-          <Link to={homePathForRole(currentRole)} className="btn btn-fm-primary">
+        <div className="flex w-full flex-col gap-2.5 sm:flex-row">
+          <Link to={homePathForRole(currentRole)} className="v2-btn v2-btn-blue">
             {currentRole === 'Admin' ? 'Ir al panel' : 'Ir a mi cuenta'}
           </Link>
-          <Link to="/" className="btn btn-fm-outline">
+          <Link to="/" className="v2-btn v2-btn-outline-dark">
             Volver al inicio
           </Link>
         </div>

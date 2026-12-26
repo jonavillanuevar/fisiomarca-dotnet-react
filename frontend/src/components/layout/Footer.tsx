@@ -1,6 +1,7 @@
-import { MessageCircle, Phone } from 'lucide-react'
+import { ArrowUpRight, MessageCircle, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { CLINIC, whatsAppUrl, WHATSAPP_GENERAL_MESSAGE } from '../../lib/constants'
+import { Logo } from './Logo'
 import { FacebookIcon, InstagramIcon, TikTokIcon } from '../ui/SocialIcons'
 
 const socialLinks = [
@@ -13,105 +14,75 @@ const currentYear = new Date().getFullYear()
 
 export function Footer() {
   return (
-    <footer className="fm-footer">
-      <div className="fm-container fm-footer-inner">
-        <div className="fm-footer-grid">
-          {/* Columna 1: marca y contacto */}
-          <div>
-            <div className="fm-footer-col">
-              <div className="fm-footer-brand">FisioMarca</div>
-              <p className="fm-footer-text">
-                Rehabilitación, bienestar y terapia personalizada.
-                <br />
-                Reserva tu sesión y recupérate con seguridad.
-              </p>
-              <div className="fm-footer-title">Contáctanos</div>
-              <div className="fm-contact">
-                <a className="fm-contact-item" href={CLINIC.phoneHref} aria-label="Llamar a FisioMarca">
-                  <span className="fm-ic" aria-hidden="true">
-                    <Phone />
-                  </span>
-                  <span className="fm-contact-text">{CLINIC.phoneDisplay}</span>
-                </a>
+    <footer className="bg-navy-deep text-white">
+      <div className="v2-container py-12 lg:py-14">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-5">
+            <Logo />
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/60">
+              Fisioterapia y rehabilitación integral en Los Olivos, Lima. Recuperamos movimiento,
+              aliviamos el dolor y te acompañamos en cada etapa.
+            </p>
+            <div className="mt-5 flex gap-2.5">
+              {socialLinks.map(({ href, label, Icon }) => (
                 <a
-                  className="fm-contact-item"
+                  key={label}
+                  href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  href={whatsAppUrl(WHATSAPP_GENERAL_MESSAGE)}
-                  aria-label="Escribir por WhatsApp"
+                  aria-label={label}
+                  className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/[0.04] text-white/80 transition hover:border-white/40 hover:bg-white hover:text-navy"
                 >
-                  <span className="fm-ic" aria-hidden="true">
-                    <MessageCircle />
-                  </span>
-                  <span className="fm-contact-text">WhatsApp</span>
-                  <span className="fm-arrow" aria-hidden="true">
-                    →
-                  </span>
+                  <Icon className="h-[17px] w-[17px]" />
                 </a>
-              </div>
+              ))}
             </div>
           </div>
 
-          {/* Columna 2: redes y enlaces */}
-          <div>
-            <div className="fm-footer-col fm-mid">
-              <div className="fm-footer-title">Síguenos</div>
-              <div className="fm-footer-social">
-                {socialLinks.map(({ href, label, Icon }) => (
-                  <a
-                    key={label}
-                    className="fm-social-btn"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    href={href}
-                    aria-label={label}
-                  >
-                    <Icon />
-                  </a>
-                ))}
-              </div>
-              <div className="fm-mini-links">
-                <Link to="/">Inicio</Link>
-                <span className="fm-dot">•</span>
-                <Link to="/servicios">Servicios</Link>
-                <span className="fm-dot">•</span>
-                <Link to="/nosotros">Nosotros</Link>
-              </div>
-            </div>
+          <div className="lg:col-span-3">
+            <p className="v2-eyebrow text-white/45">Contacto</p>
+            <ul className="mt-4 space-y-3 text-sm text-white/75">
+              <li>
+                <a href={CLINIC.phoneHref} className="inline-flex items-center gap-2.5 transition hover:text-white">
+                  <Phone className="h-4 w-4 text-electric-soft" aria-hidden="true" />
+                  {CLINIC.phoneDisplay}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={whatsAppUrl(WHATSAPP_GENERAL_MESSAGE)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 transition hover:text-white"
+                >
+                  <MessageCircle className="h-4 w-4 text-electric-soft" aria-hidden="true" />
+                  WhatsApp {CLINIC.whatsappDisplay}
+                </a>
+              </li>
+              <li className="text-white/60">{CLINIC.address}</li>
+            </ul>
           </div>
 
-          {/* Columna 3: mapa */}
-          <div>
-            <div className="fm-footer-col">
-              <div className="fm-mapcard">
-                <div className="fm-maphead">
-                  <div className="fm-footer-title m-0">Ubicación</div>
-                  <a
-                    className="fm-maplink"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    href={CLINIC.mapsUrl}
-                    aria-label="Ver en Google Maps"
-                  >
-                    Ver en Google Maps →
-                  </a>
-                </div>
-                <div className="fm-mapratio">
-                  <iframe
-                    title="Mapa FisioMarca"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    src="https://www.google.com/maps?q=Los%20Olivos%20Lima%20Peru&z=14&output=embed"
-                  />
-                </div>
-              </div>
-            </div>
+          <div className="lg:col-span-4">
+            <p className="v2-eyebrow text-white/45">Navegación</p>
+            <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm text-white/75">
+              <li><Link to="/" className="transition hover:text-white">Inicio</Link></li>
+              <li><Link to="/nosotros" className="transition hover:text-white">Nosotros</Link></li>
+              <li><Link to="/servicios" className="transition hover:text-white">Servicios</Link></li>
+              <li><Link to="/#contacto" className="transition hover:text-white">Contacto</Link></li>
+              <li><Link to="/login" className="transition hover:text-white">Iniciar sesión</Link></li>
+              <li><Link to="/registro" className="transition hover:text-white">Crear cuenta</Link></li>
+            </ul>
+            <Link to="/servicios" className="v2-btn v2-btn-outline-light v2-btn-sm mt-5">
+              Reservar cita
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
         </div>
 
-        <div className="fm-hr" />
-        <div className="fm-bottom">
-          <div>© {currentYear} FisioMarca. Todos los derechos reservados.</div>
+        <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {currentYear} FisioMarca. Todos los derechos reservados.</p>
+          <p>Fisioterapia y rehabilitación · Los Olivos, Lima.</p>
         </div>
       </div>
     </footer>

@@ -1,13 +1,24 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
-/** Al cambiar de página, vuelve al inicio del documento (sin animación). */
+/** Al cambiar de ruta vuelve arriba; si hay hash (#contacto), desplaza hasta esa sección. */
 export function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-  }, [pathname])
+    if (hash) {
+      const id = hash.replace('#', '')
+      const timer = window.setTimeout(() => {
+        const element = document.getElementById(id)
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
+      }, 80)
+      return () => window.clearTimeout(timer)
+    }
+
+    window.scrollTo(0, 0)
+  }, [pathname, hash])
 
   return null
 }

@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AuthCard } from '../components/auth/AuthCard'
@@ -58,52 +59,65 @@ export function ResetPasswordPage() {
     <AuthCard>
       {!hasValidLinkShape ? (
         <>
-          <h2 className="auth-title">Enlace no válido</h2>
-          <FormAlert tone="error">
-            El enlace no contiene los datos necesarios para restablecer la contraseña. Solicita uno
-            nuevo.
-          </FormAlert>
-          <div className="auth-actions mt-5">
-            <Link to="/recuperar-password" className="btn btn-fm-primary">
+          <span className="v2-eyebrow text-electric">Nueva contraseña</span>
+          <h2 className="mt-3 text-3xl font-extrabold tracking-[-0.04em] text-ink">Enlace no válido</h2>
+          <div className="mt-5">
+            <FormAlert tone="error">
+              El enlace no contiene los datos necesarios para restablecer la contraseña. Solicita
+              uno nuevo.
+            </FormAlert>
+          </div>
+          <div className="mt-6">
+            <Link to="/recuperar-password" className="v2-btn v2-btn-blue">
               Solicitar un enlace nuevo
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </>
       ) : completed ? (
         <>
-          <h2 className="auth-title">Contraseña actualizada</h2>
-          <FormAlert tone="success">
-            Tu contraseña se actualizó correctamente. Cerramos tus sesiones anteriores por
-            seguridad.
-          </FormAlert>
-          <div className="auth-actions mt-5">
+          <span className="v2-eyebrow text-electric">Nueva contraseña</span>
+          <h2 className="mt-3 text-3xl font-extrabold tracking-[-0.04em] text-ink">
+            Contraseña actualizada
+          </h2>
+          <div className="mt-5">
+            <FormAlert tone="success">
+              Tu contraseña se actualizó correctamente. Cerramos tus sesiones anteriores por
+              seguridad.
+            </FormAlert>
+          </div>
+          <div className="mt-6">
             <Link
               to="/login"
               state={{
                 notice: 'Tu contraseña se actualizó. Inicia sesión con tu nueva contraseña.',
                 email,
               }}
-              className="btn btn-fm-primary"
+              className="v2-btn v2-btn-blue"
             >
               Iniciar sesión
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </>
       ) : (
         <>
-          <h2 className="auth-title">Restablecer contraseña</h2>
-          <p className="mb-4 text-[#64748b]">
-            La cuenta asociada es <strong className="font-bold text-[#0f172a]">{email}</strong>.
-            Crea una contraseña nueva; al guardarla se cerrarán tus sesiones anteriores.
+          <span className="v2-eyebrow text-electric">Nueva contraseña</span>
+          <h2 className="mt-3 text-3xl font-extrabold tracking-[-0.04em] text-ink">
+            Crea tu nueva contraseña
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            La cuenta asociada es <strong className="font-bold text-ink">{email}</strong>. Al
+            guardarla se cerrarán tus sesiones anteriores por seguridad.
           </p>
 
           {formError && (
-            <div className="mb-4">
+            <div className="mt-5">
               <FormAlert tone="error">{formError}</FormAlert>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
             <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
             <TextField
               id="reset-password"
@@ -137,13 +151,14 @@ export function ResetPasswordPage() {
               required
             />
 
-            <p className="fm-field-hint">{PASSWORD_HINT}</p>
+            <p className="v2-field-hint">{PASSWORD_HINT}</p>
 
-            <div className="auth-actions pt-1">
-              <button type="submit" disabled={submitting} className="btn btn-fm-primary">
+            <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
+              <button type="submit" disabled={submitting} className="v2-btn v2-btn-blue">
                 {submitting ? 'Guardando…' : 'Guardar contraseña'}
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </button>
-              <Link to="/recuperar-password" className="btn btn-fm-outline">
+              <Link to="/recuperar-password" className="v2-btn v2-btn-outline-dark">
                 Solicitar otro enlace
               </Link>
             </div>

@@ -1,22 +1,24 @@
+import { Activity } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 interface LogoProps {
   onClick?: () => void
 }
 
-/** Marca original de FisioMarca: logo + wordmark "Fisio" (Poppins) + "MarCa" (Pacifico). */
+/** Marca para la v2: símbolo en píldora azul + wordmark geométrico. */
 export function Logo({ onClick }: LogoProps) {
   return (
     <Link
       to="/"
       onClick={onClick}
-      className="navbar-brand fm-brand"
+      className="inline-flex items-center gap-2.5"
       aria-label="FisioMarca, ir al inicio"
     >
-      <img src="/images/logos/fisio.png" alt="" className="fm-brand-logo" width={44} height={44} />
-      <span className="fm-brand-name" aria-hidden="true">
-        <span className="fm-brand-fisio">Fisio</span>
-        <span className="fm-brand-marca">MarCa</span>
+      <span className="grid h-9 w-9 place-items-center rounded-full bg-electric text-white shadow-[0_0_0_4px_rgba(31,91,255,0.22)]">
+        <Activity className="h-[18px] w-[18px]" strokeWidth={2.6} aria-hidden="true" />
+      </span>
+      <span className="text-[1.08rem] font-extrabold tracking-[-0.035em] text-white">
+        Fisio<span className="text-electric-soft">Marca</span>
       </span>
     </Link>
   )

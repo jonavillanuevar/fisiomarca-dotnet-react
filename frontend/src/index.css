@@ -1,20 +1,23 @@
 @import "tailwindcss";
-@import "./styles/fm.css";
 
 /*
- * FisioMarca — frontend basado en el proyecto original (ASP.NET MVC + Bootstrap).
- * Tailwind se usa para layout y utilidades; la identidad visual vive en styles/fm.css.
+ * FisioMarca v2 — identidad tomada del video de referencia:
+ * azul marino profundo, azul eléctrico, blanco y gris claro;
+ * titulares geométricos, botones píldora, tarjetas redondeadas y bandas de alto contraste.
  */
 @theme {
-  --font-sans: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-script: "Pacifico", cursive;
+  --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
 
-  --color-fm-bg: #f4f7f7;
-  --color-fm-text: #1f2937;
-  --color-fm-muted: #64748b;
-  --color-fm-primary: #0d6efd;
-  --color-fm-primary-dark: #0b5ed7;
-  --color-fm-accent: #198754;
+  --color-navy: #061a4a;
+  --color-navy-deep: #030f2b;
+  --color-navy-soft: #0c2560;
+  --color-electric: #1f5bff;
+  --color-electric-dark: #1546d8;
+  --color-electric-soft: #6f9bff;
+  --color-mist: #f2f4f8;
+  --color-ink: #0a1428;
+  --color-muted: #5f6b82;
+  --color-line: #e6e9f0;
 }
 
 @layer base {
@@ -23,23 +26,349 @@
   }
 
   body {
-    background: var(--color-fm-bg);
-    color: var(--color-fm-text);
+    background: #ffffff;
+    color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-electric);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-electric);
+    outline-offset: 3px;
   }
 
   button {
     cursor: pointer;
   }
+}
 
-  ::selection {
-    background: rgba(13, 110, 253, 0.18);
+@layer components {
+  .v2-container {
+    width: 100%;
+    max-width: 1320px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 20px;
+    padding-right: 20px;
   }
 
-  :focus-visible {
-    outline: 2px solid rgba(47, 102, 232, 0.55);
-    outline-offset: 2px;
+  @media (min-width: 640px) {
+    .v2-container {
+      padding-left: 32px;
+      padding-right: 32px;
+    }
+  }
+
+  /* ---------- Botones píldora ---------- */
+  .v2-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    padding: 0.95rem 1.45rem;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .v2-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .v2-btn:disabled {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .v2-btn-sm {
+    padding: 0.7rem 1.05rem;
+    font-size: 0.8rem;
+  }
+
+  .v2-btn-lg {
+    padding: 1.08rem 1.75rem;
+    font-size: 0.98rem;
+  }
+
+  .v2-btn-white {
+    background: #ffffff;
+    color: var(--color-navy);
+  }
+
+  .v2-btn-white:hover {
+    background: #e9efff;
+  }
+
+  .v2-btn-blue {
+    background: var(--color-electric);
+    color: #ffffff;
+    box-shadow: 0 14px 30px -12px rgba(31, 91, 255, 0.65);
+  }
+
+  .v2-btn-blue:hover {
+    background: var(--color-electric-dark);
+  }
+
+  .v2-btn-outline-light {
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.04);
+    color: #ffffff;
+  }
+
+  .v2-btn-outline-light:hover {
+    background: #ffffff;
+    color: var(--color-navy);
+    border-color: #ffffff;
+  }
+
+  .v2-btn-outline-dark {
+    border-color: rgba(10, 20, 40, 0.16);
+    background: transparent;
+    color: var(--color-ink);
+  }
+
+  .v2-btn-outline-dark:hover {
+    background: var(--color-ink);
+    color: #ffffff;
+    border-color: var(--color-ink);
+  }
+
+  /* ---------- Etiquetas y chips ---------- */
+  .v2-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .v2-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+
+  /* ---------- Formularios ---------- */
+  .v2-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: rgba(10, 20, 40, 0.72);
+  }
+
+  .v2-input {
+    display: block;
+    width: 100%;
+    border-radius: 1rem;
+    border: 1px solid transparent;
+    background: var(--color-mist);
+    padding: 0.92rem 1.05rem;
+    font-family: inherit;
+    font-size: 0.94rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--color-ink);
+    transition:
+      border-color 0.18s ease,
+      background-color 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+
+  .v2-input::placeholder {
+    color: rgba(95, 107, 130, 0.7);
+  }
+
+  .v2-input:focus {
+    outline: none;
+    border-color: var(--color-electric);
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(31, 91, 255, 0.12);
+  }
+
+  .v2-input[readonly],
+  .v2-input:disabled {
+    background: #e9edf5;
+    color: rgba(10, 20, 40, 0.7);
+  }
+
+  .v2-input.is-invalid {
+    border-color: #e5484d;
+  }
+
+  .v2-field-error {
+    display: block;
+    margin-top: 0.4rem;
+    color: #c92a2a;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .v2-field-hint {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--color-muted);
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  .v2-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    border-radius: 1rem;
+    border: 1px solid transparent;
+    padding: 0.8rem 1rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .v2-alert svg {
+    flex: 0 0 auto;
+    margin-top: 2px;
+  }
+
+  .v2-alert-danger {
+    background: #fff1f1;
+    border-color: #ffd4d4;
+    color: #a51d1d;
+  }
+
+  .v2-alert-success {
+    background: #eaf7ef;
+    border-color: #c4ebd2;
+    color: #146c3a;
+  }
+
+  .v2-alert-info {
+    background: #edf3ff;
+    border-color: #cfe0ff;
+    color: #1243b8;
+  }
+
+  /* ---------- Patrón de líneas de la banda azul ---------- */
+  .v2-blue-pattern {
+    background-color: var(--color-electric);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260' fill='none' stroke='%23ffffff' stroke-opacity='0.12' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='46' cy='176' r='28'/%3E%3Ccircle cx='46' cy='176' r='9'/%3E%3Cpath d='M102 52v28M88 66h28'/%3E%3Ccircle cx='202' cy='58' r='20'/%3E%3Ccircle cx='202' cy='58' r='7'/%3E%3Cpath d='M132 196h58M147 181v30M189 181v30'/%3E%3Cpath d='M206 148c9-9 22-9 31 0s22 9 31 0'/%3E%3Cpath d='M74 96h44l9-17 12 34 10-22 9 7h92'/%3E%3Ccircle cx='112' cy='36' r='10'/%3E%3Ccircle cx='242' cy='230' r='16'/%3E%3C/svg%3E");
+    background-size: 300px 300px;
+  }
+
+  /* ---------- Brillo que sigue al cursor en las tarjetas ---------- */
+  .v2-spotlight {
+    position: relative;
+    --mx: 50%;
+    --my: 50%;
+  }
+
+  .v2-spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    background: radial-gradient(
+      430px circle at var(--mx) var(--my),
+      rgba(111, 155, 255, 0.34),
+      transparent 64%
+    );
+  }
+
+  .v2-spotlight:hover::after {
+    opacity: 1;
+  }
+
+  .v2-spotlight-light::after {
+    background: radial-gradient(
+      390px circle at var(--mx) var(--my),
+      rgba(31, 91, 255, 0.17),
+      transparent 64%
+    );
+  }
+
+  /* ---------- Animaciones suaves ---------- */
+  .v2-fade-up {
+    animation: v2-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes v2-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .v2-no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .v2-no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .v2-hero-title {
+    font-size: clamp(2.75rem, 6.2vw, 5.6rem);
+    font-weight: 800;
+    line-height: 0.97;
+    letter-spacing: -0.045em;
+  }
+
+  .v2-section-title {
+    font-size: clamp(2.1rem, 4.3vw, 4rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+
+  .v2-card-title {
+    font-size: clamp(1.45rem, 2.2vw, 2rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+
+  .v2-map-frame {
+    width: 100%;
+    height: 340px;
+    border: 0;
+    display: block;
   }
 }
 

@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowUpRight, Save, ShieldCheck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { FormAlert } from '../components/auth/FormAlert'
@@ -124,186 +124,211 @@ export function ProfilePage() {
   }
 
   return (
-    <div className="client-panel">
-      {/* Cabecera al estilo del Panel original */}
-      <div className="panel-card mb-4">
-        <div className="flex flex-col justify-between gap-3 p-4 md:flex-row md:items-center md:p-5">
-          <h1 className="panel-welcome-title">Hola, {firstName}!</h1>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="btn btn-primary panel-tab">Mi Perfil</span>
-            <Link to="/servicios" className="btn btn-outline-primary panel-tab">
+    <div className="bg-mist">
+      <section className="relative overflow-hidden bg-navy pb-24 pt-36 text-white lg:pt-44">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-electric/30 blur-3xl"
+        />
+        <div className="v2-container relative">
+          <span className="v2-chip border border-white/20 bg-white/10 text-white">
+            <span className="h-1.5 w-1.5 rounded-full bg-electric-soft" aria-hidden="true" />
+            Mi cuenta
+          </span>
+          <h1 className="mt-5 text-4xl font-extrabold tracking-[-0.045em] sm:text-5xl lg:text-6xl">
+            Hola, {firstName}.
+          </h1>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/70">
+            Actualiza tus datos personales, revisa tu sesión y cambia tu contraseña cuando lo
+            necesites.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-2.5">
+            <span className="v2-btn v2-btn-white v2-btn-sm">Mi Perfil</span>
+            <Link to="/servicios" className="v2-btn v2-btn-outline-light v2-btn-sm">
               Reservar sesión
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
             {user.role === 'Admin' && (
-              <Link to="/admin" className="btn btn-outline-primary panel-tab">
+              <Link to="/admin" className="v2-btn v2-btn-outline-light v2-btn-sm">
                 Ir al panel
               </Link>
             )}
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="grid gap-4 lg:grid-cols-12">
-        {/* Datos personales */}
-        <section className="panel-card p-5 md:p-6 lg:col-span-7" aria-labelledby="profile-data-title">
-          <div className="mb-5 flex items-center gap-3">
-            <div className="profile-avatar" aria-hidden="true">
-              {(user.fullName.charAt(0) || 'U').toUpperCase()}
-            </div>
-            <div>
-              <h2 id="profile-data-title" className="panel-section-title">
-                Datos personales
-              </h2>
-              <p className="panel-subtitle">
-                Gestiona tu información personal · {roleLabel(user.role)}
-              </p>
-            </div>
-          </div>
-
-          <div className="mb-4 space-y-3">
-            {profileSuccess && <FormAlert tone="success">{profileSuccess}</FormAlert>}
-            {profileError && <FormAlert tone="error">{profileError}</FormAlert>}
-          </div>
-
-          <form onSubmit={handleProfileSubmit} noValidate className="space-y-4">
-            <TextField
-              id="profile-full-name"
-              label="Nombre completo"
-              name="fullName"
-              autoComplete="name"
-              value={fullName}
-              onChange={(event) => {
-                setFullName(event.target.value)
-                setProfileErrors((previous) => ({ ...previous, fullName: undefined }))
-              }}
-              error={profileErrors.fullName}
-              required
-            />
-
-            <TextField
-              id="profile-email"
-              label="Correo electrónico"
-              type="email"
-              name="email"
-              value={user.email}
-              readOnly
-              hint="El correo electrónico no se puede cambiar desde aquí."
-            />
-
-            <TextField
-              id="profile-phone"
-              label="Teléfono (opcional)"
-              type="tel"
-              name="phone"
-              autoComplete="tel"
-              placeholder="Ej.: 999 888 777"
-              value={phone}
-              onChange={(event) => {
-                setPhone(event.target.value)
-                setProfileErrors((previous) => ({ ...previous, phone: undefined }))
-              }}
-              error={profileErrors.phone}
-              hint="Opcional. Se usará solo para armar enlaces de WhatsApp."
-            />
-
-            <div className="flex flex-wrap gap-2 pt-1">
-              <button type="submit" disabled={savingProfile} className="btn btn-fm-primary">
-                {savingProfile ? 'Guardando…' : 'Guardar cambios'}
-              </button>
-              <Link to="/servicios" className="btn btn-fm-outline">
-                Ir a servicios
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-          </form>
-        </section>
-
-        {/* Cambiar contraseña */}
-        <section
-          className="panel-card h-fit p-5 md:p-6 lg:col-span-5"
-          aria-labelledby="profile-password-title"
-        >
-          <div className="mb-5">
-            <h2 id="profile-password-title" className="panel-section-title">
-              Cambiar contraseña
-            </h2>
-            <p className="panel-subtitle">
-              Se cerrarán todas tus sesiones, incluida esta, al guardar.
-            </p>
-          </div>
-
-          {passwordError && (
-            <div className="mb-4">
-              <FormAlert tone="error">{passwordError}</FormAlert>
-            </div>
-          )}
-
-          <form onSubmit={handlePasswordSubmit} noValidate className="space-y-4">
-            <input
-              type="email"
-              name="username"
-              autoComplete="username"
-              value={accountEmail}
-              readOnly
-              hidden
-            />
-            <TextField
-              id="profile-current-password"
-              label="Contraseña actual"
-              type="password"
-              name="currentPassword"
-              autoComplete="current-password"
-              value={currentPassword}
-              onChange={(event) => {
-                setCurrentPassword(event.target.value)
-                setPasswordErrors((previous) => ({ ...previous, currentPassword: undefined }))
-              }}
-              error={passwordErrors.currentPassword}
-              required
-            />
-
-            <TextField
-              id="profile-new-password"
-              label="Contraseña nueva"
-              type="password"
-              name="newPassword"
-              autoComplete="new-password"
-              value={newPassword}
-              onChange={(event) => {
-                setNewPassword(event.target.value)
-                setPasswordErrors((previous) => ({ ...previous, newPassword: undefined }))
-              }}
-              error={passwordErrors.newPassword}
-              required
-            />
-
-            <TextField
-              id="profile-confirm-password"
-              label="Confirmar contraseña nueva"
-              type="password"
-              name="confirmPassword"
-              autoComplete="new-password"
-              value={confirmPassword}
-              onChange={(event) => {
-                setConfirmPassword(event.target.value)
-                setPasswordErrors((previous) => ({ ...previous, confirmPassword: undefined }))
-              }}
-              error={passwordErrors.confirmPassword}
-              required
-            />
-
-            <p className="fm-field-hint">{PASSWORD_HINT}</p>
-
-            <button
-              type="submit"
-              disabled={changingPassword}
-              className="btn btn-fm-primary w-full"
+      <section className="relative z-10 -mt-10 pb-20">
+        <div className="v2-container">
+          <div className="grid gap-6 lg:grid-cols-12">
+            <section
+              className="rounded-[2rem] border border-line bg-white p-6 shadow-[0_28px_60px_-35px_rgba(3,15,43,0.4)] sm:p-8 lg:col-span-7"
+              aria-labelledby="profile-data-title"
             >
-              {changingPassword ? 'Actualizando…' : 'Actualizar contraseña'}
-            </button>
-          </form>
-        </section>
-      </div>
+              <div className="flex items-center gap-4">
+                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-electric text-xl font-extrabold text-white">
+                  {(user.fullName.charAt(0) || 'U').toUpperCase()}
+                </div>
+                <div>
+                  <h2 id="profile-data-title" className="text-2xl font-extrabold tracking-[-0.03em] text-ink">
+                    Datos personales
+                  </h2>
+                  <p className="mt-0.5 text-sm text-muted">
+                    Gestiona tu información personal · {roleLabel(user.role)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 space-y-3">
+                {profileSuccess && <FormAlert tone="success">{profileSuccess}</FormAlert>}
+                {profileError && <FormAlert tone="error">{profileError}</FormAlert>}
+              </div>
+
+              <form onSubmit={handleProfileSubmit} noValidate className="mt-5 space-y-4">
+                <TextField
+                  id="profile-full-name"
+                  label="Nombre completo"
+                  name="fullName"
+                  autoComplete="name"
+                  value={fullName}
+                  onChange={(event) => {
+                    setFullName(event.target.value)
+                    setProfileErrors((previous) => ({ ...previous, fullName: undefined }))
+                  }}
+                  error={profileErrors.fullName}
+                  required
+                />
+
+                <TextField
+                  id="profile-email"
+                  label="Correo electrónico"
+                  type="email"
+                  name="email"
+                  value={user.email}
+                  readOnly
+                  hint="El correo electrónico no se puede cambiar desde aquí."
+                />
+
+                <TextField
+                  id="profile-phone"
+                  label="Teléfono (opcional)"
+                  type="tel"
+                  name="phone"
+                  autoComplete="tel"
+                  placeholder="Ej.: 999 888 777"
+                  value={phone}
+                  onChange={(event) => {
+                    setPhone(event.target.value)
+                    setProfileErrors((previous) => ({ ...previous, phone: undefined }))
+                  }}
+                  error={profileErrors.phone}
+                  hint="Opcional. Se usará solo para armar enlaces de WhatsApp."
+                />
+
+                <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
+                  <button type="submit" disabled={savingProfile} className="v2-btn v2-btn-blue">
+                    {savingProfile ? 'Guardando…' : 'Guardar cambios'}
+                    <Save className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <Link to="/servicios" className="v2-btn v2-btn-outline-dark">
+                    Ir a servicios
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </form>
+            </section>
+
+            <section
+              className="h-fit rounded-[2rem] border border-line bg-white p-6 shadow-[0_28px_60px_-35px_rgba(3,15,43,0.4)] sm:p-8 lg:col-span-5"
+              aria-labelledby="profile-password-title"
+            >
+              <div className="flex items-center gap-4">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-electric/10 text-electric">
+                  <ShieldCheck className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2 id="profile-password-title" className="text-2xl font-extrabold tracking-[-0.03em] text-ink">
+                    Cambiar contraseña
+                  </h2>
+                  <p className="mt-0.5 text-sm text-muted">
+                    Se cerrarán todas tus sesiones, incluida esta.
+                  </p>
+                </div>
+              </div>
+
+              {passwordError && (
+                <div className="mt-5">
+                  <FormAlert tone="error">{passwordError}</FormAlert>
+                </div>
+              )}
+
+              <form onSubmit={handlePasswordSubmit} noValidate className="mt-5 space-y-4">
+                <input
+                  type="email"
+                  name="username"
+                  autoComplete="username"
+                  value={accountEmail}
+                  readOnly
+                  hidden
+                />
+                <TextField
+                  id="profile-current-password"
+                  label="Contraseña actual"
+                  type="password"
+                  name="currentPassword"
+                  autoComplete="current-password"
+                  value={currentPassword}
+                  onChange={(event) => {
+                    setCurrentPassword(event.target.value)
+                    setPasswordErrors((previous) => ({ ...previous, currentPassword: undefined }))
+                  }}
+                  error={passwordErrors.currentPassword}
+                  required
+                />
+
+                <TextField
+                  id="profile-new-password"
+                  label="Contraseña nueva"
+                  type="password"
+                  name="newPassword"
+                  autoComplete="new-password"
+                  value={newPassword}
+                  onChange={(event) => {
+                    setNewPassword(event.target.value)
+                    setPasswordErrors((previous) => ({ ...previous, newPassword: undefined }))
+                  }}
+                  error={passwordErrors.newPassword}
+                  required
+                />
+
+                <TextField
+                  id="profile-confirm-password"
+                  label="Confirmar contraseña nueva"
+                  type="password"
+                  name="confirmPassword"
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(event) => {
+                    setConfirmPassword(event.target.value)
+                    setPasswordErrors((previous) => ({ ...previous, confirmPassword: undefined }))
+                  }}
+                  error={passwordErrors.confirmPassword}
+                  required
+                />
+
+                <p className="v2-field-hint">{PASSWORD_HINT}</p>
+
+                <button
+                  type="submit"
+                  disabled={changingPassword}
+                  className="v2-btn v2-btn-blue w-full"
+                >
+                  {changingPassword ? 'Actualizando…' : 'Actualizar contraseña'}
+                </button>
+              </form>
+            </section>
+          </div>
+        </div>
+      </section>
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { AuthCard } from '../components/auth/AuthCard'
@@ -86,21 +87,25 @@ export function RegisterPage() {
 
   return (
     <AuthCard>
-      <h2 className="auth-title">Crear cuenta</h2>
+      <span className="v2-eyebrow text-electric">Registro de cliente</span>
+      <h2 className="mt-3 text-3xl font-extrabold tracking-[-0.04em] text-ink">Crea tu cuenta</h2>
+      <p className="mt-2 text-sm leading-relaxed text-muted">
+        Completa tus datos. Al terminar entrarás directamente a tu cuenta.
+      </p>
 
       {formError && (
-        <div className="mb-4">
+        <div className="mt-5">
           <FormAlert tone="error">{formError}</FormAlert>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
         <TextField
           id="register-full-name"
           label="Nombre completo"
           name="fullName"
           autoComplete="name"
-          placeholder="Ingresa tu nombre completo"
+          placeholder="Ej.: Ana Pérez"
           value={fullName}
           onChange={(event) => {
             setFullName(event.target.value)
@@ -110,36 +115,38 @@ export function RegisterPage() {
           required
         />
 
-        <TextField
-          id="register-email"
-          label="Correo electrónico"
-          type="email"
-          name="email"
-          autoComplete="username"
-          placeholder="Ingresa tu correo"
-          value={email}
-          onChange={(event) => {
-            setEmail(event.target.value)
-            clearFieldError('email')
-          }}
-          error={fieldErrors.email}
-          required
-        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField
+            id="register-email"
+            label="Correo electrónico"
+            type="email"
+            name="email"
+            autoComplete="username"
+            placeholder="tucorreo@ejemplo.com"
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value)
+              clearFieldError('email')
+            }}
+            error={fieldErrors.email}
+            required
+          />
 
-        <TextField
-          id="register-phone"
-          label="Teléfono (opcional)"
-          type="tel"
-          name="phone"
-          autoComplete="tel"
-          placeholder="Ej.: 999 888 777"
-          value={phone}
-          onChange={(event) => {
-            setPhone(event.target.value)
-            clearFieldError('phone')
-          }}
-          error={fieldErrors.phone}
-        />
+          <TextField
+            id="register-phone"
+            label="Teléfono (opcional)"
+            type="tel"
+            name="phone"
+            autoComplete="tel"
+            placeholder="Ej.: 999 888 777"
+            value={phone}
+            onChange={(event) => {
+              setPhone(event.target.value)
+              clearFieldError('phone')
+            }}
+            error={fieldErrors.phone}
+          />
+        </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
@@ -148,7 +155,7 @@ export function RegisterPage() {
             type="password"
             name="password"
             autoComplete="new-password"
-            placeholder="Ingresa tu contraseña"
+            placeholder="Crea una contraseña segura"
             value={password}
             onChange={(event) => {
               setPassword(event.target.value)
@@ -164,7 +171,7 @@ export function RegisterPage() {
             type="password"
             name="confirmPassword"
             autoComplete="new-password"
-            placeholder="Repite tu contraseña"
+            placeholder="Repite la contraseña"
             value={confirmPassword}
             onChange={(event) => {
               setConfirmPassword(event.target.value)
@@ -175,13 +182,14 @@ export function RegisterPage() {
           />
         </div>
 
-        <p className="fm-field-hint">{PASSWORD_HINT}</p>
+        <p className="v2-field-hint">{PASSWORD_HINT}</p>
 
-        <div className="auth-actions pt-1">
-          <button type="submit" disabled={submitting} className="btn btn-fm-primary">
-            {submitting ? 'Creando cuenta…' : 'Registrarme'}
+        <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
+          <button type="submit" disabled={submitting} className="v2-btn v2-btn-blue w-full sm:w-auto">
+            {submitting ? 'Creando cuenta…' : 'Crear mi cuenta'}
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </button>
-          <Link to="/login" className="btn btn-fm-outline">
+          <Link to="/login" className="v2-btn v2-btn-outline-dark w-full sm:w-auto">
             Volver a iniciar sesión
           </Link>
         </div>
