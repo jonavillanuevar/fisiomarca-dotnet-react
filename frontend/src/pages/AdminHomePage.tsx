@@ -996,7 +996,7 @@ export function AdminHomePage() {
                             href={whatsAppUrlForPhone(appointment.clientPhone, message)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 transition hover:border-emerald-300 hover:bg-emerald-100"
+                            className="admin-action-whatsapp mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 transition hover:border-emerald-300 hover:bg-emerald-100"
                           >
                             <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                             Avisar por WhatsApp
@@ -1114,7 +1114,7 @@ export function AdminHomePage() {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="v2-btn v2-btn-outline-dark v2-btn-sm"
+                  className="admin-action-whatsapp v2-btn v2-btn-outline-dark v2-btn-sm"
                 >
                   <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                   Avisar por WhatsApp

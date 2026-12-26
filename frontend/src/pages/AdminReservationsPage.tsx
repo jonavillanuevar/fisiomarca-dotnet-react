@@ -330,7 +330,7 @@ export function AdminReservationsPage() {
           <button
             type="button"
             onClick={() => openReschedule(appointment)}
-            className="v2-btn v2-btn-outline-dark v2-btn-sm"
+            className="admin-action-reprogram v2-btn v2-btn-outline-dark v2-btn-sm"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             Reprogramar
@@ -370,7 +370,7 @@ export function AdminReservationsPage() {
             href={whatsAppUrlForPhone(appointment.clientPhone, message)}
             target="_blank"
             rel="noopener noreferrer"
-            className="v2-btn v2-btn-sm border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+            className="admin-action-whatsapp v2-btn v2-btn-sm border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
           >
             <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
             Avisar por WhatsApp
