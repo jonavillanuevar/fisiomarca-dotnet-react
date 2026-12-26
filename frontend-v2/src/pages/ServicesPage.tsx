@@ -8,9 +8,10 @@ import { getCategories, getServices } from '../lib/api'
 import { formatSoles } from '../lib/format'
 import { useApi } from '../lib/useApi'
 
-const MAX_PRICE = 300
-const MIN_PRICE = 30
-const PRICE_STEP = 10
+// El catálogo actual va de S/ 50 a S/ 90; el slider usa ese rango real.
+const MAX_PRICE = 90
+const MIN_PRICE = 50
+const PRICE_STEP = 5
 
 function categoryPillClass(active: boolean): string {
   return `rounded-full border px-4 py-2.5 text-[0.78rem] font-bold transition-all duration-200 ${
@@ -74,7 +75,8 @@ export function ServicesPage() {
         {
           search: query || undefined,
           categoryId: categoryId ?? undefined,
-          maxPrice,
+          // En el máximo del slider no se envía tope: así se muestran todos los servicios.
+          maxPrice: maxPrice < MAX_PRICE ? maxPrice : undefined,
         },
         signal,
       ),
