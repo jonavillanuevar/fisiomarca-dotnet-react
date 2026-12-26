@@ -21,17 +21,20 @@ public sealed class AdminController : ControllerBase
     private readonly DashboardService _dashboardService;
     private readonly AdminCatalogService _catalogService;
     private readonly AdminAppointmentService _appointmentService;
+    private readonly AdminClientService _clientService;
     private readonly IAdminReportExporter _reportExporter;
 
     public AdminController(
         DashboardService dashboardService,
         AdminCatalogService catalogService,
         AdminAppointmentService appointmentService,
+        AdminClientService clientService,
         IAdminReportExporter reportExporter)
     {
         _dashboardService = dashboardService;
         _catalogService = catalogService;
         _appointmentService = appointmentService;
+        _clientService = clientService;
         _reportExporter = reportExporter;
     }
 
@@ -111,6 +114,22 @@ public sealed class AdminController : ControllerBase
         CancellationToken cancellationToken)
     {
         var result = await _catalogService.UpdateAsync(id, ToCommand(request), cancellationToken);
+
+        return result.Succeeded && result.Value is not null
+            ? Ok(result.Value)
+            : ApiResults.Error(result.ErrorType, result.Error);
+    }
+
+    // ---------- Clientes ----------
+
+    [HttpGet("clients")]
+    [ProducesResponseType<IReadOnlyList<AdminClientDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetClients(
+        [FromQuery] string? search,
+        CancellationToken cancellationToken)
+    {
+        var result = await _clientService.SearchAsync(search, cancellationToken);
 
         return result.Succeeded && result.Value is not null
             ? Ok(result.Value)

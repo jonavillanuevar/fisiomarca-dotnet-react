@@ -15,7 +15,24 @@ public interface IDashboardRepository
         DateTime startUtc,
         DateTime endUtc,
         CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<DashboardAgendaRecord>> GetAgendaAsync(
+        DateTime startUtc,
+        DateTime endUtc,
+        CancellationToken cancellationToken);
 }
+
+/// <summary>Cita del mes para el calendario, con cliente y notas para el modal de detalle.</summary>
+public sealed record DashboardAgendaRecord(
+    int Id,
+    string ServiceName,
+    string ClientName,
+    string? ClientPhone,
+    decimal ServicePrice,
+    DateTime StartUtc,
+    DateTime EndUtc,
+    AppointmentStatus Status,
+    string? Notes);
 
 /// <summary>Cita próxima con los datos mínimos del cliente para el panel.</summary>
 public sealed record DashboardUpcomingRecord(

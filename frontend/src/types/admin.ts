@@ -34,6 +34,18 @@ export interface DashboardUpcomingAppointment {
   clientPhone: string | null
 }
 
+export interface DashboardCalendarEvent {
+  id: number
+  serviceName: string
+  clientName: string
+  clientPhone: string | null
+  servicePrice: number
+  startUtc: string
+  endUtc: string
+  status: 'Programada' | 'Atendida' | 'Cancelada'
+  notes: string | null
+}
+
 export interface DashboardData {
   from: string
   to: string
@@ -43,6 +55,21 @@ export interface DashboardData {
   topServices: DashboardTopService[]
   upcomingNext24Hours: DashboardUpcomingAppointment[]
   calendar: DashboardDay[]
+  calendarEvents: DashboardCalendarEvent[]
+}
+
+export interface AdminClient {
+  id: string
+  fullName: string
+  email: string
+  phone: string | null
+  totalAppointments: number
+  scheduled: number
+  attended: number
+  cancelled: number
+  revenue: number
+  nextAppointmentUtc: string | null
+  lastAppointmentUtc: string | null
 }
 
 export interface AdminServiceItem {

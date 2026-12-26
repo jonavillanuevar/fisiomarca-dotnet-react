@@ -42,6 +42,7 @@ public static class DependencyInjection
         services.AddScoped<IDashboardRepository, DashboardRepository>();
         services.AddScoped<IAdminCatalogRepository, AdminCatalogRepository>();
         services.AddScoped<IAdminAppointmentRepository, AdminAppointmentRepository>();
+        services.AddScoped<IAdminClientRepository, AdminClientRepository>();
         services.AddScoped<IAdminReportExporter, AdminReportExporter>();
 
         AddAuthOptions(services, configuration);

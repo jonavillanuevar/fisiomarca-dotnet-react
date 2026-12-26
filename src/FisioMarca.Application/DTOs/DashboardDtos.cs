@@ -9,7 +9,19 @@ public sealed record DashboardDto(
     IReadOnlyList<DashboardDayDto> BookingsByDay,
     IReadOnlyList<DashboardTopServiceDto> TopServices,
     IReadOnlyList<DashboardUpcomingAppointmentDto> UpcomingNext24Hours,
-    IReadOnlyList<DashboardDayDto> Calendar);
+    IReadOnlyList<DashboardDayDto> Calendar,
+    IReadOnlyList<DashboardCalendarEventDto> CalendarEvents);
+
+public sealed record DashboardCalendarEventDto(
+    int Id,
+    string ServiceName,
+    string ClientName,
+    string? ClientPhone,
+    decimal ServicePrice,
+    DateTime StartUtc,
+    DateTime EndUtc,
+    string Status,
+    string? Notes);
 
 public sealed record DashboardSummaryDto(
     int TotalAppointments,

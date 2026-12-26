@@ -87,16 +87,25 @@ public sealed class DashboardService
         var monthEndUtc = ToUtc(monthEnd, TimeOnly.MinValue);
 
         var appointments = await _repository.GetByRangeAsync(rangeStartUtc, rangeEndUtc, cancellationToken);
-        var calendarAppointments =
-            monthStartUtc == rangeStartUtc && monthEndUtc == rangeEndUtc
-                ? appointments
-                : await _repository.GetByRangeAsync(monthStartUtc, monthEndUtc, cancellationToken);
+        var agenda = await _repository.GetAgendaAsync(monthStartUtc, monthEndUtc, cancellationToken);
         var upcoming = await _repository.GetUpcomingAsync(nowUtc, nowUtc.AddHours(24), cancellationToken);
 
         var summary = BuildSummary(appointments);
         var bookingsByDay = BuildDays(appointments);
         var topServices = BuildTopServices(appointments);
-        var calendar = BuildDays(calendarAppointments);
+        var calendar = BuildAgendaDays(agenda);
+        var calendarEvents = agenda
+            .Select(item => new DashboardCalendarEventDto(
+                item.Id,
+                item.ServiceName,
+                item.ClientName,
+                item.ClientPhone,
+                item.ServicePrice,
+                DateTime.SpecifyKind(item.StartUtc, DateTimeKind.Utc),
+                DateTime.SpecifyKind(item.EndUtc, DateTimeKind.Utc),
+                item.Status.ToString(),
+                item.Notes))
+            .ToList();
         var upcomingDtos = upcoming
             .Select(item => new DashboardUpcomingAppointmentDto(
                 item.Id,
@@ -117,7 +126,22 @@ public sealed class DashboardService
             bookingsByDay,
             topServices,
             upcomingDtos,
-            calendar));
+            calendar,
+            calendarEvents));
+    }
+
+    private List<DashboardDayDto> BuildAgendaDays(IReadOnlyList<DashboardAgendaRecord> agenda)
+    {
+        return agenda
+            .GroupBy(item => LimaDate(item.StartUtc))
+            .OrderBy(group => group.Key)
+            .Select(group => new DashboardDayDto(
+                FormatDate(group.Key),
+                group.Count(),
+                group.Count(item => item.Status == AppointmentStatus.Programada),
+                group.Count(item => item.Status == AppointmentStatus.Atendida),
+                group.Count(item => item.Status == AppointmentStatus.Cancelada)))
+            .ToList();
     }
 
     private static DashboardSummaryDto BuildSummary(IReadOnlyList<Appointment> appointments)

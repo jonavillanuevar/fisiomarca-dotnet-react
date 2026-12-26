@@ -54,7 +54,7 @@ frontend/
 - `/mis-reservas` — citas del cliente con cancelar/reprogramar según reglas (requiere sesión).
 - `/login`, `/registro`, `/recuperar-password`, `/restablecer-password` — cuentas.
 - `/mi-cuenta` — perfil y cambio de contraseña (la tarjeta de contraseña se abre desde el botón “¿Olvidaste tu contraseña?”; requiere sesión).
-- `/admin`, `/admin/reservas`, `/admin/servicios` — panel de administración con **layout propio** (sidebar navy, sin navbar/footer públicos; drawer en móvil). Dashboard con rango Hoy/Semana/Mes/Personalizado, Ingresos (S/), indicadores, gráficas **Chart.js** (reservas por día y top de servicios), calendario y próximas 24 horas; reservas con filtros, acciones y exportación PDF/Excel; servicios en tabla/ tarjetas con alta, edición y activación (requiere rol `Admin`).
+- `/admin`, `/admin/reservas`, `/admin/servicios`, `/admin/clientes`, `/admin/reportes`, `/admin/configuracion` — panel de administración con **layout propio** (sidebar navy agrupado, tema claro/oscuro persistente, sin navbar/footer públicos; drawer en móvil y transiciones entre páginas). Dashboard con rango Hoy/Semana/Mes/Personalizado, Ingresos (S/), KPIs animados, gráficas **Chart.js** clicables, **FullCalendar** con modal de detalle y próximas 24 horas; reservas con filtros (también por URL), acciones y exportación PDF/Excel; servicios en tabla/tarjetas; clientes con métricas; reportes con vista previa y configuración de perfil/contraseña (requiere rol `Admin`).
 - `*` — 404.
 
 ## Identidad y efectos

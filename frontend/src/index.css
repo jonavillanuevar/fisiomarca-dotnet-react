@@ -385,3 +385,224 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ================= Panel de administración: tema oscuro y calendario ================= */
+html[data-admin-theme='dark'] .admin-root {
+  background-color: #0b1220;
+  color: #e2e8f0;
+}
+
+html[data-admin-theme='dark'] .admin-root [class~='bg-white'] {
+  background-color: #111a2b !important;
+}
+
+html[data-admin-theme='dark'] .admin-root [class~='bg-mist'] {
+  background-color: #0f172a !important;
+}
+
+html[data-admin-theme='dark'] .admin-root [class*='bg-mist/'] {
+  background-color: rgba(15, 23, 42, 0.72) !important;
+}
+
+html[data-admin-theme='dark'] .admin-root [class~='text-ink'] {
+  color: #e5ecf8 !important;
+}
+
+html[data-admin-theme='dark'] .admin-root [class~='text-muted'] {
+  color: #94a3b8 !important;
+}
+
+html[data-admin-theme='dark'] .admin-root [class~='border-line'] {
+  border-color: #22304a !important;
+}
+
+html[data-admin-theme='dark'] .admin-root [class~='divide-line'] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #22304a !important;
+}
+
+html[data-admin-theme='dark'] .admin-root [class~='bg-red-50'] {
+  background-color: rgba(220, 38, 38, 0.14) !important;
+}
+
+html[data-admin-theme='dark'] .admin-root [class~='bg-emerald-50'] {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+
+html[data-admin-theme='dark'] .admin-root [class~='bg-electric/10'] {
+  background-color: rgba(31, 91, 255, 0.18) !important;
+}
+
+html[data-admin-theme='dark'] .admin-root .v2-input {
+  background-color: #0f172a;
+  border-color: #22304a;
+  color: #e5ecf8;
+}
+
+html[data-admin-theme='dark'] .admin-root .v2-input::placeholder {
+  color: #64748b;
+}
+
+html[data-admin-theme='dark'] .admin-root .v2-btn-outline-dark {
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-admin-theme='dark'] .admin-root .v2-btn-outline-dark:hover {
+  border-color: #1f5bff;
+  color: #ffffff;
+}
+
+html[data-admin-theme='dark'] .admin-root .v2-field-hint {
+  color: #94a3b8;
+}
+
+html[data-admin-theme='dark'] .admin-root .v2-eyebrow.text-electric,
+html[data-admin-theme='dark'] .admin-root .text-electric {
+  color: #7fa6ff;
+}
+
+.admin-calendar .fc {
+  --fc-border-color: #e3e8f2;
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: #f2f4f8;
+  --fc-neutral-text-color: #5b6b88;
+  --fc-today-bg-color: rgba(31, 91, 255, 0.07);
+  --fc-button-bg-color: #061a4a;
+  --fc-button-border-color: #061a4a;
+  --fc-button-hover-bg-color: #1f5bff;
+  --fc-button-hover-border-color: #1f5bff;
+  --fc-button-active-bg-color: #1f5bff;
+  --fc-button-active-border-color: #1f5bff;
+  --fc-button-text-color: #ffffff;
+  --fc-event-bg-color: #1f5bff;
+  --fc-event-border-color: #1f5bff;
+  --fc-event-text-color: #ffffff;
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+
+.admin-calendar .fc .fc-toolbar {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.admin-calendar .fc .fc-toolbar-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0a1428;
+  text-transform: capitalize;
+}
+
+.admin-calendar .fc .fc-button {
+  border-radius: 999px;
+  padding: 0.42rem 0.8rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: inherit;
+  text-transform: capitalize;
+  box-shadow: none;
+}
+
+.admin-calendar .fc .fc-button-primary:focus {
+  box-shadow: 0 0 0 3px rgba(31, 91, 255, 0.25);
+}
+
+.admin-calendar .fc .fc-col-header-cell-cushion {
+  padding: 6px 0;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5b6b88;
+  text-decoration: none;
+}
+
+.admin-calendar .fc .fc-daygrid-day-number {
+  padding: 5px 6px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #5b6b88;
+  text-decoration: none;
+}
+
+.admin-calendar .fc .fc-day-today .fc-daygrid-day-number {
+  color: #1f5bff;
+}
+
+.admin-calendar .fc .fc-daygrid-day-frame {
+  min-height: 74px;
+  cursor: pointer;
+}
+
+.admin-calendar .fc .fc-daygrid-day:hover {
+  background-color: rgba(31, 91, 255, 0.04);
+}
+
+.admin-calendar .fc .fc-event {
+  margin: 1px 4px;
+  padding: 2px 5px;
+  border-radius: 7px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-calendar .fc .fc-event:hover {
+  filter: brightness(0.92);
+}
+
+.admin-calendar .fc .fc-daygrid-more-link {
+  margin: 0 4px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #1f5bff;
+}
+
+.admin-calendar .fc .fc-popover {
+  border-radius: 14px;
+  overflow: hidden;
+  border-color: #e3e8f2;
+  box-shadow: 0 24px 50px -25px rgba(3, 15, 43, 0.5);
+}
+
+.admin-calendar .fc .fc-popover-header {
+  background-color: #061a4a;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+html[data-admin-theme='dark'] .admin-calendar .fc {
+  --fc-border-color: #22304a;
+  --fc-page-bg-color: #111a2b;
+  --fc-neutral-bg-color: #0f172a;
+  --fc-neutral-text-color: #94a3b8;
+  --fc-today-bg-color: rgba(31, 91, 255, 0.16);
+  --fc-button-bg-color: #1f5bff;
+  --fc-button-border-color: #1f5bff;
+}
+
+html[data-admin-theme='dark'] .admin-calendar .fc .fc-toolbar-title {
+  color: #e5ecf8;
+}
+
+html[data-admin-theme='dark'] .admin-calendar .fc .fc-col-header-cell-cushion,
+html[data-admin-theme='dark'] .admin-calendar .fc .fc-daygrid-day-number {
+  color: #94a3b8;
+}
+
+html[data-admin-theme='dark'] .admin-calendar .fc .fc-day-today .fc-daygrid-day-number {
+  color: #7fa6ff;
+}
+
+html[data-admin-theme='dark'] .admin-calendar .fc .fc-popover {
+  border-color: #22304a;
+}
+
+html[data-admin-theme='dark'] .admin-root .v2-label {
+  color: #94a3b8 !important;
+}
+
+html[data-admin-theme='dark'] .admin-root .v2-chip {
+  color: #cbd5e1;
+}

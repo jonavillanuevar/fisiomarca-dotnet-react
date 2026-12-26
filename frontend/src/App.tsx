@@ -6,9 +6,12 @@ import { ScrollToTop } from './components/layout/ScrollToTop'
 import { AuthProvider } from './context/AuthProvider'
 import { CartProvider } from './context/CartProvider'
 import { AboutPage } from './pages/AboutPage'
+import { AdminClientsPage } from './pages/AdminClientsPage'
 import { AdminHomePage } from './pages/AdminHomePage'
+import { AdminReportsPage } from './pages/AdminReportsPage'
 import { AdminReservationsPage } from './pages/AdminReservationsPage'
 import { AdminServicesPage } from './pages/AdminServicesPage'
+import { AdminSettingsPage } from './pages/AdminSettingsPage'
 import { CartPage } from './pages/CartPage'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
@@ -50,6 +53,9 @@ function App() {
                 <Route path="admin" element={<AdminHomePage />} />
                 <Route path="admin/reservas" element={<AdminReservationsPage />} />
                 <Route path="admin/servicios" element={<AdminServicesPage />} />
+                <Route path="admin/clientes" element={<AdminClientsPage />} />
+                <Route path="admin/reportes" element={<AdminReportsPage />} />
+                <Route path="admin/configuracion" element={<AdminSettingsPage />} />
               </Route>
             </Route>
           </Routes>

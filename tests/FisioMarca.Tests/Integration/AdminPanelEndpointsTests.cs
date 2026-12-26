@@ -248,6 +248,45 @@ public class AdminPanelEndpointsTests
         Assert.Equal(HttpStatusCode.BadRequest, badFormat.StatusCode);
     }
 
+    [Fact]
+    public async Task Clients_AdminList_ReturnsMetricsAndSearch_AndRejectsCustomers()
+    {
+        using var adminClient = CreateClient();
+        using var customerClient = CreateClient();
+        var admin = await LoginAsync(adminClient, "admin@demo.com", "Admin1234");
+        var customer = await RegisterAsync(customerClient, "Cliente Clientes QA", phone: "987000333");
+        var service = (await GetAsync<List<ServiceCatalogItem>>(customerClient, null, "/api/services"))[0];
+
+        await InsertAppointmentAsync(customer.Auth.User.Id, service, 65m, AppointmentStatus.Atendida, DateTime.UtcNow.AddDays(-20));
+        await InsertAppointmentAsync(customer.Auth.User.Id, service, 65m, AppointmentStatus.Programada, DateTime.UtcNow.AddDays(10));
+        await InsertAppointmentAsync(customer.Auth.User.Id, service, 65m, AppointmentStatus.Cancelada, DateTime.UtcNow.AddDays(-10));
+
+        var response = await adminClient.SendAsync(Request(
+            HttpMethod.Get,
+            "/api/admin/clients?search=clientes%20qa",
+            accessToken: admin.Auth.AccessToken));
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.True(response.StatusCode == HttpStatusCode.OK, $"Clients failed: {(int)response.StatusCode} {body}");
+        var clients = Assert.IsType<List<AdminClientDto>>(JsonSerializer.Deserialize<List<AdminClientDto>>(body, JsonOptions));
+        var item = Assert.Single(clients);
+        Assert.Equal("Cliente Clientes QA", item.FullName);
+        Assert.Equal("987000333", item.Phone);
+        Assert.Equal(3, item.TotalAppointments);
+        Assert.Equal(1, item.Attended);
+        Assert.Equal(1, item.Scheduled);
+        Assert.Equal(1, item.Cancelled);
+        Assert.Equal(65m, item.Revenue);
+        Assert.NotNull(item.NextAppointmentUtc);
+        Assert.NotNull(item.LastAppointmentUtc);
+        Assert.Equal(DateTimeKind.Utc, item.NextAppointmentUtc!.Value.Kind);
+
+        var forbidden = await customerClient.SendAsync(Request(
+            HttpMethod.Get,
+            "/api/admin/clients",
+            accessToken: customer.Auth.AccessToken));
+        Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
+    }
+
     private HttpClient CreateClient()
     {
         return _fixture.Factory.CreateClient(new WebApplicationFactoryClientOptions

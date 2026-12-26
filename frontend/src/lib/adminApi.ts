@@ -2,6 +2,7 @@ import type {
   AdminAppointmentFilters,
   AdminAppointmentList,
   AdminCategoryItem,
+  AdminClient,
   AdminServiceItem,
   DashboardData,
   ExportFormat,
@@ -52,6 +53,11 @@ export function updateAdminService(
     body: payload,
     accessToken,
   })
+}
+
+export function getAdminClients(accessToken: string, search?: string): Promise<AdminClient[]> {
+  const query = search ? `?search=${encodeURIComponent(search)}` : ''
+  return request<AdminClient[]>(`/api/admin/clients${query}`, { accessToken })
 }
 
 function appointmentParams(filters: AdminAppointmentFilters): URLSearchParams {

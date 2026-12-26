@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { FormAlert } from '../components/auth/FormAlert'
 import { SlotPicker } from '../components/booking/SlotPicker'
 import { useAuth } from '../context/auth-context'
@@ -57,13 +58,17 @@ export function AdminReservationsPage() {
 
   const today = todayLimaInput()
   const initialRange = monthRangeLima(today)
+  const [searchParams] = useSearchParams()
+  const initialSearch = searchParams.get('search') ?? ''
+  const initialStatus = searchParams.get('status') ?? ''
+  const initialService = searchParams.get('serviceId') ?? ''
 
-  const [from, setFrom] = useState(initialRange.from)
-  const [to, setTo] = useState(initialRange.to)
-  const [statusFilter, setStatusFilter] = useState('')
-  const [serviceFilter, setServiceFilter] = useState('')
-  const [searchText, setSearchText] = useState('')
-  const [appliedSearch, setAppliedSearch] = useState('')
+  const [from, setFrom] = useState(searchParams.get('from') ?? initialRange.from)
+  const [to, setTo] = useState(searchParams.get('to') ?? initialRange.to)
+  const [statusFilter, setStatusFilter] = useState(initialStatus)
+  const [serviceFilter, setServiceFilter] = useState(initialService)
+  const [searchText, setSearchText] = useState(initialSearch)
+  const [appliedSearch, setAppliedSearch] = useState(initialSearch)
 
   const [services, setServices] = useState<AdminServiceItem[]>([])
   const [data, setData] = useState<AdminAppointmentList | null>(null)
@@ -186,6 +191,7 @@ export function AdminReservationsPage() {
     setAppliedSearch('')
     setError(null)
   }
+
 
   async function handleCancel(appointmentId: number) {
     setCancellingId(appointmentId)

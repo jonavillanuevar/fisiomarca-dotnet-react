@@ -141,7 +141,7 @@ Ejemplo de flujo con `curl`/PowerShell: inicia sesión en `/api/auth/login`, usa
 
 ## Panel de administración (porción 4)
 
-Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` están protegidas por sesión y rol. El panel usa un **layout propio de administración** (sin la navbar/footer públicos): sidebar navy con marca, usuario, navegación **Dashboard · Reservas · Servicios**, “Ver web pública” y cerrar sesión; en móvil se abre como menú lateral. El área de trabajo es clara, con cabecera compacta por sección.
+Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` están protegidas por sesión y rol. El panel usa un **layout propio de administración** (sin la navbar/footer públicos): sidebar navy con marca, usuario, navegación agrupada (**Principal:** Dashboard · Reservas · Servicios; **Gestión:** Clientes · Reportes; **Sistema:** Configuración), **toggle de tema claro/oscuro** persistente, “Ver web pública” y cerrar sesión; en móvil se abre como menú lateral. El área de trabajo tiene transiciones entre páginas y cabeceras compactas por sección.
 
 ### Dashboard (`/admin`)
 
@@ -150,8 +150,8 @@ Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` est
   - Citas totales, programadas, atendidas y canceladas; tasa de cancelación (con 0 citas es `0 %`).
   - **Ingresos (S/)**: suma de `ServicePrice` de las citas `Atendida` del rango; programadas y canceladas no suman.
   - Reservas por día (barras apiladas con **Chart.js / react-chartjs-2**), top 5 de servicios (barras horizontales con tooltip de citas, atendidas e ingresos) y próximas 24 horas con nombre y teléfono del cliente.
-  - Calendario mensual con conteo por estado; se puede navegar entre meses sin cambiar el rango de los indicadores.
-- **Frontend:** cabecera con “Gestionar servicios” y “Exportar PDF” del rango activo, selector **Hoy / Semana / Mes / Personalizado** en hora de Lima, tarjetas de KPIs, gráficas Chart.js, calendario, próximas 24 horas con enlace `wa.me` de “Avisar por WhatsApp” cuando el cliente tiene teléfono, y estados de carga/error/vacío.
+  - **FullCalendar** mensual/semanal/diario con eventos por estado; al hacer clic en una cita se abre un modal de detalle (cliente, teléfono, hora, estado, precio, notas, WhatsApp y acceso a las reservas del día) y al hacer clic en un día se abren sus reservas. Al cambiar de mes se cargan los eventos de ese mes.
+- **Frontend:** cabecera con “Gestionar servicios” y “Exportar PDF” del rango activo, selector **Hoy / Semana / Mes / Personalizado** en hora de Lima, KPIs con contadores animados, gráficas Chart.js con animación y clic para filtrar reservas, calendario FullCalendar, próximas 24 horas con enlace `wa.me`, indicador “Actualizado HH:mm” y estados de carga/error/vacío con skeletons.
 
 ### Servicios (`/admin/servicios`)
 
@@ -166,6 +166,16 @@ Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` est
 - Filtros por rango de fechas, estado, servicio y búsqueda por cliente/correo/servicio.
 - Acciones por cita reutilizando las reglas ya existentes: **reprogramar** (selector de disponibilidad real con `excludeAppointmentId`), **cancelar** (con confirmación; admin exento de 24 h), **marcar como atendida** (solo si la hora de inicio ya pasó) y **Avisar por WhatsApp** (`wa.me`) solo si el cliente tiene teléfono.
 - Tabla en escritorio y tarjetas en móvil.
+
+### Clientes (`/admin/clientes`)
+
+- **Endpoint:** `GET /api/admin/clients?search=` (solo `Admin`). Devuelve los usuarios con rol `Cliente` con su teléfono, totales de citas (programadas/atendidas/canceladas), ingresos por citas atendidas, próxima cita y última cita.
+- **Frontend:** búsqueda con retardo, tabla en escritorio y tarjetas en móvil, enlace “Ver reservas” (abre `/admin/reservas?search=correo`) y “WhatsApp” si el cliente tiene teléfono.
+
+### Reportes (`/admin/reportes`) y Configuración (`/admin/configuracion`)
+
+- **Reportes:** centro de exportación con rango de fechas, vista previa del resumen (Ingresos, citas por estado, tasa de cancelación y top de servicios) y descarga de PDF/Excel del rango.
+- **Configuración:** perfil del administrador (nombre y teléfono) y cambio de contraseña con confirmación, dentro del panel.
 
 ### Exportaciones
 
@@ -260,9 +270,9 @@ Con Docker en marcha, los tests de integración levantan automáticamente un con
 - `AdminCatalogServiceTests` (unitarios): alta/edición de servicios, normalización de campos y validaciones (nombre, precio, categoría).
 - `AdminAppointmentServiceTests` (unitarios): rango por defecto del mes en Lima, filtros, permisos de acción y resumen/formato de exportación.
 - `DashboardEndpointsTests` (integración): permisos (`401`/`403`/`200`), indicadores y revenue del rango, top de servicios, calendario, próximas 24 horas con datos del cliente y rangos inválidos.
-- `AdminPanelEndpointsTests` (integración): CRUD de servicios y su efecto en el catálogo público, validaciones, filtros de reservas, permisos y exportaciones PDF/Excel filtradas.
+- `AdminPanelEndpointsTests` (integración): CRUD de servicios y su efecto en el catálogo público, validaciones, filtros de reservas, clientes con métricas, permisos y exportaciones PDF/Excel filtradas.
 
-En total son **150 tests** (la mayoría de integración se ejecutan contra SQL Server 2025 real).
+En total son **151 tests** (la mayoría de integración se ejecutan contra SQL Server 2025 real).
 
 Para el frontend:
 

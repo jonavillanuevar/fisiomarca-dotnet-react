@@ -220,5 +220,27 @@ public class DashboardServiceTests
         {
             return Task.FromResult<IReadOnlyList<DashboardUpcomingRecord>>(Upcoming);
         }
+
+        public Task<IReadOnlyList<DashboardAgendaRecord>> GetAgendaAsync(
+            DateTime startUtc,
+            DateTime endUtc,
+            CancellationToken cancellationToken)
+        {
+            IReadOnlyList<DashboardAgendaRecord> result = RangeAppointments
+                .Where(appointment => appointment.StartUtc >= startUtc && appointment.StartUtc < endUtc)
+                .OrderBy(appointment => appointment.StartUtc)
+                .Select(appointment => new DashboardAgendaRecord(
+                    appointment.Id,
+                    appointment.ServiceName,
+                    "Cliente Demo",
+                    "999888777",
+                    appointment.ServicePrice,
+                    appointment.StartUtc,
+                    appointment.EndUtc,
+                    appointment.Status,
+                    appointment.Notes))
+                .ToList();
+            return Task.FromResult(result);
+        }
     }
 }

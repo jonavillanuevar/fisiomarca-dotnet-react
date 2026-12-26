@@ -30,6 +30,7 @@ builder.Services.AddScoped<AppointmentService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<AdminCatalogService>();
 builder.Services.AddScoped<AdminAppointmentService>();
+builder.Services.AddScoped<AdminClientService>();
 
 // Limitador en memoria de intentos fallidos de login.
 builder.Services.AddSingleton<LoginAttemptLimiter>();

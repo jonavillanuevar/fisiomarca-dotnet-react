@@ -57,4 +57,33 @@ public sealed class DashboardRepository : IDashboardRepository
                 item.user.PhoneNumber))
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyList<DashboardAgendaRecord>> GetAgendaAsync(
+        DateTime startUtc,
+        DateTime endUtc,
+        CancellationToken cancellationToken)
+    {
+        return await _dbContext.Appointments
+            .AsNoTracking()
+            .Where(appointment =>
+                appointment.StartUtc >= startUtc &&
+                appointment.StartUtc < endUtc)
+            .Join(
+                _dbContext.Users.AsNoTracking(),
+                appointment => appointment.UserId,
+                user => user.Id,
+                (appointment, user) => new { appointment, user })
+            .OrderBy(item => item.appointment.StartUtc)
+            .Select(item => new DashboardAgendaRecord(
+                item.appointment.Id,
+                item.appointment.ServiceName,
+                item.user.FullName,
+                item.user.PhoneNumber,
+                item.appointment.ServicePrice,
+                item.appointment.StartUtc,
+                item.appointment.EndUtc,
+                item.appointment.Status,
+                item.appointment.Notes))
+            .ToListAsync(cancellationToken);
+    }
 }

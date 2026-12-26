@@ -1,3 +1,9 @@
+import type { DatesSetArg, EventClickArg } from '@fullcalendar/core'
+import esLocale from '@fullcalendar/core/locales/es'
+import dayGridPlugin from '@fullcalendar/daygrid'
+import interactionPlugin from '@fullcalendar/interaction'
+import FullCalendar from '@fullcalendar/react'
+import timeGridPlugin from '@fullcalendar/timegrid'
 import {
   BarElement,
   CategoryScale,
@@ -14,8 +20,6 @@ import {
   CalendarDays,
   CalendarX2,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Clock3,
   FileText,
   LoaderCircle,
@@ -23,21 +27,22 @@ import {
   RefreshCw,
   Sparkles,
   Wallet,
+  X,
   XCircle,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { motion } from 'motion/react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Bar } from 'react-chartjs-2'
+import { Link, useNavigate } from 'react-router-dom'
+import { CountUp } from '../components/ui/CountUp'
+import { useAdminTheme } from '../context/admin-theme'
 import { useAuth } from '../context/auth-context'
 import {
-  buildMonthGrid,
   eachDayInRange,
-  formatMonthLabel,
   formatRangeLabel,
   isValidDateInput,
   monthRangeLima,
   rangeForPreset,
-  shiftMonth,
   type DateRange,
   type RangePreset,
 } from '../lib/adminDates'
@@ -52,11 +57,10 @@ import {
 import { ApiError } from '../lib/authApi'
 import { whatsAppUrlForPhone } from '../lib/constants'
 import { formatSoles } from '../lib/format'
-import type { DashboardData, DashboardDay } from '../types/admin'
+import type { DashboardCalendarEvent, DashboardData, DashboardDay } from '../types/admin'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip)
 ChartJS.defaults.font.family = "'Manrope Variable', Manrope, ui-sans-serif, system-ui, sans-serif"
-ChartJS.defaults.color = '#5B6B88'
 
 const rangePresets: { value: RangePreset; label: string }[] = [
   { value: 'today', label: 'Hoy' },
@@ -65,7 +69,6 @@ const rangePresets: { value: RangePreset; label: string }[] = [
   { value: 'custom', label: 'Personalizado' },
 ]
 
-const weekdayLabels = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
 const MAX_RANGE_DAYS = 366
 
 function formatCurrency(amount: number): string {
@@ -98,8 +101,21 @@ function daysBetween(from: string, to: string): number {
   return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000)
 }
 
+function monthKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+}
+
+const statusColor: Record<string, string> = {
+  Programada: '#1F5BFF',
+  Atendida: '#10B981',
+  Cancelada: '#EF4444',
+}
+
 export function AdminHomePage() {
   const { withAuth } = useAuth()
+  const { theme } = useAdminTheme()
+  const navigate = useNavigate()
+  const calendarRef = useRef<FullCalendar>(null)
   const today = todayLimaInput()
   const initialRange = monthRangeLima(today)
 
@@ -113,8 +129,10 @@ export function AdminHomePage() {
   const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
   const [exportingPdf, setExportingPdf] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
+  const [selectedEvent, setSelectedEvent] = useState<DashboardCalendarEvent | null>(null)
 
   useEffect(() => {
     let active = true
@@ -124,6 +142,7 @@ export function AdminHomePage() {
         if (!active) return
         setData(result)
         setError(null)
+        setLastUpdated(new Date())
         setLoading(false)
       })
       .catch((requestError: unknown) => {
@@ -141,6 +160,23 @@ export function AdminHomePage() {
     }
   }, [range.from, range.to, calendarMonth, reloadKey, withAuth])
 
+  useEffect(() => {
+    const api = calendarRef.current?.getApi()
+    if (!api) return
+    if (monthKey(api.getDate()) !== calendarMonth) {
+      api.gotoDate(`${calendarMonth}-01T12:00:00`)
+    }
+  }, [calendarMonth])
+
+  useEffect(() => {
+    if (!selectedEvent) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedEvent(null)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [selectedEvent])
+
   const chartDays = useMemo(() => {
     if (!data) return []
     const byDate = new Map(data.bookingsByDay.map((day) => [day.date, day]))
@@ -157,11 +193,13 @@ export function AdminHomePage() {
 
   const summary = data?.summary
   const chartSameMonth = Boolean(data && data.from.slice(0, 7) === data.to.slice(0, 7))
-  const calendarCells = data ? buildMonthGrid(data.calendarMonth) : []
-  const calendarByDate = new Map((data?.calendar ?? []).map((day) => [day.date, day]))
   const rangeLabel = formatRangeLabel(range)
   const hasChartData = chartDays.some((day) => day.total > 0)
   const topServices = data?.topServices ?? []
+  const isDark = theme === 'dark'
+  const tickColor = isDark ? '#94A3B8' : '#5B6B88'
+  const gridColor = isDark ? 'rgba(148,163,184,0.16)' : '#E3E8F2'
+  const axisLabelColor = isDark ? '#E5ECF8' : '#0A1428'
 
   function selectPreset(next: RangePreset) {
     setCustomError(null)
@@ -215,6 +253,27 @@ export function AdminHomePage() {
     }
   }
 
+  function handleDatesSet(arg: DatesSetArg) {
+    const month = monthKey(arg.view.currentStart)
+    if (month !== calendarMonth) setCalendarMonth(month)
+  }
+
+  function handleEventClick(arg: EventClickArg) {
+    const event = arg.event.extendedProps.event as DashboardCalendarEvent | undefined
+    if (event) setSelectedEvent(event)
+  }
+
+  const calendarEvents = (data?.calendarEvents ?? []).map((event) => ({
+    id: String(event.id),
+    title: event.serviceName,
+    start: event.startUtc,
+    end: event.endUtc,
+    backgroundColor: statusColor[event.status] ?? '#1F5BFF',
+    borderColor: statusColor[event.status] ?? '#1F5BFF',
+    textColor: '#ffffff',
+    extendedProps: { event },
+  }))
+
   const dailyData: ChartData<'bar'> = {
     labels: chartDays.map((day) => shortDayLabel(day.date, chartSameMonth)),
     datasets: [
@@ -248,8 +307,17 @@ export function AdminHomePage() {
   const dailyOptions: ChartOptions<'bar'> = {
     responsive: true,
     maintainAspectRatio: false,
-    animation: false,
+    animation: { duration: 550, easing: 'easeOutQuart' },
     interaction: { mode: 'index', intersect: false },
+    onClick: (_event, elements) => {
+      if (elements.length === 0) return
+      const day = chartDays[elements[0].index]
+      if (day) navigate(`/admin/reservas?from=${day.date}&to=${day.date}`)
+    },
+    onHover: (event, elements) => {
+      const target = event.native?.target as HTMLElement | null
+      if (target) target.style.cursor = elements.length > 0 ? 'pointer' : 'default'
+    },
     plugins: {
       legend: { display: false },
       tooltip: {
@@ -267,6 +335,7 @@ export function AdminHomePage() {
             return date ? formatDateInputLong(date) : ''
           },
           label: (context) => ` ${context.dataset.label}: ${context.parsed.y}`,
+          afterBody: () => 'Clic para ver las reservas del día',
         },
       },
     },
@@ -275,14 +344,14 @@ export function AdminHomePage() {
         stacked: true,
         grid: { display: false },
         border: { display: false },
-        ticks: { color: '#5B6B88', font: { size: 11, weight: 700 }, maxRotation: 0, autoSkip: true },
+        ticks: { color: tickColor, font: { size: 11, weight: 700 }, maxRotation: 0, autoSkip: true },
       },
       y: {
         stacked: true,
         beginAtZero: true,
-        grid: { color: '#E3E8F2' },
+        grid: { color: gridColor },
         border: { display: false },
-        ticks: { precision: 0, color: '#5B6B88', font: { size: 11 } },
+        ticks: { precision: 0, color: tickColor, font: { size: 11 } },
       },
     },
   }
@@ -305,7 +374,20 @@ export function AdminHomePage() {
     indexAxis: 'y',
     responsive: true,
     maintainAspectRatio: false,
-    animation: false,
+    animation: { duration: 550, easing: 'easeOutQuart' },
+    onClick: (_event, elements) => {
+      if (elements.length === 0) return
+      const service = topServices[elements[0].index]
+      if (service) {
+        navigate(
+          `/admin/reservas?from=${range.from}&to=${range.to}&serviceId=${service.serviceId}`,
+        )
+      }
+    },
+    onHover: (event, elements) => {
+      const target = event.native?.target as HTMLElement | null
+      if (target) target.style.cursor = elements.length > 0 ? 'pointer' : 'default'
+    },
     plugins: {
       legend: { display: false },
       tooltip: {
@@ -322,27 +404,34 @@ export function AdminHomePage() {
               ? `${service.total} citas · ${service.attended} atendidas · ${formatSoles(service.revenue)}`
               : `${context.parsed.x} citas`
           },
+          afterBody: () => 'Clic para filtrar reservas por este servicio',
         },
       },
     },
     scales: {
       x: {
         beginAtZero: true,
-        grid: { color: '#E3E8F2' },
+        grid: { color: gridColor },
         border: { display: false },
-        ticks: { precision: 0, color: '#5B6B88', font: { size: 11 } },
+        ticks: { precision: 0, color: tickColor, font: { size: 11 } },
       },
       y: {
         grid: { display: false },
         border: { display: false },
-        ticks: { color: '#0A1428', font: { size: 11, weight: 700 } },
+        ticks: { color: axisLabelColor, font: { size: 11, weight: 700 } },
       },
     },
   }
 
+  const cardMotion = (delay: number) => ({
+    initial: { opacity: 0, y: 16 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.35, delay, ease: 'easeOut' as const },
+    whileHover: { y: -4 },
+  })
+
   return (
     <div className="space-y-6">
-      {/* Cabecera del panel */}
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <span className="v2-eyebrow text-electric">Panel de administración</span>
@@ -394,7 +483,7 @@ export function AdminHomePage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
             <div
               className="flex flex-wrap gap-1.5 rounded-full border border-line bg-mist p-1"
               role="group"
@@ -420,12 +509,24 @@ export function AdminHomePage() {
               })}
             </div>
 
+            <span className="text-[11px] font-semibold text-muted" aria-live="polite">
+              {loading
+                ? 'Actualizando…'
+                : lastUpdated
+                  ? `Actualizado ${lastUpdated.toLocaleTimeString('es-PE', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      hourCycle: 'h23',
+                    })}`
+                  : ''}
+            </span>
+
             <button
               type="button"
               onClick={() => setReloadKey((value) => value + 1)}
               aria-label="Actualizar dashboard"
               title="Actualizar"
-              className="grid h-10 w-10 place-items-center rounded-full border border-line bg-white text-muted transition hover:border-electric/40 hover:text-electric"
+              className="grid h-10 w-10 place-items-center rounded-full border border-line bg-white text-muted transition hover:rotate-90 hover:border-electric/40 hover:text-electric"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
             </button>
@@ -501,18 +602,28 @@ export function AdminHomePage() {
       )}
 
       {!data && loading ? (
-        <div className="flex items-center justify-center gap-2.5 rounded-[1.8rem] border border-line bg-white px-6 py-20 text-sm font-semibold text-muted">
-          <LoaderCircle className="h-5 w-5 animate-spin text-electric" aria-hidden="true" />
-          Cargando indicadores…
+        <div className="space-y-4">
+          <div className="grid gap-4 lg:grid-cols-12">
+            <div className="h-44 animate-pulse rounded-[1.8rem] bg-white/80 lg:col-span-5" />
+            <div className="h-44 animate-pulse rounded-[1.8rem] bg-white/80 lg:col-span-3" />
+            <div className="h-44 animate-pulse rounded-[1.8rem] bg-white/80 lg:col-span-4" />
+          </div>
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="h-96 animate-pulse rounded-[1.8rem] bg-white/80 lg:col-span-7" />
+            <div className="h-96 animate-pulse rounded-[1.8rem] bg-white/80 lg:col-span-5" />
+          </div>
         </div>
       ) : data && summary ? (
         <div
           aria-busy={loading}
-          className={`space-y-6 transition-opacity ${loading ? 'opacity-60' : 'opacity-100'}`}
+          className={`space-y-6 transition-opacity duration-300 ${loading ? 'opacity-60' : 'opacity-100'}`}
         >
           {/* KPIs principales */}
           <div className="grid gap-4 lg:grid-cols-12">
-            <div className="relative overflow-hidden rounded-[1.8rem] bg-[linear-gradient(135deg,#061A4A_0%,#0B2D7A_60%,#1F5BFF_140%)] p-6 text-white shadow-[0_24px_55px_-30px_rgba(3,15,43,0.75)] sm:p-7 lg:col-span-5">
+            <motion.div
+              {...cardMotion(0)}
+              className="relative overflow-hidden rounded-[1.8rem] bg-[linear-gradient(135deg,#061A4A_0%,#0B2D7A_60%,#1F5BFF_140%)] p-6 text-white shadow-[0_24px_55px_-30px_rgba(3,15,43,0.75)] sm:p-7 lg:col-span-5"
+            >
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-electric/40 blur-3xl"
@@ -520,9 +631,12 @@ export function AdminHomePage() {
               <div className="relative">
                 <div className="flex items-center justify-between gap-3">
                   <span className="v2-eyebrow text-electric-soft">Ingresos (S/)</span>
-                  <span className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-electric-soft">
+                  <motion.span
+                    whileHover={{ rotate: -8, scale: 1.08 }}
+                    className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-electric-soft"
+                  >
                     <Wallet className="h-5 w-5" aria-hidden="true" />
-                  </span>
+                  </motion.span>
                 </div>
                 <p className="mt-5 text-4xl font-extrabold tracking-[-0.04em] sm:text-5xl">
                   {formatCurrency(summary.revenue)}
@@ -532,9 +646,12 @@ export function AdminHomePage() {
                   en el rango. Las citas programadas y canceladas no suman.
                 </p>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="flex flex-col rounded-[1.8rem] border border-line bg-white p-6 shadow-[0_20px_45px_-35px_rgba(3,15,43,0.35)] lg:col-span-3">
+            <motion.div
+              {...cardMotion(0.06)}
+              className="flex flex-col rounded-[1.8rem] border border-line bg-white p-6 shadow-[0_20px_45px_-35px_rgba(3,15,43,0.35)] lg:col-span-3"
+            >
               <div className="flex items-center justify-between gap-3">
                 <span className="v2-label mb-0">Citas totales</span>
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-electric/10 text-electric">
@@ -542,16 +659,19 @@ export function AdminHomePage() {
                 </span>
               </div>
               <p className="mt-4 text-4xl font-extrabold tracking-[-0.04em] text-ink">
-                {summary.totalAppointments}
+                <CountUp value={summary.totalAppointments} />
               </p>
               <p className="mt-auto pt-3 text-xs font-semibold text-muted">
                 {summary.totalAppointments === 0
                   ? 'Sin citas en el rango'
                   : `${summary.scheduled} programadas · ${summary.attended} atendidas`}
               </p>
-            </div>
+            </motion.div>
 
-            <div className="flex flex-col rounded-[1.8rem] border border-line bg-white p-6 shadow-[0_20px_45px_-35px_rgba(3,15,43,0.35)] lg:col-span-4">
+            <motion.div
+              {...cardMotion(0.12)}
+              className="flex flex-col rounded-[1.8rem] border border-line bg-white p-6 shadow-[0_20px_45px_-35px_rgba(3,15,43,0.35)] lg:col-span-4"
+            >
               <div className="flex items-center justify-between gap-3">
                 <span className="v2-label mb-0">Tasa de cancelación</span>
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-red-50 text-red-500">
@@ -563,9 +683,11 @@ export function AdminHomePage() {
               </p>
               <div className="mt-auto space-y-2 pt-3">
                 <div className="h-2 overflow-hidden rounded-full bg-mist">
-                  <div
+                  <motion.div
                     className="h-full rounded-full bg-red-500"
-                    style={{ width: `${Math.min(100, summary.cancellationRate)}%` }}
+                    initial={{ width: 0 }}
+                    animate={{ width: `${Math.min(100, summary.cancellationRate)}%` }}
+                    transition={{ duration: 0.7, ease: 'easeOut' }}
                   />
                 </div>
                 <p className="text-xs font-semibold text-muted">
@@ -573,7 +695,7 @@ export function AdminHomePage() {
                   {summary.totalAppointments === 1 ? 'cita cancelada' : 'citas canceladas'}
                 </p>
               </div>
-            </div>
+            </motion.div>
           </div>
 
           {/* Estados */}
@@ -600,12 +722,13 @@ export function AdminHomePage() {
                 accent: 'bg-red-50 text-red-500',
                 bar: 'bg-red-500',
               },
-            ].map((item) => {
+            ].map((item, index) => {
               const Icon = item.icon
               const share = summary.totalAppointments === 0 ? 0 : (item.value * 100) / summary.totalAppointments
               return (
-                <div
+                <motion.div
                   key={item.label}
+                  {...cardMotion(0.16 + index * 0.05)}
                   className="rounded-[1.8rem] border border-line bg-white p-6 shadow-[0_20px_45px_-35px_rgba(3,15,43,0.35)]"
                 >
                   <div className="flex items-center justify-between gap-3">
@@ -615,22 +738,30 @@ export function AdminHomePage() {
                     </span>
                   </div>
                   <div className="mt-4 flex items-end justify-between gap-4">
-                    <p className="text-4xl font-extrabold tracking-[-0.04em] text-ink">{item.value}</p>
+                    <p className="text-4xl font-extrabold tracking-[-0.04em] text-ink">
+                      <CountUp value={item.value} />
+                    </p>
                     <span className="pb-1 text-xs font-extrabold text-muted">
                       {percentOf(item.value, summary.totalAppointments)}
                     </span>
                   </div>
                   <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-mist">
-                    <div className={`h-full rounded-full ${item.bar}`} style={{ width: `${Math.min(100, share)}%` }} />
+                    <motion.div
+                      className={`h-full rounded-full ${item.bar}`}
+                      initial={{ width: 0 }}
+                      animate={{ width: `${Math.min(100, share)}%` }}
+                      transition={{ duration: 0.7, delay: 0.1 + index * 0.05, ease: 'easeOut' }}
+                    />
                   </div>
-                </div>
+                </motion.div>
               )
             })}
           </div>
 
           {/* Gráficas con Chart.js */}
           <div className="grid gap-6 lg:grid-cols-12">
-            <section
+            <motion.section
+              {...cardMotion(0.2)}
               className="flex min-w-0 flex-col rounded-[1.8rem] border border-line bg-white p-6 shadow-[0_20px_45px_-35px_rgba(3,15,43,0.35)] sm:p-7 lg:col-span-7"
               aria-labelledby="dashboard-daily-title"
             >
@@ -639,7 +770,9 @@ export function AdminHomePage() {
                   <h2 id="dashboard-daily-title" className="text-2xl font-extrabold tracking-[-0.03em] text-ink">
                     Reservas por día
                   </h2>
-                  <p className="mt-1 text-sm text-muted">Citas registradas en cada día del rango.</p>
+                  <p className="mt-1 text-sm text-muted">
+                    Citas registradas en cada día del rango. Haz clic en una barra para ver ese día.
+                  </p>
                 </div>
                 <div className="flex flex-wrap gap-3 text-[11px] font-bold text-muted">
                   <span className="inline-flex items-center gap-1.5">
@@ -679,9 +812,10 @@ export function AdminHomePage() {
                   <Bar data={dailyData} options={dailyOptions} />
                 </div>
               )}
-            </section>
+            </motion.section>
 
-            <section
+            <motion.section
+              {...cardMotion(0.26)}
               className="flex min-w-0 flex-col rounded-[1.8rem] border border-line bg-white p-6 shadow-[0_20px_45px_-35px_rgba(3,15,43,0.35)] sm:p-7 lg:col-span-5"
               aria-labelledby="dashboard-top-services-title"
             >
@@ -693,7 +827,8 @@ export function AdminHomePage() {
                   Top servicios
                 </h2>
                 <p className="mt-1 text-sm text-muted">
-                  Los más reservados en el rango. Pasa el cursor para ver atendidas e ingresos.
+                  Los más reservados en el rango. Pasa el cursor para ver detalle y haz clic para
+                  filtrar reservas.
                 </p>
               </div>
 
@@ -718,109 +853,64 @@ export function AdminHomePage() {
                   <Bar data={topData} options={topOptions} />
                 </div>
               )}
-            </section>
+            </motion.section>
           </div>
 
-          {/* Calendario y próximas 24 horas */}
+          {/* Calendario FullCalendar y próximas 24 horas */}
           <div className="grid gap-6 lg:grid-cols-12">
-            <section
+            <motion.section
+              {...cardMotion(0.3)}
               className="min-w-0 rounded-[1.8rem] border border-line bg-white p-6 shadow-[0_20px_45px_-35px_rgba(3,15,43,0.35)] sm:p-7 lg:col-span-7"
               aria-labelledby="dashboard-calendar-title"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 id="dashboard-calendar-title" className="text-2xl font-extrabold tracking-[-0.03em] text-ink">
                     Calendario
                   </h2>
-                  <p className="mt-1 text-sm font-semibold text-electric">
-                    {formatMonthLabel(data.calendarMonth)}
+                  <p className="mt-1 text-sm text-muted">
+                    Citas del mes por estado. Haz clic en una cita para ver el detalle o en un día
+                    para abrir sus reservas.
                   </p>
                 </div>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setCalendarMonth((month) => shiftMonth(month, -1))}
-                    aria-label="Mes anterior"
-                    className="grid h-10 w-10 place-items-center rounded-full border border-line text-muted transition hover:border-electric/40 hover:text-electric"
-                  >
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCalendarMonth((month) => shiftMonth(month, 1))}
-                    aria-label="Mes siguiente"
-                    className="grid h-10 w-10 place-items-center rounded-full border border-line text-muted transition hover:border-electric/40 hover:text-electric"
-                  >
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
               </div>
 
-              <div className="mt-6 grid grid-cols-7 gap-1.5 text-center">
-                {weekdayLabels.map((label) => (
-                  <span
-                    key={label}
-                    className="pb-1 text-[10px] font-bold uppercase tracking-[0.08em] text-muted/70 sm:text-[11px]"
-                  >
-                    {label}
-                  </span>
-                ))}
-                {calendarCells.map((cell, index) => {
-                  if (!cell.date || !cell.day) {
-                    return <span key={`empty-${index}`} aria-hidden="true" />
-                  }
-
-                  const day = calendarByDate.get(cell.date)
-                  const isToday = cell.date === today
-                  const isWeekend = index % 7 >= 5
-                  const label = day
-                    ? `${formatDateInputLong(cell.date)}: ${day.total} ${
-                        day.total === 1 ? 'cita' : 'citas'
-                      } (${day.scheduled} programadas, ${day.attended} atendidas, ${day.cancelled} canceladas)`
-                    : `${formatDateInputLong(cell.date)}: sin citas`
-
-                  return (
-                    <div
-                      key={cell.date}
-                      title={label}
-                      aria-label={label}
-                      className={`flex min-h-[64px] flex-col rounded-[0.9rem] p-1.5 text-left sm:min-h-[78px] sm:rounded-[1.1rem] sm:p-2.5 ${
-                        day
-                          ? 'border border-line bg-white shadow-[0_10px_24px_-20px_rgba(3,15,43,0.4)]'
-                          : isWeekend
-                            ? 'bg-mist/50'
-                            : 'bg-mist/80'
-                      } ${isToday ? 'ring-2 ring-electric ring-offset-1' : ''}`}
-                    >
-                      <span
-                        className={`text-xs font-extrabold sm:text-sm ${
-                          isToday ? 'text-electric' : day ? 'text-ink' : 'text-muted/70'
-                        }`}
-                      >
-                        {cell.day}
-                      </span>
-                      {day && (
-                        <span className="mt-auto flex flex-wrap items-center gap-1">
-                          {day.scheduled > 0 && (
-                            <span className="h-1.5 w-1.5 rounded-full bg-electric" aria-hidden="true" />
-                          )}
-                          {day.attended > 0 && (
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-                          )}
-                          {day.cancelled > 0 && (
-                            <span className="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true" />
-                          )}
-                          <span className="text-[10px] font-extrabold text-ink sm:text-[11px]">
-                            {day.total}
-                          </span>
-                        </span>
-                      )}
-                    </div>
-                  )
-                })}
+              <div className="admin-calendar mt-5 min-w-0">
+                <FullCalendar
+                  ref={calendarRef}
+                  plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+                  locale={esLocale}
+                  initialView="dayGridMonth"
+                  initialDate={`${data.calendarMonth}-01T12:00:00`}
+                  firstDay={1}
+                  height="auto"
+                  headerToolbar={{
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay',
+                  }}
+                  buttonText={{ today: 'Hoy', month: 'Mes', week: 'Semana', day: 'Día' }}
+                  dayMaxEvents={3}
+                  eventDisplay="block"
+                  displayEventTime
+                  eventTimeFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
+                  events={calendarEvents}
+                  datesSet={handleDatesSet}
+                  eventClick={handleEventClick}
+                  eventDidMount={(info) => {
+                    const event = info.event.extendedProps.event as DashboardCalendarEvent | undefined
+                    if (event) {
+                      info.el.setAttribute(
+                        'title',
+                        `${limaTimeRange(event.startUtc, event.endUtc)} · ${event.serviceName} — ${event.clientName} (${event.status})`,
+                      )
+                    }
+                  }}
+                  dateClick={(arg) => navigate(`/admin/reservas?from=${arg.dateStr}&to=${arg.dateStr}`)}
+                />
               </div>
 
-              <div className="mt-5 flex flex-wrap gap-4 border-t border-line pt-4 text-[11px] font-bold text-muted">
+              <div className="mt-4 flex flex-wrap gap-4 border-t border-line pt-4 text-[11px] font-bold text-muted">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-electric" aria-hidden="true" />
                   Programadas
@@ -834,9 +924,10 @@ export function AdminHomePage() {
                   Canceladas
                 </span>
               </div>
-            </section>
+            </motion.section>
 
-            <section
+            <motion.section
+              {...cardMotion(0.36)}
               className="flex min-w-0 flex-col rounded-[1.8rem] border border-line bg-white p-6 shadow-[0_20px_45px_-35px_rgba(3,15,43,0.35)] sm:p-7 lg:col-span-5"
               aria-labelledby="dashboard-upcoming-title"
             >
@@ -872,7 +963,13 @@ export function AdminHomePage() {
                     )}. ¡Te esperamos!`
 
                     return (
-                      <li key={appointment.id} className="rounded-[1.3rem] border border-line bg-mist/60 p-4">
+                      <motion.li
+                        key={appointment.id}
+                        initial={{ opacity: 0, x: -8 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="rounded-[1.3rem] border border-line bg-mist/60 p-4 transition hover:border-electric/30"
+                      >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <p className="truncate text-sm font-extrabold text-ink">{appointment.clientName}</p>
@@ -905,15 +1002,128 @@ export function AdminHomePage() {
                             Avisar por WhatsApp
                           </a>
                         )}
-                      </li>
+                      </motion.li>
                     )
                   })}
                 </ul>
               )}
-            </section>
+            </motion.section>
           </div>
         </div>
       ) : null}
+
+      {selectedEvent && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-navy-deep/70 p-4 backdrop-blur-sm"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setSelectedEvent(null)
+          }}
+        >
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="calendar-event-title"
+            initial={{ opacity: 0, scale: 0.96, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+            className="w-full max-w-lg rounded-[2rem] border border-line bg-white p-6 shadow-[0_40px_90px_-30px_rgba(3,15,43,0.8)] sm:p-8"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <span className="v2-eyebrow text-electric">Detalle de la cita</span>
+                <h2
+                  id="calendar-event-title"
+                  className="mt-2 text-2xl font-extrabold tracking-[-0.03em] text-ink"
+                >
+                  {selectedEvent.serviceName}
+                </h2>
+                <p className="mt-1 text-sm text-muted">Cita #{selectedEvent.id}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedEvent(null)}
+                aria-label="Cerrar detalle de la cita"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line text-muted transition hover:border-ink/20 hover:text-ink"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <dl className="mt-5 space-y-3 border-t border-line pt-5 text-sm">
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted">Cliente</dt>
+                <dd className="text-right font-bold text-ink">{selectedEvent.clientName}</dd>
+              </div>
+              {selectedEvent.clientPhone && (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted">Teléfono</dt>
+                  <dd className="text-right font-semibold text-ink">{selectedEvent.clientPhone}</dd>
+                </div>
+              )}
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted">Fecha y hora</dt>
+                <dd className="text-right font-semibold text-ink">
+                  {formatDateInputLong(limaDateInputFromUtc(selectedEvent.startUtc))}
+                  <br />
+                  {limaTimeRange(selectedEvent.startUtc, selectedEvent.endUtc)} (Lima)
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted">Estado</dt>
+                <dd>
+                  <span
+                    className={`inline-block rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em] ${
+                      selectedEvent.status === 'Atendida'
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : selectedEvent.status === 'Cancelada'
+                          ? 'bg-red-50 text-red-600'
+                          : 'bg-electric/10 text-electric'
+                    }`}
+                  >
+                    {selectedEvent.status}
+                  </span>
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted">Precio</dt>
+                <dd className="text-right font-extrabold text-ink">
+                  {formatSoles(selectedEvent.servicePrice)}
+                </dd>
+              </div>
+              {selectedEvent.notes && (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted">Notas</dt>
+                  <dd className="text-right text-muted">{selectedEvent.notes}</dd>
+                </div>
+              )}
+            </dl>
+
+            <div className="mt-6 flex flex-col gap-2.5 border-t border-line pt-5 sm:flex-row sm:flex-wrap">
+              <Link
+                to={`/admin/reservas?from=${limaDateInputFromUtc(selectedEvent.startUtc)}&to=${limaDateInputFromUtc(selectedEvent.startUtc)}`}
+                className="v2-btn v2-btn-blue v2-btn-sm"
+              >
+                Ver reservas del día
+              </Link>
+              {selectedEvent.clientPhone && (
+                <a
+                  href={whatsAppUrlForPhone(
+                    selectedEvent.clientPhone,
+                    `Hola ${selectedEvent.clientName}, te recordamos tu cita de ${selectedEvent.serviceName} en FisioMarca el ${formatDateInputLong(limaDateInputFromUtc(selectedEvent.startUtc))} de ${limaTime(selectedEvent.startUtc)} a ${limaTime(selectedEvent.endUtc)}. ¡Te esperamos!`,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="v2-btn v2-btn-outline-dark v2-btn-sm"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  Avisar por WhatsApp
+                </a>
+              )}
+            </div>
+          </motion.div>
+        </div>
+      )}
     </div>
   )
 }

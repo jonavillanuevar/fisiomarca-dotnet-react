@@ -11,6 +11,11 @@
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^6.0.0",
+    "@fullcalendar/core": "^6.1.22",
+    "@fullcalendar/daygrid": "^6.1.22",
+    "@fullcalendar/interaction": "^6.1.22",
+    "@fullcalendar/react": "^6.1.22",
+    "@fullcalendar/timegrid": "^6.1.22",
     "@tailwindcss/vite": "^4.3.5",
     "chart.js": "^4.6.4",
     "lucide-react": "^1.96.0",
