@@ -1,9 +1,10 @@
-import { LoaderCircle, Search, X } from 'lucide-react'
+import { ArrowRight, CheckCircle2, LoaderCircle, Search, X } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ServiceCard } from '../components/catalog/ServiceCard'
 import { ServiceCardSkeleton } from '../components/catalog/ServiceCardSkeleton'
 import { Reveal } from '../components/ui/Reveal'
+import { MAX_CART_ITEMS, useCart } from '../context/cart-context'
 import { getCategories, getServices } from '../lib/api'
 import { formatSoles } from '../lib/format'
 import { useApi } from '../lib/useApi'
@@ -23,6 +24,7 @@ function categoryPillClass(active: boolean): string {
 
 export function ServicesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const { count, isFull } = useCart()
 
   const query = (searchParams.get('q') ?? '').trim()
 
@@ -158,8 +160,9 @@ export function ServicesPage() {
               <span className="block text-electric-soft">que necesitas.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/70">
-              Filtra por categoría, precio o palabra clave. Todas nuestras sesiones duran 45 minutos
-              y se atienden de lunes a viernes en Los Olivos.
+              Filtra por categoría, precio o palabra clave. Elige hasta {MAX_CART_ITEMS} servicios
+              por cita: cada uno se atiende en una sesión de 45 minutos, de lunes a viernes en Los
+              Olivos.
             </p>
           </Reveal>
         </div>
@@ -304,6 +307,20 @@ export function ServicesPage() {
               </div>
             </form>
           </div>
+
+          {isFull && (
+            <div className="mt-8 flex flex-col gap-3 rounded-[1.6rem] border border-electric/20 bg-electric/[0.06] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="flex items-start gap-2.5 text-sm font-semibold leading-relaxed text-ink">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-electric" aria-hidden="true" />
+                Tu carrito está completo: {count} de {MAX_CART_ITEMS} servicios (135 min por cita).
+                Para agregar otro, quita uno primero.
+              </p>
+              <Link to="/carrito" className="v2-btn v2-btn-blue v2-btn-sm shrink-0">
+                Ver carrito
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          )}
 
           {/* Resultados */}
           <div className="mt-10 flex flex-wrap items-center justify-between gap-3">

@@ -113,12 +113,12 @@ Sin SMTP configurado, el enlace de recuperación se escribe en el log de la API 
   - Citas fijas de **45 minutos**; inicios cada 30 minutos dentro de mañana (07:00–11:00) y tarde (14:00–18:00), sin cruzar el receso de 12:00 a 14:00.
   - Solo **lunes a viernes**; sábados, domingos y **feriados nacionales del Perú** bloqueados. Los feriados 2026–2027 se siembran de forma idempotente en la tabla `Holidays`.
   - Todos los cálculos de “ya pasó” y de la ventana de **24 horas** usan `America/Lima` (UTC-5) mediante `TimeProvider`; las fechas se guardan en UTC y la SPA las muestra en hora de Lima.
-  - Reserva múltiple: **una cita independiente por servicio**, consecutiva y atómica. Si alguna no cabe, no se crea ninguna (`409`). Si dos clientes intentan la misma franja a la vez, solo una reserva prospera (`409` para la otra) gracias a una transacción con `sp_getapplock`.
+  - Reserva múltiple: **hasta 3 servicios por cita** (máximo 135 min), con **una cita independiente por servicio**, consecutiva y atómica. Si un cuarto servicio se intenta reservar, la API responde `400`; si alguna cita no cabe, no se crea ninguna (`409`). Si dos clientes intentan la misma franja a la vez, solo una reserva prospera (`409` para la otra) gracias a una transacción con `sp_getapplock`.
   - Cada cita congela nombre y precio del servicio. Al **reprogramar** se aplica el precio vigente del servicio y la cita sigue `Programada`.
   - Estados: `Programada → Atendida` (solo admin, cuando la hora de inicio ya pasó) o `Programada → Cancelada`. `Atendida` y `Cancelada` son finales e irreversibles. El cliente cancela o reprograma con **≥ 24 h** de anticipación; el admin está exento y puede marcar como atendida.
   - Acceso por propiedad: si un cliente intenta cancelar o reprogramar una cita ajena, la API responde `404`.
 - **Frontend**
-  - Carrito de servicios **sin cantidades** (agregar uno ya presente no lo duplica), persistido en `localStorage`, con contador en la navbar y páginas `/carrito` y `/checkout`.
+  - Carrito de servicios **sin cantidades** y con **máximo 3 servicios por cita** (agregar uno ya presente no lo duplica y un cuarto no se permite), persistido en `localStorage`, con contador en la navbar y páginas `/carrito` y `/checkout`.
   - En `/checkout` se elige fecha y franja disponible real; el login/registro devuelve al checkout tras autenticarse. Al confirmar se muestran las citas creadas y el carrito se vacía.
   - `/mis-reservas` lista próximas sesiones e historial, con cancelación confirmada y reprogramación en línea (misma validación de disponibilidad).
   - El pago en línea no se implementa en esta porción: el pago se coordina en el centro. Los enlaces de WhatsApp siguen siendo `wa.me` sin mensajes automáticos.
@@ -130,9 +130,9 @@ Sin SMTP configurado, el enlace de recuperación se escribe en el log de la API 
 
 | Método y ruta | Descripción | Acceso |
 |---|---|---|
-| `GET /api/appointments/availability?date=YYYY-MM-DD&serviceIds=1,2&excludeAppointmentId=` | Franjas de 30 min para la fecha y servicios indicados (`available`, `occupied`, `past`, `outside`) y motivo de cierre (`past_date`, `weekend`, `holiday`). | Público |
+| `GET /api/appointments/availability?date=YYYY-MM-DD&serviceIds=1,2&excludeAppointmentId=` | Franjas de 30 min para la fecha y hasta 3 servicios (`available`, `occupied`, `past`, `outside`) y motivo de cierre (`past_date`, `weekend`, `holiday`). | Público |
 | `GET /api/appointments` | Citas del usuario autenticado, ordenadas por fecha descendente. | `Cliente` o `Admin` |
-| `POST /api/appointments` | Crea la reserva (`serviceIds`, `date`, `startTime`, `notes` opcional). Devuelve `201` con las citas, totales y rango UTC. | `Cliente` o `Admin` |
+| `POST /api/appointments` | Crea la reserva con 1 a 3 servicios (`serviceIds`, `date`, `startTime`, `notes` opcional). Devuelve `201` con las citas, totales y rango UTC. | `Cliente` o `Admin` |
 | `POST /api/appointments/{id}/cancel` | Cancela una cita `Programada`; valida propiedad y 24 h para clientes. | Dueño o `Admin` |
 | `PUT /api/appointments/{id}/reschedule` | Reprograma una cita `Programada` (`date`, `startTime`, `serviceId` opcional); actualiza el precio vigente. | Dueño o `Admin` |
 | `POST /api/appointments/{id}/attend` | Marca como `Atendida` una cita `Programada` cuya hora de inicio ya pasó. | Solo `Admin` |
@@ -214,12 +214,12 @@ Con Docker en marcha, los tests de integración levantan automáticamente un con
 - `AccountRulesTests` (unitarios): política de contraseña, normalización de email y validación de nombre y teléfono.
 - `AccountServiceTests` (unitarios): registro, login, rotación/expiración de refresh tokens, logout, perfil, cambio de contraseña y recuperación, con dobles en memoria.
 - `BookingRulesTests` (unitarios): franjas de 30 min, bloques mañana/tarde, duración total, feriados, ventana de 24 h y zona horaria de Lima.
-- `AppointmentServiceTests` (unitarios): disponibilidad, reserva simple y múltiple atómica, conflictos, cancelación, reprogramación con precio vigente, propiedad, estados finales y marcado como atendida, con repositorio y `TimeProvider` falsos.
+- `AppointmentServiceTests` (unitarios): disponibilidad, reserva simple y múltiple atómica, límite de 3 servicios, conflictos, cancelación, reprogramación con precio vigente, propiedad, estados finales y marcado como atendida, con repositorio y `TimeProvider` falsos.
 - `CatalogEndpointsTests` (integración): HTTP → controlador → caso de uso → EF Core → SQL Server; cubren listado, búsqueda, filtros combinados, comodines literales, categorías/servicios inactivos y salud de la API.
 - `AccountEndpointsTests` (integración): registro y duplicados, login con cuentas demo, rate limiting, refresh/logout, verificación de rol (`403` en admin), perfil, cambio de contraseña y recuperación con token válido, reutilizado y vencido.
-- `AppointmentEndpointsTests` (integración): disponibilidad y motivos de cierre, reserva simple/múltiple, rechazos por fecha/feriado, concurrencia real, cancelación, reprogramación, cita ajena y permisos de admin.
+- `AppointmentEndpointsTests` (integración): disponibilidad y motivos de cierre, reserva simple/múltiple, límite de 3 servicios, rechazos por fecha/feriado, concurrencia real, cancelación, reprogramación, cita ajena y permisos de admin.
 
-En total son **125 tests** (la mayoría de integración se ejecutan contra SQL Server 2025 real).
+En total son **127 tests** (la mayoría de integración se ejecutan contra SQL Server 2025 real).
 
 Para el frontend:
 

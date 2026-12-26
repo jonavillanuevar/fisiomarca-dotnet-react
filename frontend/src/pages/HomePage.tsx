@@ -15,7 +15,7 @@ import { Link } from 'react-router-dom'
 import { CountUp } from '../components/ui/CountUp'
 import { ParallaxImage } from '../components/ui/ParallaxImage'
 import { Reveal } from '../components/ui/Reveal'
-import { useCart } from '../context/cart-context'
+import { MAX_CART_ITEMS, useCart } from '../context/cart-context'
 import { getCategories, getServices } from '../lib/api'
 import { CLINIC, whatsAppUrl } from '../lib/constants'
 import { formatSoles } from '../lib/format'
@@ -50,7 +50,7 @@ const highlights = [
 ]
 
 export function HomePage() {
-  const { add, has } = useCart()
+  const { add, has, isFull, count } = useCart()
   const services = useApi((signal) => getServices({}, signal), [])
   const categories = useApi((signal) => getCategories(signal), [])
 
@@ -307,6 +307,20 @@ export function HomePage() {
             </Reveal>
           </div>
 
+          {isFull && (
+            <div className="mt-8 flex flex-col gap-3 rounded-[1.6rem] border border-electric/20 bg-electric/[0.06] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="flex items-start gap-2.5 text-sm font-semibold leading-relaxed text-ink">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-electric" aria-hidden="true" />
+                Tu carrito está completo: {count} de {MAX_CART_ITEMS} servicios (135 min por
+                cita). Para agregar otro, quita uno primero.
+              </p>
+              <Link to="/carrito" className="v2-btn v2-btn-blue v2-btn-sm shrink-0">
+                Ver carrito
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          )}
+
           <div className="mt-12">
             {services.loading && !services.data ? (
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" aria-hidden="true">
@@ -332,19 +346,23 @@ export function HomePage() {
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {featuredServices.map((service, index) => {
                   const inCart = has(service.id)
+                  const limitReached = isFull && !inCart
 
                   return (
                     <Reveal key={service.id} delay={index * 0.12} variant="tilt" className="h-full">
                       <button
                         type="button"
                         onClick={() => add(service)}
+                        disabled={limitReached}
                         onMouseMove={handleSpotlightMove}
                         aria-label={
                           inCart
                             ? `${service.name} ya está en el carrito`
-                            : `Agregar ${service.name} al carrito`
+                            : limitReached
+                              ? `${service.name}: máximo 3 servicios por cita`
+                              : `Agregar ${service.name} al carrito`
                         }
-                        className="v2-spotlight v2-spotlight-light group flex h-full w-full flex-col rounded-[1.9rem] text-left transition duration-300 hover:-translate-y-1.5"
+                        className="v2-spotlight v2-spotlight-light group flex h-full w-full flex-col rounded-[1.9rem] text-left transition duration-300 hover:-translate-y-1.5 disabled:cursor-not-allowed"
                       >
                         <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.9rem] bg-mist transition-shadow duration-500 group-hover:shadow-[0_30px_60px_-30px_rgba(31,91,255,0.45)]">
                           {service.imageUrl ? (
@@ -371,6 +389,11 @@ export function HomePage() {
                             <span className="v2-chip absolute bottom-4 right-4 z-[2] bg-electric text-white">
                               <Check className="h-3 w-3" aria-hidden="true" />
                               En el carrito
+                            </span>
+                          )}
+                          {limitReached && (
+                            <span className="v2-chip absolute bottom-4 right-4 z-[2] bg-navy/90 text-white">
+                              Máximo 3
                             </span>
                           )}
                         </div>

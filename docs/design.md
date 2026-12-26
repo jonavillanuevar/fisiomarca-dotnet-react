@@ -46,7 +46,7 @@ El frontend React (v2, en `frontend/`) usa una identidad propia: azul marino pro
 
 ## 5. Reservas (porción 3)
 
-- **Carrito** (`/carrito`): lista de servicios únicos, duración total (45 min por servicio), total y CTA al checkout. Persistido en `localStorage` (`fisiomarca.cart.v1`).
+- **Carrito** (`/carrito`): lista de hasta 3 servicios únicos (máximo 135 min), duración total, total y CTA al checkout. Al llegar al límite, el catálogo deshabilita nuevos servicios y muestra un aviso. Persistido en `localStorage` (`fisiomarca.cart.v1`).
 - **Checkout** (`/checkout`): resumen de la reserva, selector de fecha, franjas de 30 minutos agrupadas en mañana/tarde (`SlotPicker`), notas y confirmación. Requiere sesión; el login/registro devuelve al checkout.
 - **Mis reservas** (`/mis-reservas`): próximas sesiones e historial; cada cita muestra fecha en Lima, hora, servicio, precio y estado. Cancelar pide confirmación; reprogramar abre el selector de fecha/franjas en línea.
 - **Estados**: `Programada` (azul), `Atendida` (verde) y `Cancelada` (rojo). Las acciones de cliente solo aparecen cuando la API marca `canCancel`/`canReschedule`.

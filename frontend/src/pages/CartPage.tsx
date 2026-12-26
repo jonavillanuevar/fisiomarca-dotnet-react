@@ -1,11 +1,11 @@
 import { ArrowRight, Clock3, ShoppingBag, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Reveal } from '../components/ui/Reveal'
-import { useCart } from '../context/cart-context'
+import { MAX_CART_ITEMS, useCart } from '../context/cart-context'
 import { formatSoles } from '../lib/format'
 
 export function CartPage() {
-  const { items, count, total, remove } = useCart()
+  const { items, count, total, isFull, remove } = useCart()
   const totalDuration = count * 45
 
   return (
@@ -25,8 +25,9 @@ export function CartPage() {
               Tu carrito de servicios.
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/70">
-              Revisa los servicios que elegiste y continúa al checkout para escoger fecha y horario.
-              Cada servicio se reserva en una sesión de 45 minutos.
+              Elige hasta {MAX_CART_ITEMS} servicios por cita y continúa al checkout para escoger
+              fecha y horario. Cada servicio se reserva en una sesión consecutiva de 45 minutos
+              (135 minutos como máximo).
             </p>
           </Reveal>
         </div>
@@ -44,7 +45,7 @@ export function CartPage() {
                   Tu carrito está vacío
                 </h2>
                 <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
-                  Agrega los servicios que necesitas desde el catálogo. No hay cantidades: cada
+                  Agrega hasta {MAX_CART_ITEMS} servicios desde el catálogo. No hay cantidades: cada
                   servicio se agrega una sola vez.
                 </p>
                 <Link to="/servicios" className="v2-btn v2-btn-blue mt-7">
@@ -116,6 +117,12 @@ export function CartPage() {
                   <ArrowRight className="h-4 w-4 rotate-180" aria-hidden="true" />
                   Seguir eligiendo servicios
                 </Link>
+                {isFull && (
+                  <p className="mt-2 text-xs font-semibold text-muted">
+                    Llegaste al máximo de {MAX_CART_ITEMS} servicios por cita. Quita uno para
+                    agregar otro.
+                  </p>
+                )}
               </Reveal>
 
               {/* Resumen: las tarjetas empiezan debajo del hero, sobre la superficie clara. */}
@@ -127,7 +134,9 @@ export function CartPage() {
                   <dl className="mt-6 space-y-3 border-t border-white/10 pt-5 text-sm">
                     <div className="flex items-center justify-between gap-4">
                       <dt className="text-white/60">Servicios</dt>
-                      <dd className="font-bold">{count}</dd>
+                      <dd className="font-bold">
+                        {count} de {MAX_CART_ITEMS}
+                      </dd>
                     </div>
                     <div className="flex items-center justify-between gap-4">
                       <dt className="text-white/60">Duración total</dt>

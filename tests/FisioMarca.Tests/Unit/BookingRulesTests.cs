@@ -65,9 +65,10 @@ public class BookingRulesTests
     }
 
     [Fact]
-    public void TotalDuration_Is45MinutesPerAppointment()
+    public void TotalDuration_Is45MinutesPerAppointment_AndBookingAllowsThreeServices()
     {
+        Assert.Equal(3, BookingRules.MaxServicesPerBooking);
         Assert.Equal(45, BookingRules.TotalDurationMinutes(1));
-        Assert.Equal(135, BookingRules.TotalDurationMinutes(3));
+        Assert.Equal(135, BookingRules.TotalDurationMinutes(BookingRules.MaxServicesPerBooking));
     }
 }

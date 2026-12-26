@@ -46,10 +46,10 @@ frontend/
 ## Rutas
 
 - `/` — Home landing: hero con foto, presentación, servicios, especialidades en bento oscuro, proceso + banda azul, contacto con formulario WhatsApp y mapa.
-- `/servicios` — catálogo con búsqueda, precio máximo (S/ 50–100) y categorías en píldoras. Los servicios se agregan al carrito (sin cantidades).
+- `/servicios` — catálogo con búsqueda, precio máximo (S/ 50–100) y categorías en píldoras. Los servicios se agregan al carrito (sin cantidades y máximo 3 por cita).
 - `/nosotros` — presentación, valores/visión/misión y sedes.
-- `/carrito` — servicios seleccionados y total; continuar al checkout.
-- `/checkout` — fecha, horario disponible, notas y confirmación de la reserva (requiere sesión).
+- `/carrito` — servicios seleccionados (hasta 3) y total; continuar al checkout.
+- `/checkout` — fecha, horario disponible, notas y confirmación de la reserva de 1 a 3 servicios (45 min cada uno, requiere sesión).
 - `/mis-reservas` — citas del cliente con cancelar/reprogramar según reglas (requiere sesión).
 - `/login`, `/registro`, `/recuperar-password`, `/restablecer-password` — cuentas.
 - `/mi-cuenta` — perfil y cambio de contraseña (requiere sesión).
@@ -64,4 +64,4 @@ frontend/
 - **Navbar**: transparente sobre el hero; al hacer scroll se convierte en píldora navy con blur, con contador del carrito.
 - **Efectos de scroll**: tarjetas con inclinación 3D + elevación (`Reveal`) que se repiten cada vez que entran al viewport, aparición escalonada, parallax en imágenes (`ParallaxImage`), contadores (`CountUp`) y spotlight que sigue al cursor. Respeta `prefers-reduced-motion`.
 - **Formulario de contacto**: valida nombre y teléfono y abre WhatsApp con el mensaje precargado (no tiene backend propio).
-- **Reservas**: carrito sin cantidades → checkout con disponibilidad real → Mis reservas (cancelar/reprogramar). El pago queda para una etapa posterior.
+- **Reservas**: carrito sin cantidades (máximo 3 servicios por cita, 45 min cada uno) → checkout con disponibilidad real → Mis reservas (cancelar/reprogramar). El pago queda para una etapa posterior.

@@ -40,7 +40,7 @@ El proyecto se construye por **porciones verticales**:
 | Recuperación de contraseña | Token de Identity + abstracción `IEmailSender`: remitente falso/log en desarrollo y tests; SMTP configurable por variables de entorno en despliegue. |
 | Gestión de usuarios | No hay pantalla de administración de usuarios. Solo admin de semilla y clientes autorregistrados. |
 | Estados de cita | `Programada → Atendida` o `Programada → Cancelada`. Los estados finales no se revierten. |
-| Reservas múltiples | Una cita independiente de 45 min por servicio, consecutivas. Cada una se cancela o reprograma por separado. |
+| Reservas múltiples | Hasta **3 servicios** por reserva: una cita independiente de 45 min por servicio, consecutivas (máximo 135 min). Cada una se cancela o reprograma por separado. |
 | Cancelación / reprogramación | Cliente: solo si faltan **≥ 24 h** para el inicio. Admin: sin esa restricción. Reprogramar actualiza el precio al precio vigente del servicio y mantiene `Programada`. |
 | WhatsApp | Solo enlaces `wa.me`. Sin Twilio, sin notificaciones ni recordatorios automáticos. |
 | Indicadores | Los del monolito original más **Ingresos (S/)**: suma de `ServicePrice` de las citas `Atendida` del rango. |
@@ -95,7 +95,7 @@ El proyecto se construye por **porciones verticales**:
 
 | ID | Regla |
 |---|---|
-| RN-RES-01 | Para reservar, el cliente elige uno o más servicios activos, una fecha y una hora de inicio disponible, y notas opcionales. |
+| RN-RES-01 | Para reservar, el cliente elige de uno a tres servicios activos, una fecha y una hora de inicio disponible, y notas opcionales. |
 | RN-RES-02 | La reserva nace directamente en estado `Programada`; no necesita confirmación del administrador. |
 | RN-RES-03 | Con varios servicios se crea **una cita independiente por servicio**, de 45 minutos cada una, consecutivas (`inicio`, `inicio + 45 min`, `inicio + 90 min`…), todas en el mismo bloque horario y sin solapes. |
 | RN-RES-04 | Cada cita guarda una instantánea del nombre del servicio y de su `ServicePrice` al momento de reservar. Cambios posteriores en el servicio no alteran citas ya creadas. |
@@ -103,6 +103,7 @@ El proyecto se construye por **porciones verticales**:
 | RN-RES-06 | La creación de citas se hace de forma atómica: si una de las citas de la reserva múltiple no cabe, no se crea ninguna. |
 | RN-RES-07 | Un cliente puede tener varias citas `Programada` en fechas distintas (o consecutivas si las reservó juntas), pero nunca dos citas solapadas. |
 | RN-RES-08 | La disponibilidad se consulta por fecha y lista de servicios: devuelve las franjas de 30 minutos indicando si están disponibles, ocupadas, pasadas o fuera de horario. |
+| RN-RES-09 | Una reserva admite como máximo **3 servicios** (3 × 45 min = 135 min consecutivos). La API rechaza con `400` más de tres servicios y el carrito no permite agregar un cuarto. |
 
 ### 4.5 Estados, cancelación y reprogramación
 
@@ -169,7 +170,7 @@ El proyecto se construye por **porciones verticales**:
 
 ### 5.3 Reservas del cliente (porción 3)
 
-- **RF-RES-01 Consultar disponibilidad** — Elegir uno o varios servicios y una fecha (calendario restringido a días hábiles no feriados) y ver las franjas disponibles.
+- **RF-RES-01 Consultar disponibilidad** — Elegir de uno a tres servicios y una fecha (calendario restringido a días hábiles no feriados) y ver las franjas disponibles.
 - **RF-RES-02 Reservar** — Confirmar la reserva; se muestran servicio(s), fecha, hora, duración total y precio total antes de confirmar.
 - **RF-RES-03 Mis reservas** — Listado de citas del cliente (fecha, hora, servicio, precio, estado, notas), con acciones de cancelar y reprogramar cuando corresponde, y enlace de contacto por WhatsApp.
 - **RF-RES-04 Cancelar** — Con confirmación; solo si se cumple la regla de 24 h.
@@ -264,6 +265,7 @@ Los criterios usan el formato Dado / Cuando / Entonces y se traducen en tests au
 - cuando confirma la reserva,
 - entonces se crean tres citas independientes de 45 minutos, consecutivas, cada una con su propio `ServicePrice`, todas `Programada`.
 - Y si la tercera cita no cabe en el bloque, no se crea ninguna y la API responde `409`.
+- Y si intenta reservar más de tres servicios, la API rechaza la solicitud con `400` y no crea ninguna cita.
 
 **CA-RES-03 — Franjas no disponibles**
 - Dado un día sábado, domingo o feriado, o una franja fuera de 07:00–12:00 / 14:00–19:00, o una franja ya ocupada, o una fecha pasada,
@@ -425,7 +427,7 @@ Los nombres, descripciones e imágenes provienen del monolito original; los prec
 |---|---|---|
 | 1 — Sitio público y catálogo | RN-CAT-01 a 07, RN-SEED-01/02, RF-PUB-01 a 05 | CA-CAT-01 a 06 |
 | 2 — Cuentas y seguridad | RN-SEG-01 a 11, RF-CUENTA-01 a 06 | CA-SEG-01 a 05 |
-| 3 — Reservas del cliente | RN-AG-01 a 08, RN-RES-01 a 08, RN-EST-01 a 07, RN-WA-01/02/04, RN-SEED-03/05, RF-RES-01 a 05 | CA-RES-01 a 04, CA-CAN-01 a 05, CA-EST-01, CA-WA-01 |
+| 3 — Reservas del cliente | RN-AG-01 a 08, RN-RES-01 a 09, RN-EST-01 a 07, RN-WA-01/02/04, RN-SEED-03/05, RF-RES-01 a 05 | CA-RES-01 a 04, CA-CAN-01 a 05, CA-EST-01, CA-WA-01 |
 | 4 — Panel de administración | RN-ADM-01/02, RN-IND-01 a 04, RN-EXP-01/02, RN-WA-03, RN-SEED-03/04, RF-ADMIN-01 a 05 | CA-ADM-01/02, CA-IND-01/02, CA-EXP-01, CA-WA-01 |
 
 ## 12. Glosario

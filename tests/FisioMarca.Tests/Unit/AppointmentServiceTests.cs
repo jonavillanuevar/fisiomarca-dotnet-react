@@ -73,6 +73,26 @@ public class AppointmentServiceTests
     }
 
     [Fact]
+    public async Task CreateOrAvailability_WithMoreThanThreeServices_FailsValidation()
+    {
+        var repo = CreateRepository();
+        var service = CreateService(repo);
+
+        var create = await service.CreateAsync(
+            "client-1",
+            new CreateAppointmentCommand([1, 2, 3, 4], "2027-01-05", "07:00", null));
+
+        Assert.False(create.Succeeded);
+        Assert.Equal(BookingError.Validation, create.ErrorType);
+        Assert.Contains("3", create.Error);
+        Assert.Empty(repo.Appointments);
+
+        var availability = await service.GetAvailabilityAsync(new DateOnly(2027, 1, 5), [1, 2, 3, 4]);
+        Assert.False(availability.Succeeded);
+        Assert.Equal(BookingError.Validation, availability.ErrorType);
+    }
+
+    [Fact]
     public async Task CreateAsync_WhenSlotOverlapsExistingAppointment_ReturnsConflictAndDoesNotCreate()
     {
         var repo = CreateRepository();
@@ -269,7 +289,8 @@ public class AppointmentServiceTests
         [
             new Service { Id = 1, Name = "Cervicalgia", Price = 65m, IsActive = true },
             new Service { Id = 2, Name = "Descarga muscular", Price = 60m, IsActive = true },
-            new Service { Id = 3, Name = "Lumbalgia", Price = 70m, IsActive = true }
+            new Service { Id = 3, Name = "Lumbalgia", Price = 70m, IsActive = true },
+            new Service { Id = 4, Name = "Vendaje neuromuscular", Price = 50m, IsActive = true }
         ]);
         repo.Holidays.Add(new Holiday { Date = new DateOnly(2027, 3, 25), Name = "Jueves Santo" });
         return repo;

@@ -10,8 +10,9 @@ interface ServiceCardProps {
 }
 
 export function ServiceCard({ service }: ServiceCardProps) {
-  const { add, has } = useCart()
+  const { add, has, isFull } = useCart()
   const inCart = has(service.id)
+  const limitReached = isFull && !inCart
 
   return (
     <article
@@ -67,15 +68,20 @@ export function ServiceCard({ service }: ServiceCardProps) {
           <button
             type="button"
             onClick={() => add(service)}
+            disabled={limitReached}
             aria-label={
               inCart
                 ? `${service.name} ya está en el carrito`
-                : `Agregar ${service.name} al carrito`
+                : limitReached
+                  ? `${service.name}: máximo 3 servicios por cita`
+                  : `Agregar ${service.name} al carrito`
             }
             className={`v2-btn v2-btn-sm ${
               inCart
                 ? 'border border-electric/25 bg-electric/10 text-electric'
-                : 'v2-btn-blue'
+                : limitReached
+                  ? 'cursor-not-allowed border border-line bg-mist text-muted'
+                  : 'v2-btn-blue'
             }`}
           >
             {inCart ? (
@@ -83,6 +89,8 @@ export function ServiceCard({ service }: ServiceCardProps) {
                 En el carrito
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
               </>
+            ) : limitReached ? (
+              'Máximo 3'
             ) : (
               <>
                 Agregar

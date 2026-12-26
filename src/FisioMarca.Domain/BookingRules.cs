@@ -15,6 +15,9 @@ public static class BookingRules
     /// <summary>Una sola agenda: como máximo una cita simultánea.</summary>
     public const int MaxSimultaneousAppointments = 1;
 
+    /// <summary>Máximo de servicios que se pueden reservar juntos en una cita (3 × 45 min = 135 min).</summary>
+    public const int MaxServicesPerBooking = 3;
+
     /// <summary>Antelación mínima para que un cliente cancele o reprograme.</summary>
     public const int CancellationNoticeHours = 24;
 

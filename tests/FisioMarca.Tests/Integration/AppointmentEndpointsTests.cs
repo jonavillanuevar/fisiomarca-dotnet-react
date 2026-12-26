@@ -159,6 +159,38 @@ public class AppointmentEndpointsTests
     }
 
     [Fact]
+    public async Task CreateBooking_WithMoreThanThreeServices_FailsValidationAndCreatesNothing()
+    {
+        using var client = CreateClient();
+        var session = await RegisterAsync(client);
+        var services = await GetServicesAsync(client);
+        int[] ids =
+        [
+            ServiceId(services, "Cervicalgia"),
+            ServiceId(services, "Descarga muscular"),
+            ServiceId(services, "Lumbalgia"),
+            ServiceId(services, "Masaje relajante")
+        ];
+
+        var availability = await client.GetAsync(
+            $"/api/appointments/availability?date=2027-01-19&serviceIds={string.Join(',', ids)}");
+        Assert.Equal(HttpStatusCode.BadRequest, availability.StatusCode);
+
+        var response = await client.SendAsync(Request(
+            HttpMethod.Post,
+            "/api/appointments",
+            new { serviceIds = ids, date = "2027-01-19", startTime = "07:00" },
+            session.Auth.AccessToken));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("3", body);
+
+        var mine = await GetMyAppointmentsAsync(client, session.Auth.AccessToken);
+        Assert.Empty(mine);
+    }
+
+    [Fact]
     public async Task CreateBooking_OnWeekendHolidayOrPast_FailsValidation()
     {
         using var client = CreateClient();

@@ -13,6 +13,7 @@ namespace FisioMarca.Application.Bookings;
 public sealed class AppointmentService
 {
     private const int MaxNotesLength = 500;
+    private const string MaxServicesMessage = "Solo puedes reservar hasta 3 servicios por cita.";
     private readonly IAppointmentRepository _repository;
     private readonly TimeProvider _timeProvider;
     private readonly TimeZoneInfo _timeZone;
@@ -39,6 +40,13 @@ public sealed class AppointmentService
             return BookingResult<AvailabilityDto>.Fail(
                 BookingError.Validation,
                 "Selecciona al menos un servicio para consultar la disponibilidad.");
+        }
+
+        if (ids.Count > BookingRules.MaxServicesPerBooking)
+        {
+            return BookingResult<AvailabilityDto>.Fail(
+                BookingError.Validation,
+                MaxServicesMessage);
         }
 
         var services = await _repository.GetActiveServicesAsync(ids, cancellationToken);
@@ -122,6 +130,13 @@ public sealed class AppointmentService
             return BookingResult<BookingResultDto>.Fail(
                 BookingError.Validation,
                 "Agrega al menos un servicio antes de reservar.");
+        }
+
+        if (ids.Count > BookingRules.MaxServicesPerBooking)
+        {
+            return BookingResult<BookingResultDto>.Fail(
+                BookingError.Validation,
+                MaxServicesMessage);
         }
 
         if (string.IsNullOrWhiteSpace(userId))
