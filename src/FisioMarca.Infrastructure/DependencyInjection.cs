@@ -8,6 +8,7 @@ using FisioMarca.Domain;
 using FisioMarca.Infrastructure.Email;
 using FisioMarca.Infrastructure.Identity;
 using FisioMarca.Infrastructure.Persistence;
+using FisioMarca.Infrastructure.Reports;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +40,9 @@ public static class DependencyInjection
         services.AddScoped<IServiceRepository, ServiceRepository>();
         services.AddScoped<IAppointmentRepository, AppointmentRepository>();
         services.AddScoped<IDashboardRepository, DashboardRepository>();
+        services.AddScoped<IAdminCatalogRepository, AdminCatalogRepository>();
+        services.AddScoped<IAdminAppointmentRepository, AdminAppointmentRepository>();
+        services.AddScoped<IAdminReportExporter, AdminReportExporter>();
 
         AddAuthOptions(services, configuration);
         AddIdentityAndJwt(services, configuration);

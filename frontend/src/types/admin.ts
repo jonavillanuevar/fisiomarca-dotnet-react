@@ -44,3 +44,64 @@ export interface DashboardData {
   upcomingNext24Hours: DashboardUpcomingAppointment[]
   calendar: DashboardDay[]
 }
+
+export interface AdminServiceItem {
+  id: number
+  name: string
+  description: string | null
+  price: number
+  imageUrl: string | null
+  categoryId: number | null
+  categoryName: string | null
+  isActive: boolean
+}
+
+export interface AdminCategoryItem {
+  id: number
+  name: string
+  isActive: boolean
+}
+
+export interface SaveServicePayload {
+  name: string
+  description: string | null
+  price: number
+  categoryId: number | null
+  imageUrl: string | null
+  isActive: boolean
+}
+
+export interface AdminAppointment {
+  id: number
+  clientId: string
+  clientName: string
+  clientEmail: string
+  clientPhone: string | null
+  serviceId: number
+  serviceName: string
+  servicePrice: number
+  startUtc: string
+  endUtc: string
+  status: 'Programada' | 'Atendida' | 'Cancelada'
+  notes: string | null
+  createdAtUtc: string
+  canCancel: boolean
+  canReschedule: boolean
+  canAttend: boolean
+}
+
+export interface AdminAppointmentList {
+  from: string
+  to: string
+  appointments: AdminAppointment[]
+}
+
+export interface AdminAppointmentFilters {
+  from?: string
+  to?: string
+  status?: string
+  search?: string
+  serviceId?: number
+}
+
+export type ExportFormat = 'pdf' | 'xlsx'

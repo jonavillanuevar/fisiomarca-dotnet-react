@@ -1,0 +1,128 @@
+using FisioMarca.Application.Admin;
+using FisioMarca.Application.Bookings;
+using FisioMarca.Domain;
+
+namespace FisioMarca.Tests.Unit;
+
+public class AdminAppointmentServiceTests
+{
+    // 10:00 en Lima (UTC-5) del lunes 1 de marzo de 2027.
+    private static readonly DateTime NowUtc = new(2027, 3, 1, 15, 0, 0, DateTimeKind.Utc);
+
+    [Fact]
+    public async Task Search_DefaultsToCurrentMonth_AndComputesAdminFlags()
+    {
+        var repo = new FakeAdminAppointmentRepository();
+        repo.Records.Add(Record(1, AppointmentStatus.Programada, new DateTime(2027, 3, 1, 14, 0, 0, DateTimeKind.Utc))); // ya empezó
+        repo.Records.Add(Record(2, AppointmentStatus.Programada, new DateTime(2027, 3, 1, 16, 0, 0, DateTimeKind.Utc))); // futuro
+        repo.Records.Add(Record(3, AppointmentStatus.Atendida, new DateTime(2027, 3, 1, 13, 0, 0, DateTimeKind.Utc)));
+        var service = CreateService(repo);
+
+        var result = await service.SearchAsync(null, null, null, null, null);
+
+        Assert.True(result.Succeeded);
+        var list = result.Value!;
+        Assert.Equal("2027-03-01", list.From);
+        Assert.Equal("2027-03-31", list.To);
+        Assert.Equal(new DateTime(2027, 3, 1, 5, 0, 0, DateTimeKind.Utc), repo.CapturedCriteria!.StartUtc);
+        Assert.Equal(new DateTime(2027, 4, 1, 5, 0, 0, DateTimeKind.Utc), repo.CapturedCriteria.EndUtc);
+        Assert.Equal(3, list.Appointments.Count);
+        var started = Assert.Single(list.Appointments, item => item.Id == 1);
+        Assert.True(started.CanAttend);
+        Assert.True(started.CanCancel);
+        Assert.False(list.Appointments.Single(item => item.Id == 2).CanAttend);
+        var attended = list.Appointments.Single(item => item.Id == 3);
+        Assert.False(attended.CanCancel);
+        Assert.False(attended.CanAttend);
+    }
+
+    [Fact]
+    public async Task Search_PassesNormalizedFilters_AndRejectsInvalidInput()
+    {
+        var repo = new FakeAdminAppointmentRepository();
+        var service = CreateService(repo);
+
+        var ok = await service.SearchAsync("2027-03-01", "2027-03-02", "Programada", "  lumbalgia  ", 4);
+        Assert.True(ok.Succeeded);
+        Assert.Equal(AppointmentStatus.Programada, repo.CapturedCriteria!.Status);
+        Assert.Equal("lumbalgia", repo.CapturedCriteria.Search);
+        Assert.Equal(4, repo.CapturedCriteria.ServiceId);
+
+        Assert.Equal(BookingError.Validation, (await service.SearchAsync("2027-03-02", "2027-03-01", null, null, null)).ErrorType);
+        Assert.Equal(BookingError.Validation, (await service.SearchAsync("2027-03-01", null, null, null, null)).ErrorType);
+        Assert.Equal(BookingError.Validation, (await service.SearchAsync("2027-03-01", "2027-03-02", "Pendiente", null, null)).ErrorType);
+        Assert.Equal(BookingError.Validation, (await service.SearchAsync("2027-03-01", "2027-03-02", null, null, 0)).ErrorType);
+    }
+
+    [Fact]
+    public async Task Export_ComputesSummary_OnlyAttendedRevenue_AndLimaFormattedRows()
+    {
+        var repo = new FakeAdminAppointmentRepository();
+        repo.Records.Add(Record(1, AppointmentStatus.Atendida, new DateTime(2027, 3, 1, 13, 0, 0, DateTimeKind.Utc), price: 65m));
+        repo.Records.Add(Record(2, AppointmentStatus.Atendida, new DateTime(2027, 3, 2, 14, 0, 0, DateTimeKind.Utc), price: 100m));
+        repo.Records.Add(Record(3, AppointmentStatus.Cancelada, new DateTime(2027, 3, 2, 15, 0, 0, DateTimeKind.Utc), price: 50m));
+        repo.Records.Add(Record(4, AppointmentStatus.Programada, new DateTime(2027, 3, 2, 16, 0, 0, DateTimeKind.Utc), price: 70m));
+        var service = CreateService(repo);
+
+        var result = await service.GetExportAsync("2027-03-01", "2027-03-02", null, "qa", null);
+
+        Assert.True(result.Succeeded);
+        var export = result.Value!;
+        Assert.Equal(4, export.Total);
+        Assert.Equal(2, export.Attended);
+        Assert.Equal(1, export.Cancelled);
+        Assert.Equal(1, export.Scheduled);
+        Assert.Equal("25 %", export.CancellationRate);
+        Assert.Equal("S/ 165", export.Revenue);
+        Assert.Contains("Rango: 2027-03-01 al 2027-03-02", export.FiltersSummary);
+        Assert.Contains("Búsqueda: \"qa\"", export.FiltersSummary);
+        var first = export.Rows.Single(row => row.Date == "01/03/2027");
+        Assert.Equal("08:00 - 08:45", first.TimeRange); // UTC 13:00 = Lima 08:00
+        Assert.Equal("S/ 65", first.Price);
+    }
+
+    private static AdminAppointmentService CreateService(FakeAdminAppointmentRepository repo) =>
+        new(repo, new FakeTimeProvider(NowUtc), new BookingOptions());
+
+    private static AdminAppointmentRecord Record(int id, AppointmentStatus status, DateTime startUtc, decimal price = 65m) =>
+        new(id, "client-1", "Cliente QA", "cliente@qa.com", "999888777", 1, "Cervicalgia", price,
+            startUtc, startUtc.AddMinutes(45), status, null, NowUtc);
+
+    private sealed class FakeTimeProvider : TimeProvider
+    {
+        private readonly DateTimeOffset _utcNow;
+
+        public FakeTimeProvider(DateTime utcNow)
+        {
+            _utcNow = new DateTimeOffset(DateTime.SpecifyKind(utcNow, DateTimeKind.Utc));
+        }
+
+        public override DateTimeOffset GetUtcNow() => _utcNow;
+    }
+
+    private sealed class FakeAdminAppointmentRepository : IAdminAppointmentRepository
+    {
+        public List<AdminAppointmentRecord> Records { get; } = [];
+
+        public AdminAppointmentCriteria? CapturedCriteria { get; private set; }
+
+        public Task<IReadOnlyList<AdminAppointmentRecord>> SearchAsync(
+            AdminAppointmentCriteria criteria,
+            CancellationToken cancellationToken)
+        {
+            CapturedCriteria = criteria;
+            IReadOnlyList<AdminAppointmentRecord> result = Records
+                .Where(record =>
+                    (criteria.StartUtc is null || record.StartUtc >= criteria.StartUtc) &&
+                    (criteria.EndUtc is null || record.StartUtc < criteria.EndUtc) &&
+                    (criteria.Status is null || record.Status == criteria.Status) &&
+                    (criteria.ServiceId is null || record.ServiceId == criteria.ServiceId) &&
+                    (criteria.Search is null ||
+                     record.ClientName.Contains(criteria.Search, StringComparison.OrdinalIgnoreCase) ||
+                     record.ServiceName.Contains(criteria.Search, StringComparison.OrdinalIgnoreCase)))
+                .OrderByDescending(record => record.StartUtc)
+                .ToList();
+            return Task.FromResult(result);
+        }
+    }
+}

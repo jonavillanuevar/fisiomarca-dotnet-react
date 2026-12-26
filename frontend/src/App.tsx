@@ -6,6 +6,8 @@ import { AuthProvider } from './context/AuthProvider'
 import { CartProvider } from './context/CartProvider'
 import { AboutPage } from './pages/AboutPage'
 import { AdminHomePage } from './pages/AdminHomePage'
+import { AdminReservationsPage } from './pages/AdminReservationsPage'
+import { AdminServicesPage } from './pages/AdminServicesPage'
 import { CartPage } from './pages/CartPage'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
@@ -41,6 +43,8 @@ function App() {
               </Route>
               <Route element={<RequireAuth role="Admin" />}>
                 <Route path="admin" element={<AdminHomePage />} />
+                <Route path="admin/reservas" element={<AdminReservationsPage />} />
+                <Route path="admin/servicios" element={<AdminServicesPage />} />
               </Route>
               <Route path="*" element={<NotFoundPage />} />
             </Route>

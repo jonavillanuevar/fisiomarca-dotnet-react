@@ -18,6 +18,16 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
+import { AdminNav } from '../components/admin/AdminNav'
 import { Reveal } from '../components/ui/Reveal'
 import { useAuth } from '../context/auth-context'
 import {
@@ -151,7 +161,6 @@ export function AdminHomePage() {
 
   const firstName = user.fullName.split(' ')[0] || user.fullName
   const summary = data?.summary
-  const maxDayTotal = Math.max(1, ...chartDays.map((day) => day.total))
   const maxTopService = Math.max(1, ...(data?.topServices.map((service) => service.total) ?? [1]))
   const chartSameMonth = Boolean(data && data.from.slice(0, 7) === data.to.slice(0, 7))
   const calendarCells = data ? buildMonthGrid(data.calendarMonth) : []
@@ -243,8 +252,10 @@ export function AdminHomePage() {
         </div>
       </section>
 
-      <section className="relative z-10 pb-24 pt-10">
+      <section className="relative z-10 pb-24 pt-8">
         <div className="v2-container space-y-6">
+          <AdminNav />
+
           {/* Selector de rango */}
           <div className="rounded-[2rem] border border-line bg-white p-5 shadow-[0_28px_60px_-38px_rgba(3,15,43,0.35)] sm:p-6">
             <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
@@ -558,67 +569,65 @@ export function AdminHomePage() {
                         </p>
                       </div>
                     ) : (
-                      <div className="mt-7 w-full max-w-full overflow-x-auto pb-1">
-                        <div
-                          className="flex h-64 min-w-full items-end gap-1.5 sm:gap-2"
-                          role="img"
-                          aria-label={`Gráfica de reservas por día: ${chartDays
-                            .filter((day) => day.total > 0)
-                            .map((day) => `${shortDayLabel(day.date, chartSameMonth)}: ${day.total}`)
-                            .join(', ')}`}
-                        >
-                          {chartDays.map((day) => {
-                            const height = (day.total / maxDayTotal) * 100
-                            return (
-                              <div
-                                key={day.date}
-                                className="flex h-full min-w-[16px] flex-1 flex-col items-center justify-end gap-2"
-                                title={`${formatDateInputLong(day.date)}: ${day.total} ${
-                                  day.total === 1 ? 'cita' : 'citas'
-                                } (${day.scheduled} programadas, ${day.attended} atendidas, ${
-                                  day.cancelled
-                                } canceladas)`}
-                              >
-                                <div className="flex h-48 w-full items-end justify-center">
-                                  {day.total > 0 ? (
-                                    <div
-                                      className="flex w-full max-w-[26px] flex-col-reverse overflow-hidden rounded-t-[0.55rem] transition-all duration-500"
-                                      style={{ height: `${Math.max(height, 4)}%` }}
-                                    >
-                                      {day.scheduled > 0 && (
-                                        <div
-                                          className="w-full bg-electric"
-                                          style={{ flexGrow: day.scheduled }}
-                                        />
-                                      )}
-                                      {day.attended > 0 && (
-                                        <div
-                                          className="w-full bg-emerald-500"
-                                          style={{ flexGrow: day.attended }}
-                                        />
-                                      )}
-                                      {day.cancelled > 0 && (
-                                        <div
-                                          className="w-full bg-red-500"
-                                          style={{ flexGrow: day.cancelled }}
-                                        />
-                                      )}
-                                    </div>
-                                  ) : (
-                                    <div className="h-1 w-full max-w-[26px] rounded-full bg-line" />
-                                  )}
-                                </div>
-                                <span
-                                  className={`text-[10px] font-bold ${
-                                    day.total > 0 ? 'text-ink' : 'text-muted/60'
-                                  }`}
-                                >
-                                  {shortDayLabel(day.date, chartSameMonth)}
-                                </span>
-                              </div>
-                            )
-                          })}
-                        </div>
+                      <div
+                        className="mt-7 h-72 w-full min-w-0"
+                        role="img"
+                        aria-label={`Gráfica de reservas por día: ${chartDays
+                          .filter((day) => day.total > 0)
+                          .map((day) => `${shortDayLabel(day.date, chartSameMonth)}: ${day.total}`)
+                          .join(', ')}`}
+                      >
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart
+                            data={chartDays.map((day) => ({
+                              label: shortDayLabel(day.date, chartSameMonth),
+                              fullDate: formatDateInputLong(day.date),
+                              Programadas: day.scheduled,
+                              Atendidas: day.attended,
+                              Canceladas: day.cancelled,
+                            }))}
+                            margin={{ top: 8, right: 4, left: -22, bottom: 0 }}
+                            barCategoryGap={chartDays.length > 20 ? '22%' : '30%'}
+                          >
+                            <CartesianGrid vertical={false} stroke="#E3E8F2" strokeDasharray="4 4" />
+                            <XAxis
+                              dataKey="label"
+                              tickLine={false}
+                              axisLine={false}
+                              tick={{ fontSize: 11, fill: '#5B6B88' }}
+                              interval="preserveStartEnd"
+                              minTickGap={6}
+                            />
+                            <YAxis
+                              allowDecimals={false}
+                              tickLine={false}
+                              axisLine={false}
+                              tick={{ fontSize: 11, fill: '#5B6B88' }}
+                              width={40}
+                            />
+                            <Tooltip
+                              cursor={{ fill: 'rgba(31,91,255,0.06)' }}
+                              contentStyle={{
+                                borderRadius: 16,
+                                border: '1px solid #E3E8F2',
+                                boxShadow: '0 18px 40px -20px rgba(3,15,43,0.35)',
+                                fontSize: 12,
+                              }}
+                              labelFormatter={(_, payload) =>
+                                (payload?.[0]?.payload as { fullDate?: string } | undefined)?.fullDate ?? ''
+                              }
+                            />
+                            <Bar dataKey="Programadas" stackId="citas" fill="#1F5BFF" maxBarSize={28} />
+                            <Bar dataKey="Atendidas" stackId="citas" fill="#10B981" maxBarSize={28} />
+                            <Bar
+                              dataKey="Canceladas"
+                              stackId="citas"
+                              fill="#EF4444"
+                              radius={[5, 5, 0, 0]}
+                              maxBarSize={28}
+                            />
+                          </BarChart>
+                        </ResponsiveContainer>
                       </div>
                     )}
                   </section>

@@ -31,6 +31,7 @@ frontend/
 │   ├── index.css            # Tailwind v4 + tokens (navy, electric, mist) + componentes
 │   ├── main.tsx             # Manrope Variable
 │   ├── components/
+│   │   ├── admin/           # AdminNav (Dashboard · Reservas · Servicios)
 │   │   ├── auth/            # AuthCard, TextField, FormAlert, AuthLoading, RequireAuth
 │   │   ├── booking/         # SlotPicker (franjas mañana/tarde)
 │   │   ├── catalog/         # ServiceCard, ServiceCardSkeleton
@@ -53,7 +54,9 @@ frontend/
 - `/mis-reservas` — citas del cliente con cancelar/reprogramar según reglas (requiere sesión).
 - `/login`, `/registro`, `/recuperar-password`, `/restablecer-password` — cuentas.
 - `/mi-cuenta` — perfil y cambio de contraseña (la tarjeta de contraseña se abre desde el botón “¿Olvidaste tu contraseña?”; requiere sesión).
-- `/admin` — dashboard de administración con rango Hoy/Semana/Mes/Personalizado, Ingresos (S/), indicadores, reservas por día, top de servicios, calendario mensual y próximas 24 horas (requiere rol `Admin`).
+- `/admin` — dashboard de administración con rango Hoy/Semana/Mes/Personalizado, Ingresos (S/), indicadores, gráfica Recharts de reservas por día, top de servicios, calendario mensual y próximas 24 horas (requiere rol `Admin`).
+- `/admin/reservas` — todas las citas con filtros, reprogramación, cancelación, marcar atendida, WhatsApp y exportación PDF/Excel (requiere rol `Admin`).
+- `/admin/servicios` — catálogo administrable: crear, editar, activar y desactivar servicios (requiere rol `Admin`).
 - `*` — 404.
 
 ## Identidad y efectos
@@ -65,3 +68,4 @@ frontend/
 - **Efectos de scroll**: tarjetas con inclinación 3D + elevación (`Reveal`) que se repiten cada vez que entran al viewport, aparición escalonada, parallax en imágenes (`ParallaxImage`), contadores (`CountUp`) y spotlight que sigue al cursor. Respeta `prefers-reduced-motion`.
 - **Formulario de contacto**: valida nombre y teléfono y abre WhatsApp con el mensaje precargado (no tiene backend propio).
 - **Reservas**: carrito sin cantidades (máximo 3 servicios por cita, 45 min cada uno) → checkout con disponibilidad real → Mis reservas (cancelar/reprogramar). El pago queda para una etapa posterior.
+- **Panel admin**: gráficas con **Recharts**; las descargas de reportes PDF/Excel se piden con el token en memoria y se guardan con un enlace temporal del navegador.

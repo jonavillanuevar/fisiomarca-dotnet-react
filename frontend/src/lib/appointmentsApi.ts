@@ -72,3 +72,11 @@ export function rescheduleAppointment(
     accessToken,
   })
 }
+
+/** Solo administrador: marca como Atendida una cita Programada ya iniciada. */
+export function attendAppointment(accessToken: string, appointmentId: number): Promise<Appointment> {
+  return request<Appointment>(`/api/appointments/${appointmentId}/attend`, {
+    method: 'POST',
+    accessToken,
+  })
+}
