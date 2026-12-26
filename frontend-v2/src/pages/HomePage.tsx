@@ -1,0 +1,806 @@
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CheckCircle2,
+  Clock3,
+  LoaderCircle,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Send,
+} from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { Reveal } from '../components/ui/Reveal'
+import { useAuth } from '../context/auth-context'
+import { getCategories, getServices } from '../lib/api'
+import { CLINIC, whatsAppUrl } from '../lib/constants'
+import { formatSoles } from '../lib/format'
+import { useApi } from '../lib/useApi'
+
+const steps = [
+  {
+    number: '01',
+    title: 'Evaluación personalizada',
+    description:
+      'Escuchamos tu caso, exploramos tu movilidad y definimos objetivos claros antes de empezar.',
+  },
+  {
+    number: '02',
+    title: 'Tratamiento a tu medida',
+    description:
+      'Combinamos terapia manual, ejercicio terapéutico y educación para aliviar el dolor y recuperar función.',
+  },
+  {
+    number: '03',
+    title: 'Seguimiento y confianza',
+    description:
+      'Medimos avances en cada sesión y te damos herramientas para mantenerte activo después del alta.',
+  },
+]
+
+const highlights = [
+  'Evaluación clínica personalizada',
+  'Tratamientos basados en evidencia',
+  'Acompañamiento en cada etapa',
+]
+
+export function HomePage() {
+  const { status, user } = useAuth()
+  const services = useApi((signal) => getServices({}, signal), [])
+  const categories = useApi((signal) => getCategories(signal), [])
+
+  const isAuthenticated = status === 'authenticated' && user !== null
+  const bookTo = isAuthenticated ? '/servicios' : '/login'
+
+  const featuredServices = services.data?.slice(0, 4) ?? []
+  const cats = categories.data ?? []
+
+  const [contact, setContact] = useState({ name: '', phone: '', service: '', message: '' })
+  const [contactError, setContactError] = useState<string | null>(null)
+  const [contactSent, setContactSent] = useState(false)
+
+  function handleContactSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const name = contact.name.trim()
+    const phone = contact.phone.trim()
+
+    if (!name || !phone) {
+      setContactError('Ingresa tu nombre y un teléfono de contacto para poder ayudarte.')
+      setContactSent(false)
+      return
+    }
+
+    setContactError(null)
+    const message = [
+      `Hola FisioMarca, soy ${name}.`,
+      `Mi teléfono es ${phone}.`,
+      contact.service ? `Me interesa el servicio de ${contact.service}.` : '',
+      contact.message.trim() ? `Detalle: ${contact.message.trim()}` : '',
+    ]
+      .filter(Boolean)
+      .join(' ')
+
+    window.open(whatsAppUrl(message), '_blank', 'noopener,noreferrer')
+    setContactSent(true)
+  }
+
+  return (
+    <div className="bg-white">
+      {/* ================= HERO ================= */}
+      <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-navy text-white">
+        <img
+          src="/images/home/baner.webp"
+          alt="Terapeuta realizando una sesión de fisioterapia"
+          className="absolute inset-0 h-full w-full -scale-x-100 object-cover object-center"
+          fetchPriority="high"
+        />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-navy-deep via-navy-deep/85 to-navy/15" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy-deep/90 via-transparent to-navy/10" />
+
+        <div className="v2-container relative flex flex-1 flex-col justify-end pb-12 pt-36 sm:pb-16 lg:pb-20 lg:pt-40">
+          <div className="grid items-end gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-8">
+              <Reveal>
+                <span className="v2-chip border border-white/20 bg-white/10 text-white backdrop-blur-sm">
+                  <span className="h-1.5 w-1.5 rounded-full bg-electric-soft" aria-hidden="true" />
+                  Fisioterapia y rehabilitación · Los Olivos, Lima
+                </span>
+              </Reveal>
+
+              <Reveal delay={0.06}>
+                <h1 className="v2-hero-title mt-6 max-w-4xl">
+                  Recupera tu movimiento.
+                  <span className="block text-electric-soft">Vuelve a sentirte bien.</span>
+                </h1>
+              </Reveal>
+
+              <Reveal delay={0.12}>
+                <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
+                  Evaluamos tu caso, diseñamos un plan a tu medida y te acompañamos con terapias
+                  seguras y sesiones de 45 minutos en Los Olivos.
+                </p>
+              </Reveal>
+            </div>
+
+            <div className="lg:col-span-4 lg:flex lg:flex-col lg:items-end">
+              <Reveal delay={0.18} className="w-full lg:w-auto">
+                <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
+                  <Link to={bookTo} className="v2-btn v2-btn-white v2-btn-lg w-full sm:w-auto">
+                    Reservar cita
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    to="/servicios"
+                    className="v2-btn v2-btn-outline-light v2-btn-lg w-full sm:w-auto"
+                  >
+                    Ver servicios
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+                <p className="mt-4 flex items-center gap-2 text-xs font-semibold text-white/65 lg:justify-end">
+                  <MapPin className="h-3.5 w-3.5 text-electric-soft" aria-hidden="true" />
+                  {CLINIC.address}
+                </p>
+              </Reveal>
+            </div>
+          </div>
+
+          <Reveal delay={0.24}>
+            <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/15 pt-6 text-xs font-semibold uppercase tracking-[0.12em] text-white/60">
+              <span className="inline-flex items-center gap-2">
+                <Clock3 className="h-4 w-4 text-electric-soft" aria-hidden="true" />
+                Sesiones de 45 minutos
+              </span>
+              <span>Lunes a viernes · 7:00 a.m. – 7:00 p.m.</span>
+              <span className="hidden sm:inline">Evaluación · Terapia · Seguimiento</span>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ================= QUIÉNES SOMOS ================= */}
+      <section id="nosotros" className="relative scroll-mt-24 overflow-hidden bg-navy py-24 text-white lg:py-32">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-32 top-20 h-96 w-96 rounded-full bg-electric/20 blur-3xl"
+        />
+        <div className="v2-container relative">
+          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+            <div>
+              <Reveal>
+                <span className="v2-eyebrow text-electric-soft">
+                  <span className="h-1.5 w-1.5 rounded-full bg-electric-soft" aria-hidden="true" />
+                  Quiénes somos
+                </span>
+              </Reveal>
+              <Reveal delay={0.05}>
+                <h2 className="v2-section-title mt-5 max-w-4xl">
+                  Recuperar tu movimiento no tiene que ser un problema.
+                  <span className="block text-electric-soft">Nosotros nos ocupamos de todo.</span>
+                </h2>
+              </Reveal>
+            </div>
+            <Reveal delay={0.1}>
+              <Link to="/nosotros" className="v2-btn v2-btn-outline-light v2-btn-sm">
+                Conócenos
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </Reveal>
+          </div>
+
+          <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-12">
+            <Reveal className="lg:col-span-5">
+              <div className="relative overflow-hidden rounded-[2.2rem] border border-white/10 bg-navy-soft">
+                <img
+                  src="/images/nosotros/doc.webp"
+                  alt="Terapeuta de FisioMarca atendiendo a un paciente"
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[4/5] w-full object-cover"
+                />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy-deep/80 via-transparent to-transparent" />
+                <span className="v2-chip absolute left-5 top-5 bg-white/95 text-navy">
+                  Fisioterapia integral
+                </span>
+                <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between gap-3">
+                  <span className="text-sm font-bold text-white">Atención humana y profesional</span>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-navy">
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </div>
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.08} className="flex flex-col justify-between lg:col-span-7">
+              <div>
+                <p className="max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg">
+                  En FisioMarca somos un centro especializado en fisioterapia y rehabilitación
+                  integral. Combinamos evaluación clínica, terapia manual, ejercicio terapéutico y
+                  educación para que vuelvas a moverte con confianza.
+                </p>
+
+                <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+                  {highlights.map((item) => (
+                    <li key={item} className="flex items-center gap-2.5 text-sm font-semibold text-white/85">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-electric-soft" aria-hidden="true" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-10 rounded-[1.6rem] border border-white/10 bg-white/[0.04] p-5 sm:p-6">
+                  <p className="text-sm leading-relaxed text-white/70">
+                    “No se trata solo de aliviar el dolor: queremos que entiendas tu cuerpo, recuperes
+                    fuerza y puedas sostener los avances en el tiempo.”
+                  </p>
+                  <p className="mt-3 text-xs font-bold uppercase tracking-[0.14em] text-electric-soft">
+                    Equipo FisioMarca
+                  </p>
+                </div>
+              </div>
+
+              <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-7">
+                <div>
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">
+                    Sesión
+                  </dt>
+                  <dd className="mt-1.5 text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
+                    45 <span className="text-base font-bold text-electric-soft">min</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">
+                    Especialidades
+                  </dt>
+                  <dd className="mt-1.5 text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
+                    {categories.data?.length ?? 5}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">
+                    Tratamientos
+                  </dt>
+                  <dd className="mt-1.5 text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
+                    {services.data?.length ?? 14}
+                  </dd>
+                </div>
+              </dl>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= SERVICIOS ================= */}
+      <section id="servicios" className="scroll-mt-24 bg-white py-24 text-ink lg:py-32">
+        <div className="v2-container">
+          <div className="grid items-end gap-6 lg:grid-cols-12">
+            <Reveal className="lg:col-span-8">
+              <span className="v2-eyebrow text-electric">
+                <span className="h-1.5 w-1.5 rounded-full bg-electric" aria-hidden="true" />
+                Servicios
+              </span>
+              <h2 className="v2-section-title mt-5 max-w-3xl">
+                Todo lo que tu recuperación necesita, en un solo lugar.
+              </h2>
+            </Reveal>
+            <Reveal delay={0.08} className="lg:col-span-4">
+              <p className="text-base leading-relaxed text-muted">
+                Tratamientos de fisioterapia, rehabilitación y terapias manuales para aliviar el dolor
+                y recuperar tu bienestar.
+              </p>
+              <Link to="/servicios" className="v2-btn v2-btn-outline-dark mt-5">
+                Ver todos los servicios
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Reveal>
+          </div>
+
+          <div className="mt-12">
+            {services.loading && !services.data ? (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" aria-hidden="true">
+                {Array.from({ length: 4 }, (_, index) => (
+                  <div key={index} className="animate-pulse">
+                    <div className="aspect-[4/5] rounded-[1.9rem] bg-mist" />
+                    <div className="mt-5 h-5 w-2/3 rounded-full bg-mist" />
+                    <div className="mt-3 h-3.5 w-full rounded-full bg-mist" />
+                  </div>
+                ))}
+              </div>
+            ) : services.error ? (
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-[1.8rem] border border-line bg-mist px-6 py-8">
+                <div className="flex items-center gap-3 text-sm font-semibold text-muted">
+                  <LoaderCircle className="h-4 w-4 text-electric" aria-hidden="true" />
+                  {services.error}
+                </div>
+                <button type="button" className="v2-btn v2-btn-blue v2-btn-sm" onClick={services.reload}>
+                  Reintentar
+                </button>
+              </div>
+            ) : (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {featuredServices.map((service, index) => (
+                  <Reveal key={service.id} delay={index * 0.06}>
+                    <Link
+                      to={`/servicios?categoria=${service.categoryId}`}
+                      className="group block h-full"
+                    >
+                      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.9rem] bg-mist">
+                        {service.imageUrl ? (
+                          <img
+                            src={service.imageUrl}
+                            alt={service.name}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.05]"
+                          />
+                        ) : (
+                          <div className="flex h-full items-center justify-center text-sm text-muted">
+                            Sin imagen
+                          </div>
+                        )}
+                        <span className="v2-chip absolute left-4 top-4 bg-white/95 text-navy">
+                          {service.categoryName ?? 'Fisioterapia'}
+                        </span>
+                        <span className="v2-chip absolute bottom-4 left-4 bg-navy/90 text-white">
+                          {formatSoles(service.price)}
+                        </span>
+                      </div>
+
+                      <div className="mt-5 flex items-start justify-between gap-4">
+                        <div>
+                          <h3 className="text-xl font-extrabold leading-tight tracking-[-0.03em] text-ink">
+                            {service.name}
+                          </h3>
+                          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
+                            {service.description ?? 'Tratamiento fisioterapéutico especializado.'}
+                          </p>
+                        </div>
+                        <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink/10 text-ink transition duration-300 group-hover:border-electric group-hover:bg-electric group-hover:text-white">
+                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                      </div>
+                    </Link>
+                  </Reveal>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ================= ESPECIALIDADES (BENTO OSCURO) ================= */}
+      <section className="relative overflow-hidden bg-navy py-24 text-white lg:py-32">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-electric/25 blur-3xl"
+        />
+        <div className="v2-container relative">
+          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+            <Reveal>
+              <span className="v2-eyebrow text-electric-soft">
+                <span className="h-1.5 w-1.5 rounded-full bg-electric-soft" aria-hidden="true" />
+                Especialidades
+              </span>
+              <h2 className="v2-section-title mt-5 max-w-3xl">
+                Áreas de atención para cada etapa.
+              </h2>
+            </Reveal>
+            <Reveal delay={0.08}>
+              <Link to="/servicios" className="v2-btn v2-btn-outline-light v2-btn-sm">
+                Ver catálogo completo
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </Reveal>
+          </div>
+
+          <div className="mt-12">
+            {categories.loading && !categories.data ? (
+              <div className="grid gap-4 lg:grid-cols-12" aria-hidden="true">
+                <div className="min-h-[320px] animate-pulse rounded-[2rem] bg-white/[0.06] lg:col-span-5 lg:row-span-2 lg:min-h-[560px]" />
+                <div className="min-h-[260px] animate-pulse rounded-[2rem] bg-white/[0.06] lg:col-span-7" />
+                <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+                  <div className="min-h-[240px] animate-pulse rounded-[2rem] bg-white/[0.06]" />
+                  <div className="min-h-[240px] animate-pulse rounded-[2rem] bg-white/[0.06]" />
+                </div>
+              </div>
+            ) : categories.error ? (
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-[1.8rem] border border-white/10 bg-white/[0.05] px-6 py-8">
+                <span className="text-sm font-semibold text-white/70">{categories.error}</span>
+                <button type="button" className="v2-btn v2-btn-white v2-btn-sm" onClick={categories.reload}>
+                  Reintentar
+                </button>
+              </div>
+            ) : cats.length > 0 ? (
+              <div className="grid gap-4 lg:grid-cols-12">
+                {/* Tarjeta grande izquierda */}
+                <Reveal className="lg:col-span-5 lg:row-span-2">
+                  <Link
+                    to={`/servicios?categoria=${cats[0].id}`}
+                    className="group relative flex h-full min-h-[320px] flex-col justify-end overflow-hidden rounded-[2rem] bg-navy-soft lg:min-h-[560px]"
+                  >
+                    {cats[0].imageUrl && (
+                      <img
+                        src={cats[0].imageUrl}
+                        alt={cats[0].name}
+                        loading="lazy"
+                        decoding="async"
+                        className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
+                      />
+                    )}
+                    <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy-deep via-navy-deep/45 to-navy-deep/5" />
+                    <span className="v2-chip absolute left-5 top-5 bg-white/95 text-navy">
+                      01 · Especialidad
+                    </span>
+                    <div className="relative p-6 sm:p-7">
+                      <h3 className="v2-card-title max-w-sm text-white">{cats[0].name}</h3>
+                      <p className="mt-3 line-clamp-2 max-w-md text-sm leading-relaxed text-white/70">
+                        {cats[0].description ?? 'Tratamientos especializados para tu recuperación.'}
+                      </p>
+                      <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-white">
+                        <span className="grid h-9 w-9 place-items-center rounded-full bg-electric text-white transition group-hover:bg-white group-hover:text-navy">
+                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        Ver servicios
+                      </span>
+                    </div>
+                  </Link>
+                </Reveal>
+
+                {/* Tarjeta destacada ancha */}
+                {cats[1] && (
+                  <Reveal delay={0.06} className="lg:col-span-7">
+                    <Link
+                      to={`/servicios?categoria=${cats[1].id}`}
+                      className="group relative flex min-h-[270px] flex-col justify-between overflow-hidden rounded-[2rem] bg-navy-soft p-6 sm:p-7"
+                    >
+                      {cats[1].imageUrl && (
+                        <img
+                          src={cats[1].imageUrl}
+                          alt={cats[1].name}
+                          loading="lazy"
+                          decoding="async"
+                          className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
+                        />
+                      )}
+                      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-navy-deep via-navy-deep/80 to-navy-deep/25" />
+                      <div className="relative flex items-center justify-between gap-3">
+                        <span className="v2-chip bg-electric text-white">Tratamiento destacado</span>
+                        <span className="v2-chip border border-white/20 bg-white/10 text-white">
+                          02
+                        </span>
+                      </div>
+                      <div className="relative mt-10 max-w-md">
+                        <h3 className="v2-card-title text-white">{cats[1].name}</h3>
+                        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-white/70">
+                          {cats[1].description ?? 'Terapias personalizadas según tu etapa de recuperación.'}
+                        </p>
+                        <span className="v2-btn v2-btn-white v2-btn-sm mt-5">
+                          Ver servicios
+                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                      </div>
+                    </Link>
+                  </Reveal>
+                )}
+
+                {/* Dos tarjetas inferiores */}
+                <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+                  {cats.slice(2, 4).map((category, index) => (
+                    <Reveal key={category.id} delay={0.1 + index * 0.06}>
+                      <Link
+                        to={`/servicios?categoria=${category.id}`}
+                        className="group relative flex min-h-[250px] flex-col justify-end overflow-hidden rounded-[2rem] bg-navy-soft p-6"
+                      >
+                        {category.imageUrl && (
+                          <img
+                            src={category.imageUrl}
+                            alt={category.name}
+                            loading="lazy"
+                            decoding="async"
+                            className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.05]"
+                          />
+                        )}
+                        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy-deep via-navy-deep/45 to-navy-deep/5" />
+                        <span className="v2-chip absolute left-5 top-5 bg-white/95 text-navy">
+                          0{index + 3}
+                        </span>
+                        <div className="relative">
+                          <h3 className="text-xl font-extrabold leading-tight tracking-[-0.03em] text-white">
+                            {category.name}
+                          </h3>
+                          <span className="mt-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-white/75">
+                            Ver más
+                            <ArrowUpRight className="h-3.5 w-3.5 text-electric-soft transition group-hover:text-white" aria-hidden="true" />
+                          </span>
+                        </div>
+                      </Link>
+                    </Reveal>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      {/* ================= PROCESO + BANDA AZUL ================= */}
+      <section className="bg-mist py-24 text-ink lg:py-32">
+        <div className="v2-container">
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <Reveal className="lg:col-span-6">
+              <div className="relative overflow-hidden rounded-[2.2rem] bg-navy">
+                <img
+                  src="/images/nosotros/docnos.webp"
+                  alt="Especialista de FisioMarca durante una sesión de terapia"
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[4/5] w-full object-cover sm:aspect-[5/5]"
+                />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy-deep/75 via-transparent to-transparent" />
+                <span className="v2-chip absolute left-5 top-5 bg-white/95 text-navy">
+                  Atención cercana
+                </span>
+                <p className="absolute bottom-6 left-6 right-6 text-sm font-semibold leading-relaxed text-white sm:text-base">
+                  Un equipo que te escucha, te explica cada paso y celebra tus avances contigo.
+                </p>
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.08} className="lg:col-span-6">
+              <span className="v2-eyebrow text-electric">
+                <span className="h-1.5 w-1.5 rounded-full bg-electric" aria-hidden="true" />
+                Nuestro proceso
+              </span>
+              <h2 className="v2-section-title mt-5">
+                Un solo equipo, de principio a fin.
+              </h2>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-muted">
+                Desde la primera evaluación hasta el alta, trabajamos contigo para que cada sesión
+                tenga un propósito claro.
+              </p>
+
+              <ol className="mt-8 divide-y divide-ink/10 border-y border-ink/10">
+                {steps.map((step) => (
+                  <li key={step.number} className="flex gap-5 py-5">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-electric/10 text-xs font-extrabold text-electric">
+                      {step.number}
+                    </span>
+                    <div>
+                      <h3 className="text-lg font-extrabold tracking-[-0.02em] text-ink">
+                        {step.title}
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.description}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </Reveal>
+          </div>
+
+          <Reveal delay={0.08}>
+            <div className="v2-blue-pattern relative mt-16 overflow-hidden rounded-[2.3rem] px-6 py-14 text-center text-white sm:px-12 lg:mt-20 lg:py-20">
+              <span className="v2-chip border border-white/25 bg-white/10 text-white">
+                Fisioterapia integral en Los Olivos
+              </span>
+              <h2 className="v2-section-title mx-auto mt-5 max-w-3xl text-white">
+                Recuperamos movimiento, aliviamos el dolor y te acompañamos en cada etapa.
+              </h2>
+              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/80">
+                Sesiones de 45 minutos, evaluación personalizada y un plan de tratamiento claro desde
+                el primer día.
+              </p>
+              <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                <Link to={bookTo} className="v2-btn v2-btn-white">
+                  Reserva tu cita
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link to="/nosotros" className="v2-btn v2-btn-outline-light">
+                  Conoce el centro
+                </Link>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ================= CONTACTO ================= */}
+      <section id="contacto" className="scroll-mt-24 bg-white py-24 text-ink lg:py-32">
+        <div className="v2-container">
+          <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+            <Reveal className="lg:col-span-5">
+              <span className="v2-eyebrow text-electric">
+                <span className="h-1.5 w-1.5 rounded-full bg-electric" aria-hidden="true" />
+                Contacto
+              </span>
+              <h2 className="v2-section-title mt-5">
+                Conversemos sobre tu recuperación.
+              </h2>
+              <p className="mt-5 max-w-md text-base leading-relaxed text-muted">
+                Cuéntanos qué te pasa y te orientamos para elegir el servicio que mejor se adapte a
+                tu caso. Te respondemos en horario de atención.
+              </p>
+
+              <div className="mt-9 grid gap-5 sm:grid-cols-2">
+                <a href={CLINIC.phoneHref} className="group flex items-start gap-3.5">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-electric/10 text-electric transition group-hover:bg-electric group-hover:text-white">
+                    <Phone className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block text-xs font-bold uppercase tracking-[0.12em] text-muted">
+                      Teléfono
+                    </span>
+                    <span className="mt-0.5 block font-bold text-ink">{CLINIC.phoneDisplay}</span>
+                  </span>
+                </a>
+
+                <a
+                  href={whatsAppUrl('Hola FisioMarca, quiero información sobre sus servicios.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-start gap-3.5"
+                >
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-electric/10 text-electric transition group-hover:bg-electric group-hover:text-white">
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block text-xs font-bold uppercase tracking-[0.12em] text-muted">
+                      WhatsApp
+                    </span>
+                    <span className="mt-0.5 block font-bold text-ink">{CLINIC.whatsappDisplay}</span>
+                  </span>
+                </a>
+
+                <div className="flex items-start gap-3.5">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-electric/10 text-electric">
+                    <MapPin className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block text-xs font-bold uppercase tracking-[0.12em] text-muted">
+                      Ubicación
+                    </span>
+                    <span className="mt-0.5 block font-bold text-ink">{CLINIC.address}</span>
+                  </span>
+                </div>
+
+                <div className="flex items-start gap-3.5">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-electric/10 text-electric">
+                    <Clock3 className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block text-xs font-bold uppercase tracking-[0.12em] text-muted">
+                      Horario
+                    </span>
+                    <span className="mt-0.5 block text-sm font-bold leading-snug text-ink">
+                      {CLINIC.schedule}
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.08} className="lg:col-span-7">
+              <form
+                onSubmit={handleContactSubmit}
+                noValidate
+                className="rounded-[2.2rem] bg-mist p-6 sm:p-8 lg:p-10"
+              >
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="contact-name" className="v2-label">
+                      Nombre completo *
+                    </label>
+                    <input
+                      id="contact-name"
+                      name="name"
+                      className="v2-input"
+                      placeholder="Ej.: Ana Pérez"
+                      value={contact.name}
+                      onChange={(event) => setContact((previous) => ({ ...previous, name: event.target.value }))}
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="contact-phone" className="v2-label">
+                      Teléfono *
+                    </label>
+                    <input
+                      id="contact-phone"
+                      name="phone"
+                      type="tel"
+                      className="v2-input"
+                      placeholder="Ej.: 999 888 777"
+                      value={contact.phone}
+                      onChange={(event) => setContact((previous) => ({ ...previous, phone: event.target.value }))}
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label htmlFor="contact-service" className="v2-label">
+                      Servicio de interés
+                    </label>
+                    <select
+                      id="contact-service"
+                      name="service"
+                      className="v2-input"
+                      value={contact.service}
+                      onChange={(event) => setContact((previous) => ({ ...previous, service: event.target.value }))}
+                    >
+                      <option value="">Selecciona un servicio</option>
+                      {services.data?.map((service) => (
+                        <option key={service.id} value={service.name}>
+                          {service.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label htmlFor="contact-message" className="v2-label">
+                      Cuéntanos brevemente tu caso
+                    </label>
+                    <textarea
+                      id="contact-message"
+                      name="message"
+                      rows={4}
+                      className="v2-input resize-none"
+                      placeholder="Ej.: Tengo dolor lumbar desde hace unas semanas…"
+                      value={contact.message}
+                      onChange={(event) => setContact((previous) => ({ ...previous, message: event.target.value }))}
+                    />
+                  </div>
+                </div>
+
+                {contactError && (
+                  <p role="alert" className="v2-alert v2-alert-danger mt-5">
+                    {contactError}
+                  </p>
+                )}
+                {contactSent && (
+                  <p role="status" className="v2-alert v2-alert-success mt-5">
+                    Se abrió WhatsApp con tu mensaje listo para enviar. Si no se abrió, escríbenos al{' '}
+                    {CLINIC.whatsappDisplay}.
+                  </p>
+                )}
+
+                <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <button type="submit" className="v2-btn v2-btn-blue w-full sm:w-auto">
+                    Enviar por WhatsApp
+                    <Send className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <p className="text-xs leading-relaxed text-muted">
+                    Se abrirá WhatsApp con tu mensaje listo para enviar. No guardamos tus datos en
+                    esta web.
+                  </p>
+                </div>
+              </form>
+            </Reveal>
+          </div>
+
+          <Reveal delay={0.05}>
+            <div className="mt-12 overflow-hidden rounded-[2.2rem] border border-line bg-mist">
+              <iframe
+                title="Ubicación de FisioMarca en Los Olivos, Lima"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                src="https://www.google.com/maps?q=Los%20Olivos%20Lima%20Peru&z=14&output=embed"
+                className="v2-map-frame"
+              />
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Botón flotante de WhatsApp, como el chat del video */}
+      <a
+        href={whatsAppUrl('Hola FisioMarca, quiero información sobre sus servicios.')}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Escribir a FisioMarca por WhatsApp"
+        className="fixed bottom-5 right-5 z-40 grid h-12 w-12 place-items-center rounded-full bg-electric text-white shadow-[0_18px_40px_-12px_rgba(31,91,255,0.8)] transition hover:-translate-y-0.5 hover:bg-electric-dark"
+      >
+        <MessageCircle className="h-5 w-5" aria-hidden="true" />
+      </a>
+    </div>
+  )
+}
