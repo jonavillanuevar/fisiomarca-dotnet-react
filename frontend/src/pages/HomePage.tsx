@@ -249,7 +249,7 @@ export function HomePage() {
 
               <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-7">
                 <div>
-                  <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/60">
                     Sesión
                   </dt>
                   <dd className="mt-1.5 text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
@@ -261,7 +261,7 @@ export function HomePage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/60">
                     Especialidades
                   </dt>
                   <dd className="mt-1.5 text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
@@ -269,7 +269,7 @@ export function HomePage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/60">
                     Tratamientos
                   </dt>
                   <dd className="mt-1.5 text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
@@ -355,13 +355,6 @@ export function HomePage() {
                         onClick={() => add(service)}
                         disabled={limitReached}
                         onMouseMove={handleSpotlightMove}
-                        aria-label={
-                          inCart
-                            ? `${service.name} ya está en el carrito`
-                            : limitReached
-                              ? `${service.name}: máximo 3 servicios por cita`
-                              : `Agregar ${service.name} al carrito`
-                        }
                         className="v2-spotlight v2-spotlight-light group flex h-full w-full flex-col rounded-[1.9rem] text-left transition duration-300 hover:-translate-y-1.5 disabled:cursor-not-allowed"
                       >
                         <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.9rem] bg-mist transition-shadow duration-500 group-hover:shadow-[0_30px_60px_-30px_rgba(31,91,255,0.45)]">
@@ -634,19 +627,21 @@ export function HomePage() {
 
               <ol className="mt-8 space-y-2">
                 {steps.map((step, index) => (
-                  <Reveal key={step.number} variant="right" delay={index * 0.12}>
-                    <li className="group flex gap-4 rounded-2xl border border-transparent px-3 py-4 transition duration-300 hover:-translate-y-1 hover:border-line hover:bg-white hover:shadow-[0_24px_50px_-30px_rgba(3,15,43,0.4)]">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-electric/10 text-xs font-extrabold text-electric transition duration-300 group-hover:bg-electric group-hover:text-white">
-                        {step.number}
-                      </span>
-                      <div>
-                        <h3 className="text-lg font-extrabold tracking-[-0.02em] text-ink">
-                          {step.title}
-                        </h3>
-                        <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.description}</p>
+                  <li key={step.number}>
+                    <Reveal variant="right" delay={index * 0.12}>
+                      <div className="group flex gap-4 rounded-2xl border border-transparent px-3 py-4 transition duration-300 hover:-translate-y-1 hover:border-line hover:bg-white hover:shadow-[0_24px_50px_-30px_rgba(3,15,43,0.4)]">
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-electric/10 text-xs font-extrabold text-electric transition duration-300 group-hover:bg-electric group-hover:text-white">
+                          {step.number}
+                        </span>
+                        <div>
+                          <h3 className="text-lg font-extrabold tracking-[-0.02em] text-ink">
+                            {step.title}
+                          </h3>
+                          <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.description}</p>
+                        </div>
                       </div>
-                    </li>
-                  </Reveal>
+                    </Reveal>
+                  </li>
                 ))}
               </ol>
             </Reveal>

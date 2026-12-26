@@ -107,8 +107,8 @@ function monthKey(date: Date): string {
 
 const statusColor: Record<string, string> = {
   Programada: '#1F5BFF',
-  Atendida: '#10B981',
-  Cancelada: '#EF4444',
+  Atendida: '#047857',
+  Cancelada: '#B91C1C',
 }
 
 export function AdminHomePage() {
@@ -116,6 +116,7 @@ export function AdminHomePage() {
   const { theme } = useAdminTheme()
   const navigate = useNavigate()
   const calendarRef = useRef<FullCalendar>(null)
+  const calendarContainerRef = useRef<HTMLDivElement>(null)
   const today = todayLimaInput()
   const initialRange = monthRangeLima(today)
 
@@ -167,6 +168,37 @@ export function AdminHomePage() {
       api.gotoDate(`${calendarMonth}-01T12:00:00`)
     }
   }, [calendarMonth])
+
+  // FullCalendar agrega atributos ARIA inválidos o vacíos en sus iconos/celdas; los limpiamos
+  // para que el calendario sea válido en lectores de pantalla.
+  useEffect(() => {
+    const container = calendarContainerRef.current
+    if (!container) return
+
+    const cleanAccessibility = () => {
+      container.querySelectorAll<HTMLElement>('.fc-icon').forEach((icon) => {
+        if (icon.getAttribute('aria-hidden') !== 'true') icon.setAttribute('aria-hidden', 'true')
+        if (icon.hasAttribute('role')) icon.removeAttribute('role')
+      })
+      container.querySelectorAll<HTMLElement>('.fc-daygrid-more-link').forEach((link) => {
+        if (link.hasAttribute('aria-expanded')) link.removeAttribute('aria-expanded')
+        if (link.hasAttribute('aria-controls')) link.removeAttribute('aria-controls')
+      })
+      container.querySelectorAll<HTMLElement>('.fc-daygrid-day[role="gridcell"]').forEach((cell) => {
+        if (cell.hasAttribute('aria-labelledby')) cell.removeAttribute('aria-labelledby')
+      })
+    }
+
+    cleanAccessibility()
+    const observer = new MutationObserver(cleanAccessibility)
+    observer.observe(container, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['aria-labelledby', 'aria-expanded', 'aria-controls', 'role', 'aria-hidden'],
+    })
+    return () => observer.disconnect()
+  }, [data])
 
   useEffect(() => {
     if (!selectedEvent) return
@@ -801,15 +833,15 @@ export function AdminHomePage() {
                   </p>
                 </div>
               ) : (
-                <div
-                  className="mt-6 h-72 w-full min-w-0"
-                  role="img"
-                  aria-label={`Gráfica de reservas por día: ${chartDays
-                    .filter((day) => day.total > 0)
-                    .map((day) => `${shortDayLabel(day.date, chartSameMonth)}: ${day.total}`)
-                    .join(', ')}`}
-                >
-                  <Bar data={dailyData} options={dailyOptions} />
+                <div className="mt-6 h-72 w-full min-w-0">
+                  <Bar
+                    data={dailyData}
+                    options={dailyOptions}
+                    aria-label={`Gráfica de reservas por día: ${chartDays
+                      .filter((day) => day.total > 0)
+                      .map((day) => `${shortDayLabel(day.date, chartSameMonth)}: ${day.total}`)
+                      .join(', ')}`}
+                  />
                 </div>
               )}
             </motion.section>
@@ -843,14 +875,14 @@ export function AdminHomePage() {
                   </p>
                 </div>
               ) : (
-                <div
-                  className="mt-6 h-72 w-full min-w-0"
-                  role="img"
-                  aria-label={`Top de servicios por citas: ${topServices
-                    .map((service) => `${service.serviceName}: ${service.total}`)
-                    .join(', ')}`}
-                >
-                  <Bar data={topData} options={topOptions} />
+                <div className="mt-6 h-72 w-full min-w-0">
+                  <Bar
+                    data={topData}
+                    options={topOptions}
+                    aria-label={`Top de servicios por citas: ${topServices
+                      .map((service) => `${service.serviceName}: ${service.total}`)
+                      .join(', ')}`}
+                  />
                 </div>
               )}
             </motion.section>
@@ -875,7 +907,7 @@ export function AdminHomePage() {
                 </div>
               </div>
 
-              <div className="admin-calendar mt-5 min-w-0">
+              <div ref={calendarContainerRef} className="admin-calendar mt-5 min-w-0">
                 <FullCalendar
                   ref={calendarRef}
                   plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
@@ -1077,7 +1109,7 @@ export function AdminHomePage() {
                       selectedEvent.status === 'Atendida'
                         ? 'bg-emerald-50 text-emerald-700'
                         : selectedEvent.status === 'Cancelada'
-                          ? 'bg-red-50 text-red-600'
+                          ? 'bg-red-50 text-red-700'
                           : 'bg-electric/10 text-electric'
                     }`}
                   >

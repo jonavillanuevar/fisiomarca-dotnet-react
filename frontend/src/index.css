@@ -644,26 +644,49 @@ html[data-admin-theme='dark'] .admin-root [class~='border-red-200'] {
 }
 
 /* Acciones destacadas en modo oscuro: botones claros y visibles */
+html[data-admin-theme='dark'] .admin-root .admin-status-programada {
+  background-color: #1f5bff !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 1px rgba(127, 166, 255, 0.55), 0 8px 20px -10px rgba(31, 91, 255, 0.9);
+}
+
 html[data-admin-theme='dark'] .admin-root .admin-action-reprogram {
-  background-color: #e8f0ff !important;
-  border-color: #e8f0ff !important;
-  color: #061a4a !important;
+  background-color: #0b2d7a !important;
+  border-color: #3e6fe0 !important;
+  color: #e8f0ff !important;
+  box-shadow: 0 10px 24px -16px rgba(3, 15, 43, 0.9);
 }
 
 html[data-admin-theme='dark'] .admin-root .admin-action-reprogram:hover {
-  background-color: #ffffff !important;
-  border-color: #ffffff !important;
-  color: #061a4a !important;
+  background-color: #12409f !important;
+  border-color: #5b8cff !important;
+  color: #ffffff !important;
 }
 
 html[data-admin-theme='dark'] .admin-root .admin-action-whatsapp {
-  background-color: #34d399 !important;
-  border-color: #6ee7b7 !important;
-  color: #042f24 !important;
+  background-color: #047857 !important;
+  border-color: #34d399 !important;
+  color: #ffffff !important;
 }
 
 html[data-admin-theme='dark'] .admin-root .admin-action-whatsapp:hover {
-  background-color: #6ee7b7 !important;
-  border-color: #a7f3d0 !important;
-  color: #042f24 !important;
+  background-color: #065f46 !important;
+  border-color: #6ee7b7 !important;
+  color: #ffffff !important;
+}
+
+.admin-calendar .fc .fc-daygrid-day.fc-day-other .fc-daygrid-day-top {
+  opacity: 1;
+}
+
+.admin-calendar .fc .fc-day-other .fc-daygrid-day-number {
+  color: #64748b;
+}
+
+html[data-admin-theme='dark'] .admin-calendar .fc .fc-day-other .fc-daygrid-day-number {
+  color: #94a3b8;
+}
+
+html[data-admin-theme='dark'] .admin-calendar .fc .fc-daygrid-more-link {
+  color: #7fa6ff;
 }

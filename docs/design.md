@@ -65,3 +65,12 @@ El frontend React (v2, en `frontend/`) usa una identidad propia: azul marino pro
 - **Estados de carga/error**: carga inicial con spinner, actualizaciones suaves conservando los datos previos, alertas con reintento y estados vacíos para gráficas, top y próximas citas.
 - **Servicios** (`/admin/servicios`): tabla en escritorio con miniatura, nombre/descripción, categoría, precio, estado Activo/Inactivo y acciones `Editar` / `Desactivar·Activar`; en móvil se muestran tarjetas con la misma información. Formulario modal con nombre, precio, categoría, descripción, imagen y casilla de activo.
 - **Reservas** (`/admin/reservas`): barra de filtros (rango, estado, servicio, búsqueda con retardo), botones `Exportar PDF` y `Exportar Excel`, tabla en escritorio y tarjetas en móvil. Acciones por cita: `Reprogramar` (modal con `SlotPicker` y disponibilidad real), `Marcar atendida`, `Cancelar` con confirmación inline y `Avisar por WhatsApp` si hay teléfono; estados vacíos y alertas de éxito/error.
+
+## 7. Accesibilidad
+
+- **Contraste:** textos, botones y etiquetas cumplen WCAG AA (4.5:1) en la web pública y en el panel, tanto en tema claro como oscuro. Se reforzaron los botones de acción del panel (Reprogramar, WhatsApp, Programada) y los textos secundarios del footer.
+- **Calendario y gráficas:** FullCalendar se limpia de atributos ARIA inválidos/vacíos que genera la librería y los canvas de Chart.js llevan `aria-label` descriptivo; las celdas de día conservan su texto visible.
+- **Teclado y foco:** controles nativos o con `aria-label`, cierre de modales/drawer con `Escape`, foco visible en botones/inputs y estados `aria-pressed`, `aria-expanded`, `aria-modal` y `aria-current` (NavLink) donde corresponde.
+- **Semántica:** listas `ul/ol` con `li` directos, jerarquía de encabezados por página, formularios con `label` asociado, errores con `role="alert"` y mensajes de éxito con `role="status"`.
+- **Movimiento:** `prefers-reduced-motion` desactiva animaciones y transiciones; los contadores muestran el valor final.
+- **Auditoría:** revisión con `axe-core` (WCAG 2.0/2.1 A y AA) sobre Home, Servicios, Nosotros, Login, Registro, Recuperar contraseña y todas las rutas del panel en tema claro y oscuro, sin violaciones detectadas.

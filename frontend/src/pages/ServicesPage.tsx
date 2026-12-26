@@ -336,7 +336,7 @@ export function ServicesPage() {
                     : `${resultCount} ${resultCount === 1 ? 'servicio encontrado' : 'servicios encontrados'}`}
               </p>
             </div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted/70">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted">
               Catálogo FisioMarca
             </p>
           </div>

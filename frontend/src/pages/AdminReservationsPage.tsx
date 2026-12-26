@@ -43,9 +43,9 @@ import type { AdminAppointment, AdminAppointmentList, AdminServiceItem } from '.
 import type { Availability as AppointmentAvailability } from '../types/appointments'
 
 const statusStyles: Record<AdminAppointment['status'], string> = {
-  Programada: 'bg-electric/10 text-electric',
+  Programada: 'admin-status-programada bg-electric/10 text-electric',
   Atendida: 'bg-emerald-50 text-emerald-700',
-  Cancelada: 'bg-red-50 text-red-600',
+  Cancelada: 'bg-red-50 text-red-700',
 }
 
 function displayDate(utc: string): string {

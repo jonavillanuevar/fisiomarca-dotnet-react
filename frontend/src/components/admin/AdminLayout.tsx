@@ -169,7 +169,11 @@ export function AdminLayout() {
         <button
           type="button"
           onClick={themeValue.toggleTheme}
-          aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+          aria-label={
+            theme === 'dark'
+              ? 'Modo oscuro. Cambiar a modo claro'
+              : 'Modo claro. Cambiar a modo oscuro'
+          }
           title={theme === 'dark' ? 'Modo oscuro activo' : 'Modo claro activo'}
           className="flex w-full items-center justify-between rounded-[1.1rem] border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-bold text-white/75 transition hover:bg-white/[0.08] hover:text-white"
         >

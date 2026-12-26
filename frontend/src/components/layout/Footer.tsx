@@ -44,7 +44,7 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-3">
-            <p className="v2-eyebrow text-white/45">Contacto</p>
+            <p className="v2-eyebrow text-white/60">Contacto</p>
             <ul className="mt-4 space-y-3 text-sm text-white/75">
               <li>
                 <a href={CLINIC.phoneHref} className="inline-flex items-center gap-2.5 transition hover:text-white">
@@ -68,7 +68,7 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-4">
-            <p className="v2-eyebrow text-white/45">Navegación</p>
+            <p className="v2-eyebrow text-white/60">Navegación</p>
             <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm text-white/75">
               <li><Link to="/" className="transition hover:text-white">Inicio</Link></li>
               <li><Link to="/nosotros" className="transition hover:text-white">Nosotros</Link></li>
@@ -98,7 +98,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <p>© {currentYear} FisioMarca. Todos los derechos reservados.</p>
           <p>Fisioterapia y rehabilitación · Los Olivos, Lima.</p>
         </div>
