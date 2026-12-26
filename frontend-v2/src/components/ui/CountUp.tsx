@@ -11,7 +11,7 @@ interface CountUpProps {
 /** Cuenta desde 0 hasta el valor cuando el número entra en pantalla. */
 export function CountUp({ value, suffix, className, suffixClassName }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-40px' })
+  const inView = useInView(ref, { once: false, margin: '-40px' })
   const reduceMotion = useReducedMotion()
   const [display, setDisplay] = useState(0)
 

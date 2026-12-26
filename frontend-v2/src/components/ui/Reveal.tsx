@@ -12,11 +12,11 @@ interface RevealProps {
 }
 
 const hiddenByVariant: Record<RevealVariant, Record<string, number | string>> = {
-  up: { opacity: 0, y: 34 },
-  scale: { opacity: 0, y: 22, scale: 0.95 },
-  tilt: { opacity: 0, y: 46, scale: 0.94, rotateX: 10 },
-  left: { opacity: 0, x: -36 },
-  right: { opacity: 0, x: 36 },
+  up: { opacity: 0, y: 44 },
+  scale: { opacity: 0, y: 28, scale: 0.92 },
+  tilt: { opacity: 0, y: 64, scale: 0.9, rotateX: 16 },
+  left: { opacity: 0, x: -52 },
+  right: { opacity: 0, x: 52 },
   clip: { opacity: 0, clipPath: 'inset(0 100% 0 0)' },
 }
 
@@ -55,9 +55,11 @@ export function Reveal({
       }
       initial={initial}
       whileInView={visible}
-      viewport={{ once: true, amount, margin: '0px 0px -70px 0px' }}
+      // `once: false` hace que la animación se repita cada vez que la tarjeta
+      // vuelve a entrar al viewport, tanto al bajar como al subir.
+      viewport={{ once: false, amount, margin: '0px 0px -60px 0px' }}
       transition={{
-        duration: reduceMotion ? 0 : variant === 'tilt' ? 0.85 : 0.72,
+        duration: reduceMotion ? 0 : variant === 'tilt' ? 0.95 : 0.8,
         delay: reduceMotion ? 0 : delay,
         ease: [0.16, 1, 0.3, 1],
       }}

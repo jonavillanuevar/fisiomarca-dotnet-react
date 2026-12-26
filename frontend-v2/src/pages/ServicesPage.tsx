@@ -318,7 +318,7 @@ export function ServicesPage() {
                   <Reveal
                     key={service.id}
                     variant="tilt"
-                    delay={(index % 3) * 0.09}
+                    delay={(index % 3) * 0.11}
                     className="h-full"
                     amount={0.12}
                   >

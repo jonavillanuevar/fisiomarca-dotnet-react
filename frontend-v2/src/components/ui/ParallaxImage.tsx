@@ -6,7 +6,7 @@ interface ParallaxImageProps {
   alt: string
   className?: string
   imgClassName?: string
-  /** Recorrido vertical en % mientras la tarjeta cruza el viewport. */
+  /** Recorrido vertical en % mientras la tarjeta cruza el viewport (máx. recomendado: 10). */
   distance?: number
   priority?: boolean
 }
@@ -20,7 +20,7 @@ export function ParallaxImage({
   alt,
   className = '',
   imgClassName = '',
-  distance = 6,
+  distance = 9,
   priority = false,
 }: ParallaxImageProps) {
   const ref = useRef<HTMLDivElement>(null)
@@ -38,7 +38,7 @@ export function ParallaxImage({
         alt={alt}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
-        style={reduceMotion ? undefined : { y, scale: 1.12 }}
+        style={reduceMotion ? undefined : { y, scale: 1.24 }}
         className={`absolute inset-0 h-full w-full object-cover ${imgClassName}`}
       />
     </div>

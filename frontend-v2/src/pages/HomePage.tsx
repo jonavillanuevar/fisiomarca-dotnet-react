@@ -202,7 +202,7 @@ export function HomePage() {
                   <ParallaxImage
                     src="/images/nosotros/doc.webp"
                     alt="Terapeuta de FisioMarca atendiendo a un paciente"
-                    distance={7}
+                    distance={10}
                     className="relative h-full w-full"
                   />
                 </div>
@@ -331,11 +331,11 @@ export function HomePage() {
             ) : (
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {featuredServices.map((service, index) => (
-                  <Reveal key={service.id} delay={index * 0.09} variant="tilt" className="h-full">
+                  <Reveal key={service.id} delay={index * 0.12} variant="tilt" className="h-full">
                     <Link
                       to={`/servicios?categoria=${service.categoryId}`}
                       onMouseMove={handleSpotlightMove}
-                      className="v2-spotlight v2-spotlight-light group flex h-full flex-col rounded-[1.9rem]"
+                      className="v2-spotlight v2-spotlight-light group flex h-full flex-col rounded-[1.9rem] transition duration-300 hover:-translate-y-1.5"
                     >
                       <div className="relative aspect-[4/5] overflow-hidden rounded-[1.9rem] bg-mist transition-shadow duration-500 group-hover:shadow-[0_30px_60px_-30px_rgba(31,91,255,0.45)]">
                         {service.imageUrl ? (
@@ -343,7 +343,7 @@ export function HomePage() {
                             <ParallaxImage
                               src={service.imageUrl}
                               alt={service.name}
-                              distance={6}
+                              distance={10}
                               className="relative h-full w-full"
                             />
                           </div>
@@ -431,14 +431,14 @@ export function HomePage() {
                   <Link
                     to={`/servicios?categoria=${cats[0].id}`}
                     onMouseMove={handleSpotlightMove}
-                    className="v2-spotlight group relative flex h-full min-h-[320px] flex-col justify-end overflow-hidden rounded-[2rem] bg-navy-soft ring-1 ring-white/10 transition duration-300 hover:ring-electric-soft/50 lg:min-h-[560px]"
+                    className="v2-spotlight group relative flex h-full min-h-[320px] flex-col justify-end overflow-hidden rounded-[2rem] bg-navy-soft ring-1 ring-white/10 transition duration-300 hover:-translate-y-1.5 hover:ring-electric-soft/60 lg:min-h-[560px]"
                   >
                     {cats[0].imageUrl && (
                       <div className="absolute inset-0 transition duration-700 group-hover:scale-[1.04]">
                         <ParallaxImage
                           src={cats[0].imageUrl}
                           alt={cats[0].name}
-                          distance={7}
+                          distance={10}
                           className="relative h-full w-full"
                         />
                       </div>
@@ -464,18 +464,18 @@ export function HomePage() {
 
                 {/* Tarjeta destacada ancha */}
                 {cats[1] && (
-                  <Reveal delay={0.08} variant="tilt" className="lg:col-span-7">
+                  <Reveal delay={0.12} variant="tilt" className="lg:col-span-7">
                     <Link
                       to={`/servicios?categoria=${cats[1].id}`}
                       onMouseMove={handleSpotlightMove}
-                      className="v2-spotlight group relative flex min-h-[270px] flex-col justify-between overflow-hidden rounded-[2rem] bg-navy-soft p-6 ring-1 ring-white/10 transition duration-300 hover:ring-electric-soft/50 sm:p-7"
+                      className="v2-spotlight group relative flex min-h-[270px] flex-col justify-between overflow-hidden rounded-[1.9rem] bg-navy-soft p-6 ring-1 ring-white/10 transition duration-300 hover:-translate-y-1.5 hover:ring-electric-soft/60 sm:p-7"
                     >
                       {cats[1].imageUrl && (
                         <div className="absolute inset-0 transition duration-700 group-hover:scale-[1.04]">
                           <ParallaxImage
                             src={cats[1].imageUrl}
                             alt={cats[1].name}
-                            distance={7}
+                            distance={10}
                             className="relative h-full w-full"
                           />
                         </div>
@@ -504,18 +504,18 @@ export function HomePage() {
                 {/* Dos tarjetas inferiores */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
                   {cats.slice(2, 4).map((category, index) => (
-                    <Reveal key={category.id} delay={0.14 + index * 0.09} variant="tilt" className="h-full">
+                    <Reveal key={category.id} delay={0.2 + index * 0.12} variant="tilt" className="h-full">
                       <Link
                         to={`/servicios?categoria=${category.id}`}
                         onMouseMove={handleSpotlightMove}
-                        className="v2-spotlight group relative flex h-full min-h-[250px] flex-col justify-end overflow-hidden rounded-[2rem] bg-navy-soft p-6 ring-1 ring-white/10 transition duration-300 hover:ring-electric-soft/50"
+                        className="v2-spotlight group relative flex h-full min-h-[250px] flex-col justify-end overflow-hidden rounded-[2rem] bg-navy-soft p-6 ring-1 ring-white/10 transition duration-300 hover:-translate-y-1.5 hover:ring-electric-soft/60"
                       >
                         {category.imageUrl && (
                           <div className="absolute inset-0 transition duration-700 group-hover:scale-[1.05]">
                             <ParallaxImage
                               src={category.imageUrl}
                               alt={category.name}
-                              distance={7}
+                              distance={10}
                               className="relative h-full w-full"
                             />
                           </div>
@@ -556,7 +556,7 @@ export function HomePage() {
                   <ParallaxImage
                     src="/images/nosotros/docnos.webp"
                     alt="Especialista de FisioMarca durante una sesión de terapia"
-                    distance={7}
+                    distance={10}
                     className="relative h-full w-full"
                   />
                 </div>
@@ -585,8 +585,8 @@ export function HomePage() {
 
               <ol className="mt-8 space-y-2">
                 {steps.map((step, index) => (
-                  <Reveal key={step.number} variant="right" delay={index * 0.09}>
-                    <li className="group flex gap-4 rounded-2xl border border-transparent px-3 py-4 transition duration-300 hover:border-line hover:bg-white hover:shadow-[0_20px_45px_-30px_rgba(3,15,43,0.35)]">
+                  <Reveal key={step.number} variant="right" delay={index * 0.12}>
+                    <li className="group flex gap-4 rounded-2xl border border-transparent px-3 py-4 transition duration-300 hover:-translate-y-1 hover:border-line hover:bg-white hover:shadow-[0_24px_50px_-30px_rgba(3,15,43,0.4)]">
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-electric/10 text-xs font-extrabold text-electric transition duration-300 group-hover:bg-electric group-hover:text-white">
                         {step.number}
                       </span>

@@ -59,6 +59,7 @@ frontend-v2/
 - **Tipografía**: Manrope Variable.
 - **Componentes**: botones `.v2-btn` (píldora), inputs `.v2-input`, chips `.v2-chip`, banda azul con patrón `.v2-blue-pattern`.
 - **Navbar**: transparente sobre el hero; al hacer scroll se convierte en píldora navy con blur.
+- **Efectos de scroll**: las tarjetas entran con inclinación 3D + elevación (`Reveal`), se escalonan, las imágenes tienen parallax (`ParallaxImage`), los números cuentan al entrar (`CountUp`) y las tarjetas tienen un brillo que sigue al cursor. Las animaciones se repiten cada vez que la tarjeta vuelve a entrar al viewport y se desactivan con `prefers-reduced-motion`.
 - **Formulario de contacto**: no tiene backend propio; valida nombre y teléfono y abre WhatsApp con el mensaje precargado.
 
 ## Estado

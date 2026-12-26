@@ -15,7 +15,7 @@ export function ServiceCard({ service }: ServiceCardProps) {
   return (
     <article
       onMouseMove={handleSpotlightMove}
-      className="v2-spotlight v2-spotlight-light group flex h-full flex-col overflow-hidden rounded-[1.9rem] border border-line bg-white shadow-[0_20px_50px_-38px_rgba(3,15,43,0.45)] transition duration-300 hover:-translate-y-1.5 hover:border-electric/30 hover:shadow-[0_32px_65px_-32px_rgba(31,91,255,0.45)]"
+      className="v2-spotlight v2-spotlight-light group flex h-full flex-col overflow-hidden rounded-[1.9rem] border border-line bg-white shadow-[0_20px_50px_-38px_rgba(3,15,43,0.45)] transition duration-300 hover:-translate-y-2 hover:border-electric/35 hover:shadow-[0_36px_70px_-30px_rgba(31,91,255,0.5)]"
     >
       <div className="relative m-3 mb-0 aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-mist">
         {service.imageUrl ? (
@@ -23,7 +23,7 @@ export function ServiceCard({ service }: ServiceCardProps) {
             <ParallaxImage
               src={service.imageUrl}
               alt={service.name}
-              distance={6}
+              distance={10}
               className="relative h-full w-full"
             />
           </div>

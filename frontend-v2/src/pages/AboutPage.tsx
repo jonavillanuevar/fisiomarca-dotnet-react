@@ -123,7 +123,7 @@ export function AboutPage() {
                     <ParallaxImage
                       src="/images/nosotros/doc.webp"
                       alt="Terapeuta de FisioMarca atendiendo a un paciente"
-                      distance={7}
+                      distance={10}
                       className="relative h-full w-full"
                     />
                   </div>
@@ -154,10 +154,10 @@ export function AboutPage() {
 
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {values.map((value, index) => (
-              <Reveal key={value.title} delay={index * 0.09} variant="tilt" className="h-full">
+              <Reveal key={value.title} delay={index * 0.12} variant="tilt" className="h-full">
                 <article
                   onMouseMove={handleSpotlightMove}
-                  className="v2-spotlight v2-spotlight-light group flex h-full flex-col items-center rounded-[2rem] border border-line bg-white p-8 text-center shadow-[0_20px_50px_-40px_rgba(3,15,43,0.5)] transition duration-300 hover:-translate-y-1.5 hover:border-electric/30 hover:shadow-[0_32px_65px_-32px_rgba(31,91,255,0.4)]"
+                  className="v2-spotlight v2-spotlight-light group flex h-full flex-col items-center rounded-[2rem] border border-line bg-white p-8 text-center shadow-[0_20px_50px_-40px_rgba(3,15,43,0.5)] transition duration-300 hover:-translate-y-2 hover:border-electric/35 hover:shadow-[0_36px_70px_-30px_rgba(31,91,255,0.48)]"
                 >
                   <span className="grid h-24 w-24 place-items-center rounded-full bg-mist transition duration-500 group-hover:scale-110 group-hover:bg-electric/10">
                     <img

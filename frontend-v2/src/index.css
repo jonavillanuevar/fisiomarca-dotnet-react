@@ -301,9 +301,9 @@
     opacity: 0;
     transition: opacity 0.35s ease;
     background: radial-gradient(
-      420px circle at var(--mx) var(--my),
-      rgba(111, 155, 255, 0.26),
-      transparent 62%
+      430px circle at var(--mx) var(--my),
+      rgba(111, 155, 255, 0.34),
+      transparent 64%
     );
   }
 
@@ -313,9 +313,9 @@
 
   .v2-spotlight-light::after {
     background: radial-gradient(
-      380px circle at var(--mx) var(--my),
-      rgba(31, 91, 255, 0.12),
-      transparent 62%
+      390px circle at var(--mx) var(--my),
+      rgba(31, 91, 255, 0.17),
+      transparent 64%
     );
   }
 
