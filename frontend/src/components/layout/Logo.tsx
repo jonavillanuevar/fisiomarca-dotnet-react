@@ -2,14 +2,15 @@ import { Activity } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 interface LogoProps {
+  to?: string
   onClick?: () => void
 }
 
 /** Marca para la v2: símbolo en píldora azul + wordmark geométrico. */
-export function Logo({ onClick }: LogoProps) {
+export function Logo({ to = '/', onClick }: LogoProps) {
   return (
     <Link
-      to="/"
+      to={to}
       onClick={onClick}
       className="inline-flex items-center gap-2.5"
       aria-label="FisioMarca, ir al inicio"

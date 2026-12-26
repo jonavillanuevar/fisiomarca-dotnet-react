@@ -7,15 +7,12 @@ import {
   FileSpreadsheet,
   FileText,
   LoaderCircle,
-  LogOut,
   MessageCircle,
   RefreshCw,
   Search,
   X,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { AdminNav } from '../components/admin/AdminNav'
 import { FormAlert } from '../components/auth/FormAlert'
 import { SlotPicker } from '../components/booking/SlotPicker'
 import { useAuth } from '../context/auth-context'
@@ -50,9 +47,13 @@ const statusStyles: Record<AdminAppointment['status'], string> = {
   Cancelada: 'bg-red-50 text-red-600',
 }
 
+function displayDate(utc: string): string {
+  const [year, month, day] = limaDateInputFromUtc(utc).split('-')
+  return `${day}/${month}/${year}`
+}
+
 export function AdminReservationsPage() {
-  const { user, withAuth, logout } = useAuth()
-  const navigate = useNavigate()
+  const { withAuth } = useAuth()
 
   const today = todayLimaInput()
   const initialRange = monthRangeLima(today)
@@ -162,10 +163,6 @@ export function AdminReservationsPage() {
 
     return () => controller.abort()
   }, [rescheduleTarget, rescheduleDate, reloadKey])
-
-  if (!user) {
-    return null
-  }
 
   const activeFilters = {
     from: from || undefined,
@@ -293,11 +290,6 @@ export function AdminReservationsPage() {
     }
   }
 
-  async function handleLogout() {
-    navigate('/', { replace: true })
-    await logout()
-  }
-
   const renderActions = (appointment: AdminAppointment) => {
     const message = `Hola ${appointment.clientName}, te recordamos tu cita de ${appointment.serviceName} en FisioMarca el ${formatDateInputLong(
       limaDateInputFromUtc(appointment.startUtc),
@@ -391,39 +383,18 @@ export function AdminReservationsPage() {
     ) ?? null
 
   return (
-    <div className="bg-mist">
-      <section className="relative overflow-hidden bg-navy pb-16 pt-36 text-white lg:pt-44">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-electric/30 blur-3xl"
-        />
-        <div className="v2-container relative">
-          <span className="v2-chip border border-white/20 bg-white/10 text-white">
-            <span className="h-1.5 w-1.5 rounded-full bg-electric-soft" aria-hidden="true" />
-            Panel de administración
-          </span>
-          <h1 className="mt-5 text-4xl font-extrabold tracking-[-0.045em] sm:text-5xl lg:text-6xl">
-            Reservas.
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/70">
-            Revisa todas las citas, filtra por fecha, estado, cliente o servicio, y gestiona
-            cancelaciones, reprogramaciones y atenciones.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-2.5">
-            <Link to="/" className="v2-btn v2-btn-white v2-btn-sm">
-              Ver la web pública
-            </Link>
-            <button type="button" onClick={handleLogout} className="v2-btn v2-btn-outline-light v2-btn-sm">
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              Cerrar sesión
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section className="relative z-10 pb-24 pt-8">
-        <div className="v2-container space-y-6">
-          <AdminNav />
+    <div>
+      <div className="space-y-6">
+      <header>
+        <span className="v2-eyebrow text-electric">Agenda</span>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.04em] text-ink sm:text-4xl">
+          Reservas
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+          Visualiza, filtra y gestiona todas las reservas registradas. Puedes reprogramar,
+          cancelar, marcar como atendida o avisar por WhatsApp.
+        </p>
+      </header>
 
           {/* Filtros */}
           <div className="rounded-[2rem] border border-line bg-white p-5 shadow-[0_28px_60px_-38px_rgba(3,15,43,0.35)] sm:p-6">
@@ -618,9 +589,9 @@ export function AdminReservationsPage() {
                     <tbody className="divide-y divide-line">
                       {appointments.map((appointment) => (
                         <tr key={appointment.id} className="align-top">
-                          <td className="px-5 py-4">
+                          <td className="whitespace-nowrap px-5 py-4">
                             <p className="font-extrabold text-ink">
-                              {limaDateInputFromUtc(appointment.startUtc)}
+                              {displayDate(appointment.startUtc)}
                             </p>
                             <p className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-muted">
                               <Clock3 className="h-3.5 w-3.5 text-electric" aria-hidden="true" />
@@ -671,7 +642,7 @@ export function AdminReservationsPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="text-xs font-bold uppercase tracking-[0.08em] text-electric">
-                          {limaDateInputFromUtc(appointment.startUtc)}
+                          {displayDate(appointment.startUtc)}
                         </p>
                         <h2 className="mt-1 text-lg font-extrabold leading-tight tracking-[-0.02em] text-ink">
                           {appointment.clientName}
@@ -713,9 +684,7 @@ export function AdminReservationsPage() {
               </div>
             </div>
           )}
-        </div>
-      </section>
-
+      </div>
       {rescheduleTarget && (
         <div
           className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-navy-deep/70 p-4 backdrop-blur-sm sm:items-center"

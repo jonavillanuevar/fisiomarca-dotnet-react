@@ -12,12 +12,13 @@
   "dependencies": {
     "@fontsource-variable/manrope": "^6.0.0",
     "@tailwindcss/vite": "^4.3.5",
+    "chart.js": "^4.6.4",
     "lucide-react": "^1.96.0",
     "motion": "^15.0.3",
     "react": "^19.3.1",
+    "react-chartjs-2": "^6.0.2",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",
-    "recharts": "^3.11.3",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {

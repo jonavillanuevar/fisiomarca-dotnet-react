@@ -4,14 +4,11 @@ import {
   EyeOff,
   ImageOff,
   LoaderCircle,
-  LogOut,
   Pencil,
   Plus,
   X,
 } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { AdminNav } from '../components/admin/AdminNav'
 import { FormAlert } from '../components/auth/FormAlert'
 import { useAuth } from '../context/auth-context'
 import { createAdminService, getAdminCategories, getAdminServices, updateAdminService } from '../lib/adminApi'
@@ -20,8 +17,7 @@ import { formatSoles } from '../lib/format'
 import type { AdminCategoryItem, AdminServiceItem, SaveServicePayload } from '../types/admin'
 
 export function AdminServicesPage() {
-  const { user, withAuth, logout } = useAuth()
-  const navigate = useNavigate()
+  const { withAuth } = useAuth()
 
   const [services, setServices] = useState<AdminServiceItem[]>([])
   const [categories, setCategories] = useState<AdminCategoryItem[]>([])
@@ -73,10 +69,6 @@ export function AdminServicesPage() {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [formOpen, saving])
-
-  if (!user) {
-    return null
-  }
 
   const activeCount = services.filter((service) => service.isActive).length
 
@@ -199,59 +191,27 @@ export function AdminServicesPage() {
     }
   }
 
-  async function handleLogout() {
-    navigate('/', { replace: true })
-    await logout()
-  }
-
   return (
-    <div className="bg-mist">
-      <section className="relative overflow-hidden bg-navy pb-16 pt-36 text-white lg:pt-44">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-electric/30 blur-3xl"
-        />
-        <div className="v2-container relative">
-          <span className="v2-chip border border-white/20 bg-white/10 text-white">
-            <span className="h-1.5 w-1.5 rounded-full bg-electric-soft" aria-hidden="true" />
-            Panel de administración
-          </span>
-          <h1 className="mt-5 text-4xl font-extrabold tracking-[-0.045em] sm:text-5xl lg:text-6xl">
-            Servicios.
+    <div>
+      <div className="space-y-6">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span className="v2-eyebrow text-electric">Catálogo</span>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.04em] text-ink sm:text-4xl">
+            Servicios
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/70">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
             Crea, edita y activa los tratamientos del catálogo. Los servicios inactivos se ocultan
-            de la web pública pero se conservan en el panel y en las citas históricas.
+            de la web pública pero se conservan en el panel y en las citas históricas. Hay{' '}
+            {services.length} {services.length === 1 ? 'servicio' : 'servicios'} ({activeCount}{' '}
+            {activeCount === 1 ? 'activo' : 'activos'}).
           </p>
-          <div className="mt-7 flex flex-wrap gap-2.5">
-            <Link to="/" className="v2-btn v2-btn-white v2-btn-sm">
-              Ver la web pública
-            </Link>
-            <button type="button" onClick={handleLogout} className="v2-btn v2-btn-outline-light v2-btn-sm">
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              Cerrar sesión
-            </button>
-          </div>
         </div>
-      </section>
-
-      <section className="relative z-10 pb-24 pt-8">
-        <div className="v2-container space-y-6">
-          <AdminNav />
-
-          <div className="flex flex-col gap-4 rounded-[2rem] border border-line bg-white p-5 shadow-[0_28px_60px_-38px_rgba(3,15,43,0.35)] sm:flex-row sm:items-center sm:justify-between sm:p-6">
-            <div>
-              <span className="v2-eyebrow text-electric">Catálogo</span>
-              <p className="mt-1.5 text-lg font-extrabold tracking-[-0.02em] text-ink">
-                {services.length} {services.length === 1 ? 'servicio' : 'servicios'} · {activeCount}{' '}
-                {activeCount === 1 ? 'activo' : 'activos'}
-              </p>
-            </div>
-            <button type="button" onClick={openCreate} className="v2-btn v2-btn-blue v2-btn-sm">
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Nuevo servicio
-            </button>
-          </div>
+        <button type="button" onClick={openCreate} className="v2-btn v2-btn-blue v2-btn-sm shrink-0">
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Nuevo servicio
+        </button>
+      </header>
 
           {success && <FormAlert tone="success">{success}</FormAlert>}
           {error && (
@@ -284,7 +244,104 @@ export function AdminServicesPage() {
               <p className="mt-2 text-sm text-muted">Crea el primer servicio del catálogo.</p>
             </div>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <>
+              <div className="hidden overflow-hidden rounded-[1.8rem] border border-line bg-white shadow-[0_20px_45px_-35px_rgba(3,15,43,0.35)] lg:block">
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[880px] border-collapse text-left text-sm">
+                    <thead>
+                      <tr className="bg-mist/70 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
+                        <th className="px-5 py-4">Imagen</th>
+                        <th className="px-5 py-4">Servicio</th>
+                        <th className="px-5 py-4">Categoría</th>
+                        <th className="px-5 py-4">Precio</th>
+                        <th className="px-5 py-4">Estado</th>
+                        <th className="px-5 py-4 text-right">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {services.map((service) => (
+                        <tr key={service.id} className={service.isActive ? '' : 'bg-mist/40'}>
+                          <td className="px-5 py-4">
+                            <div className="h-14 w-20 overflow-hidden rounded-[0.9rem] bg-mist">
+                              {service.imageUrl ? (
+                                <img
+                                  src={service.imageUrl}
+                                  alt={service.name}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className={`h-full w-full object-cover ${service.isActive ? '' : 'grayscale'}`}
+                                />
+                              ) : (
+                                <div className="flex h-full items-center justify-center text-muted">
+                                  <ImageOff className="h-5 w-5" aria-hidden="true" />
+                                </div>
+                              )}
+                            </div>
+                          </td>
+                          <td className="px-5 py-4">
+                            <p className="font-extrabold text-ink">{service.name}</p>
+                            <p className="mt-1 line-clamp-2 max-w-sm text-xs leading-relaxed text-muted">
+                              {service.description ?? 'Sin descripción.'}
+                            </p>
+                          </td>
+                          <td className="px-5 py-4">
+                            <span className="block max-w-[13rem] text-xs font-semibold leading-snug text-muted">
+                              {service.categoryName ?? 'Sin categoría'}
+                            </span>
+                          </td>
+                          <td className="px-5 py-4 font-extrabold text-ink">
+                            {formatSoles(service.price)}
+                          </td>
+                          <td className="px-5 py-4">
+                            <span
+                              className={`inline-flex rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em] ${
+                                service.isActive
+                                  ? 'bg-emerald-50 text-emerald-700'
+                                  : 'bg-mist text-muted'
+                              }`}
+                            >
+                              {service.isActive ? 'Activo' : 'Inactivo'}
+                            </span>
+                          </td>
+                          <td className="px-5 py-4">
+                            <div className="flex justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => openEdit(service)}
+                                className="v2-btn v2-btn-outline-dark v2-btn-sm"
+                              >
+                                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                                Editar
+                              </button>
+                              <button
+                                type="button"
+                                disabled={togglingId === service.id}
+                                onClick={() => void handleToggle(service)}
+                                className={`v2-btn v2-btn-sm ${
+                                  service.isActive
+                                    ? 'border border-line bg-white text-muted hover:border-red-200 hover:bg-red-50 hover:text-red-600'
+                                    : 'v2-btn-blue'
+                                }`}
+                              >
+                                {togglingId === service.id ? (
+                                  <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                                ) : service.isActive ? (
+                                  <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                                ) : (
+                                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                                )}
+                                {service.isActive ? 'Desactivar' : 'Activar'}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2 lg:hidden">
               {services.map((service) => (
                 <article
                   key={service.id}
@@ -361,10 +418,10 @@ export function AdminServicesPage() {
                   </div>
                 </article>
               ))}
-            </div>
+              </div>
+            </>
           )}
-        </div>
-      </section>
+      </div>
 
       {formOpen && (
         <div

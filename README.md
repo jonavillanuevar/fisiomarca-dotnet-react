@@ -141,7 +141,7 @@ Ejemplo de flujo con `curl`/PowerShell: inicia sesión en `/api/auth/login`, usa
 
 ## Panel de administración (porción 4)
 
-Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` están protegidas por sesión y rol. La navegación interna del panel tiene **Dashboard · Reservas · Servicios**.
+Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` están protegidas por sesión y rol. El panel usa un **layout propio de administración** (sin la navbar/footer públicos): sidebar navy con marca, usuario, navegación **Dashboard · Reservas · Servicios**, “Ver web pública” y cerrar sesión; en móvil se abre como menú lateral. El área de trabajo es clara, con cabecera compacta por sección.
 
 ### Dashboard (`/admin`)
 
@@ -149,14 +149,15 @@ Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` est
 - **Indicadores por rango** (RN-IND-01 a 04):
   - Citas totales, programadas, atendidas y canceladas; tasa de cancelación (con 0 citas es `0 %`).
   - **Ingresos (S/)**: suma de `ServicePrice` de las citas `Atendida` del rango; programadas y canceladas no suman.
-  - Reservas por día (gráfica con **Recharts**), top 5 de servicios (citas e ingresos) y próximas 24 horas con nombre y teléfono del cliente.
+  - Reservas por día (barras apiladas con **Chart.js / react-chartjs-2**), top 5 de servicios (barras horizontales con tooltip de citas, atendidas e ingresos) y próximas 24 horas con nombre y teléfono del cliente.
   - Calendario mensual con conteo por estado; se puede navegar entre meses sin cambiar el rango de los indicadores.
-- **Frontend:** selector **Hoy / Semana / Mes / Personalizado** en hora de Lima, tarjetas de KPIs, gráfica de barras apiladas por estado, calendario, próximas 24 horas con enlace `wa.me` de “Avisar por WhatsApp” cuando el cliente tiene teléfono, y estados de carga/error/vacío.
+- **Frontend:** cabecera con “Gestionar servicios” y “Exportar PDF” del rango activo, selector **Hoy / Semana / Mes / Personalizado** en hora de Lima, tarjetas de KPIs, gráficas Chart.js, calendario, próximas 24 horas con enlace `wa.me` de “Avisar por WhatsApp” cuando el cliente tiene teléfono, y estados de carga/error/vacío.
 
 ### Servicios (`/admin/servicios`)
 
 - **Endpoints:** `GET /api/admin/services` (incluye inactivos), `GET /api/admin/categories`, `POST /api/admin/services` y `PUT /api/admin/services/{id}`.
 - Validaciones: nombre obligatorio (máx. 150), precio > 0, categoría existente si se indica, descripción/imagen opcionales.
+- Tabla de escritorio con miniatura, servicio, categoría, precio, estado y acciones (tarjetas en móvil).
 - Alta y edición mediante formulario modal; activar/desactivar con un clic. Un servicio inactivo desaparece del catálogo público y de la disponibilidad de reservas, pero se conserva en el panel y en las citas históricas (los nombres/precios de citas son instantáneas).
 
 ### Reservas (`/admin/reservas`)
@@ -286,5 +287,5 @@ npm run lint    # oxlint
 - [x] **Porción 1** — sitio público, catálogo con búsqueda/filtros, API REST, datos semilla y tests.
 - [x] **Porción 2** — cuentas y seguridad (Identity + JWT + roles + recuperación de contraseña + perfil).
 - [x] **Porción 3** — reservas del cliente (carrito, disponibilidad, crear, cancelar y reprogramar).
-- [x] **Porción 4** — panel de administración: dashboard con indicadores e Ingresos (S/), gráfica con Recharts, calendario, próximas 24 horas, gestión de servicios, gestión de reservas y exportaciones PDF/Excel.
+- [x] **Porción 4** — panel de administración con layout propio (sidebar): dashboard con indicadores e Ingresos (S/) y gráficas Chart.js, calendario, próximas 24 horas, gestión de servicios, gestión de reservas y exportaciones PDF/Excel.
 - [ ] **Cierre** — CI, demo desplegada y caso de estudio.

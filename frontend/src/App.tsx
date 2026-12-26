@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { AdminLayout } from './components/admin/AdminLayout'
 import { RequireAuth } from './components/auth/RequireAuth'
 import { Layout } from './components/layout/Layout'
 import { ScrollToTop } from './components/layout/ScrollToTop'
@@ -41,12 +42,15 @@ function App() {
                 <Route path="mis-reservas" element={<MyAppointmentsPage />} />
                 <Route path="mi-cuenta" element={<ProfilePage />} />
               </Route>
-              <Route element={<RequireAuth role="Admin" />}>
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+
+            <Route element={<RequireAuth role="Admin" />}>
+              <Route element={<AdminLayout />}>
                 <Route path="admin" element={<AdminHomePage />} />
                 <Route path="admin/reservas" element={<AdminReservationsPage />} />
                 <Route path="admin/servicios" element={<AdminServicesPage />} />
               </Route>
-              <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
         </CartProvider>
