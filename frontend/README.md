@@ -52,7 +52,7 @@ frontend/
 - `/checkout` — fecha, horario disponible, notas y confirmación de la reserva de 1 a 3 servicios (45 min cada uno, requiere sesión).
 - `/mis-reservas` — citas del cliente con cancelar/reprogramar según reglas (requiere sesión).
 - `/login`, `/registro`, `/recuperar-password`, `/restablecer-password` — cuentas.
-- `/mi-cuenta` — perfil y cambio de contraseña (requiere sesión).
+- `/mi-cuenta` — perfil y cambio de contraseña (la tarjeta de contraseña se abre desde el botón “¿Olvidaste tu contraseña?”; requiere sesión).
 - `/admin` — panel mínimo (requiere rol `Admin`).
 - `*` — 404.
 

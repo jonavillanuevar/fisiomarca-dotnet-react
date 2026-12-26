@@ -1,4 +1,4 @@
-import { ArrowUpRight, Save, ShieldCheck } from 'lucide-react'
+import { ArrowUpRight, KeyRound, Save, ShieldCheck, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { FormAlert } from '../components/auth/FormAlert'
@@ -33,9 +33,19 @@ export function ProfilePage() {
   const [passwordErrors, setPasswordErrors] = useState<Partial<Record<PasswordField, string>>>({})
   const [passwordError, setPasswordError] = useState<string | null>(null)
   const [changingPassword, setChangingPassword] = useState(false)
+  const [showPasswordForm, setShowPasswordForm] = useState(false)
 
   if (!user) {
     return null
+  }
+
+  function closePasswordForm() {
+    setShowPasswordForm(false)
+    setCurrentPassword('')
+    setNewPassword('')
+    setConfirmPassword('')
+    setPasswordErrors({})
+    setPasswordError(null)
   }
 
   const firstName = user.fullName.split(' ')[0] || user.fullName
@@ -125,7 +135,7 @@ export function ProfilePage() {
 
   return (
     <div className="bg-mist">
-      <section className="relative overflow-hidden bg-navy pb-24 pt-36 text-white lg:pt-44">
+      <section className="relative overflow-hidden bg-navy pb-16 pt-36 text-white lg:pt-44">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-electric/30 blur-3xl"
@@ -160,7 +170,7 @@ export function ProfilePage() {
         </div>
       </section>
 
-      <section className="relative z-10 -mt-10 pb-20">
+      <section className="relative z-10 pb-20 pt-10">
         <div className="v2-container">
           <div className="grid gap-6 lg:grid-cols-12">
             <section
@@ -240,95 +250,148 @@ export function ProfilePage() {
               </form>
             </section>
 
-            <section
-              className="h-fit rounded-[2rem] border border-line bg-white p-6 shadow-[0_28px_60px_-35px_rgba(3,15,43,0.4)] sm:p-8 lg:col-span-5"
-              aria-labelledby="profile-password-title"
-            >
-              <div className="flex items-center gap-4">
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-electric/10 text-electric">
-                  <ShieldCheck className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 id="profile-password-title" className="text-2xl font-extrabold tracking-[-0.03em] text-ink">
-                    Cambiar contraseña
-                  </h2>
-                  <p className="mt-0.5 text-sm text-muted">
-                    Se cerrarán todas tus sesiones, incluida esta.
-                  </p>
+            {showPasswordForm ? (
+              <section
+                id="profile-password-panel"
+                className="h-fit rounded-[2rem] border border-line bg-white p-6 shadow-[0_28px_60px_-35px_rgba(3,15,43,0.4)] sm:p-8 lg:col-span-5"
+                aria-labelledby="profile-password-title"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-4">
+                    <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-electric/10 text-electric">
+                      <ShieldCheck className="h-6 w-6" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h2
+                        id="profile-password-title"
+                        className="text-2xl font-extrabold tracking-[-0.03em] text-ink"
+                      >
+                        Cambiar contraseña
+                      </h2>
+                      <p className="mt-0.5 text-sm text-muted">
+                        Se cerrarán todas tus sesiones, incluida esta.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={closePasswordForm}
+                    aria-label="Cerrar cambio de contraseña"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-muted transition hover:border-ink/20 hover:text-ink"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
                 </div>
-              </div>
 
-              {passwordError && (
-                <div className="mt-5">
-                  <FormAlert tone="error">{passwordError}</FormAlert>
+                {passwordError && (
+                  <div className="mt-5">
+                    <FormAlert tone="error">{passwordError}</FormAlert>
+                  </div>
+                )}
+
+                <form onSubmit={handlePasswordSubmit} noValidate className="mt-5 space-y-4">
+                  <input
+                    type="email"
+                    name="username"
+                    autoComplete="username"
+                    value={accountEmail}
+                    readOnly
+                    hidden
+                  />
+                  <TextField
+                    id="profile-current-password"
+                    label="Contraseña actual"
+                    type="password"
+                    name="currentPassword"
+                    autoComplete="current-password"
+                    value={currentPassword}
+                    onChange={(event) => {
+                      setCurrentPassword(event.target.value)
+                      setPasswordErrors((previous) => ({ ...previous, currentPassword: undefined }))
+                    }}
+                    error={passwordErrors.currentPassword}
+                    autoFocus
+                    required
+                  />
+
+                  <TextField
+                    id="profile-new-password"
+                    label="Contraseña nueva"
+                    type="password"
+                    name="newPassword"
+                    autoComplete="new-password"
+                    value={newPassword}
+                    onChange={(event) => {
+                      setNewPassword(event.target.value)
+                      setPasswordErrors((previous) => ({ ...previous, newPassword: undefined }))
+                    }}
+                    error={passwordErrors.newPassword}
+                    required
+                  />
+
+                  <TextField
+                    id="profile-confirm-password"
+                    label="Confirmar contraseña nueva"
+                    type="password"
+                    name="confirmPassword"
+                    autoComplete="new-password"
+                    value={confirmPassword}
+                    onChange={(event) => {
+                      setConfirmPassword(event.target.value)
+                      setPasswordErrors((previous) => ({ ...previous, confirmPassword: undefined }))
+                    }}
+                    error={passwordErrors.confirmPassword}
+                    required
+                  />
+
+                  <p className="v2-field-hint">{PASSWORD_HINT}</p>
+
+                  <button
+                    type="submit"
+                    disabled={changingPassword}
+                    className="v2-btn v2-btn-blue w-full"
+                  >
+                    {changingPassword ? 'Actualizando…' : 'Actualizar contraseña'}
+                  </button>
+                </form>
+              </section>
+            ) : (
+              <section
+                className="h-fit rounded-[2rem] border border-line bg-white p-6 shadow-[0_28px_60px_-35px_rgba(3,15,43,0.4)] sm:p-8 lg:col-span-5"
+                aria-labelledby="profile-password-cta-title"
+              >
+                <div className="flex items-center gap-4">
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-electric/10 text-electric">
+                    <ShieldCheck className="h-6 w-6" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2
+                      id="profile-password-cta-title"
+                      className="text-2xl font-extrabold tracking-[-0.03em] text-ink"
+                    >
+                      Contraseña
+                    </h2>
+                    <p className="mt-0.5 text-sm text-muted">
+                      Actualízala solo cuando lo necesites.
+                    </p>
+                  </div>
                 </div>
-              )}
 
-              <form onSubmit={handlePasswordSubmit} noValidate className="mt-5 space-y-4">
-                <input
-                  type="email"
-                  name="username"
-                  autoComplete="username"
-                  value={accountEmail}
-                  readOnly
-                  hidden
-                />
-                <TextField
-                  id="profile-current-password"
-                  label="Contraseña actual"
-                  type="password"
-                  name="currentPassword"
-                  autoComplete="current-password"
-                  value={currentPassword}
-                  onChange={(event) => {
-                    setCurrentPassword(event.target.value)
-                    setPasswordErrors((previous) => ({ ...previous, currentPassword: undefined }))
-                  }}
-                  error={passwordErrors.currentPassword}
-                  required
-                />
-
-                <TextField
-                  id="profile-new-password"
-                  label="Contraseña nueva"
-                  type="password"
-                  name="newPassword"
-                  autoComplete="new-password"
-                  value={newPassword}
-                  onChange={(event) => {
-                    setNewPassword(event.target.value)
-                    setPasswordErrors((previous) => ({ ...previous, newPassword: undefined }))
-                  }}
-                  error={passwordErrors.newPassword}
-                  required
-                />
-
-                <TextField
-                  id="profile-confirm-password"
-                  label="Confirmar contraseña nueva"
-                  type="password"
-                  name="confirmPassword"
-                  autoComplete="new-password"
-                  value={confirmPassword}
-                  onChange={(event) => {
-                    setConfirmPassword(event.target.value)
-                    setPasswordErrors((previous) => ({ ...previous, confirmPassword: undefined }))
-                  }}
-                  error={passwordErrors.confirmPassword}
-                  required
-                />
-
-                <p className="v2-field-hint">{PASSWORD_HINT}</p>
+                <p className="mt-5 text-sm leading-relaxed text-muted">
+                  Si olvidaste tu contraseña, pulsa el botón para cambiarla. Por seguridad, te
+                  pediremos la contraseña actual y se cerrarán todas tus sesiones, incluida esta.
+                </p>
 
                 <button
-                  type="submit"
-                  disabled={changingPassword}
-                  className="v2-btn v2-btn-blue w-full"
+                  type="button"
+                  onClick={() => setShowPasswordForm(true)}
+                  className="v2-btn v2-btn-blue mt-6 w-full"
                 >
-                  {changingPassword ? 'Actualizando…' : 'Actualizar contraseña'}
+                  ¿Olvidaste tu contraseña?
+                  <KeyRound className="h-4 w-4" aria-hidden="true" />
                 </button>
-              </form>
-            </section>
+              </section>
+            )}
           </div>
         </div>
       </section>
