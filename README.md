@@ -157,20 +157,20 @@ Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` est
 
 - **Endpoints:** `GET /api/admin/services` (incluye inactivos), `GET /api/admin/categories`, `POST /api/admin/services` y `PUT /api/admin/services/{id}`.
 - Validaciones: nombre obligatorio (máx. 150), precio > 0, categoría existente si se indica, descripción/imagen opcionales.
-- Tabla de escritorio con miniatura, servicio, categoría, precio, estado y acciones (tarjetas en móvil).
+- Tabla de escritorio con miniatura, servicio, categoría, precio, estado y acciones (tarjetas en móvil), con paginación de 9 servicios por página.
 - Alta y edición mediante formulario modal; activar/desactivar con un clic. Un servicio inactivo desaparece del catálogo público y de la disponibilidad de reservas, pero se conserva en el panel y en las citas históricas (los nombres/precios de citas son instantáneas).
 
 ### Reservas (`/admin/reservas`)
 
-- **Endpoint:** `GET /api/admin/appointments?from=&to=&status=&search=&serviceId=` (por defecto, mes actual en Lima). Devuelve cada cita con cliente (nombre, correo, teléfono), servicio, precio, notas y permisos de acción (`canCancel`, `canReschedule`, `canAttend`).
-- Filtros por rango de fechas, estado, servicio y búsqueda por cliente/correo/servicio.
+- **Endpoint:** `GET /api/admin/appointments?from=&to=&status=&search=&serviceId=&page=&pageSize=` (por defecto, mes actual en Lima; `page=1`, `pageSize=10`, máximo 50). Devuelve las citas de la página con cliente (nombre, correo, teléfono), servicio, precio, notas, permisos de acción (`canCancel`, `canReschedule`, `canAttend`) y metadatos de paginación (`page`, `pageSize`, `totalItems`, `totalPages`).
+- Filtros por rango de fechas, estado, servicio y búsqueda por cliente/correo/servicio. Cualquier cambio de filtro vuelve a la página 1; una página fuera de rango se ajusta a la última disponible.
 - Acciones por cita reutilizando las reglas ya existentes: **reprogramar** (selector de disponibilidad real con `excludeAppointmentId`), **cancelar** (con confirmación; admin exento de 24 h), **marcar como atendida** (solo si la hora de inicio ya pasó) y **Avisar por WhatsApp** (`wa.me`) solo si el cliente tiene teléfono.
 - Tabla en escritorio y tarjetas en móvil.
 
 ### Clientes (`/admin/clientes`)
 
-- **Endpoint:** `GET /api/admin/clients?search=` (solo `Admin`). Devuelve los usuarios con rol `Cliente` con su teléfono, totales de citas (programadas/atendidas/canceladas), ingresos por citas atendidas, próxima cita y última cita.
-- **Frontend:** búsqueda con retardo, tabla en escritorio y tarjetas en móvil, enlace “Ver reservas” (abre `/admin/reservas?search=correo`) y “WhatsApp” si el cliente tiene teléfono.
+- **Endpoint:** `GET /api/admin/clients?search=&page=&pageSize=` (solo `Admin`; `pageSize` por defecto 10, máximo 50). Devuelve los usuarios con rol `Cliente` con su teléfono, totales de citas (programadas/atendidas/canceladas), ingresos por citas atendidas, próxima cita y última cita, junto con `page`, `pageSize`, `totalItems` y `totalPages`.
+- **Frontend:** búsqueda con retardo (vuelve a la página 1), tabla en escritorio y tarjetas en móvil, paginación, enlace “Ver reservas” (abre `/admin/reservas?search=correo`) y “WhatsApp” si el cliente tiene teléfono.
 
 ### Reportes (`/admin/reportes`) y Configuración (`/admin/configuracion`)
 
@@ -179,7 +179,7 @@ Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` est
 
 ### Exportaciones
 
-- **Endpoint:** `GET /api/admin/appointments/export?format=pdf|xlsx&from=&to=&status=&search=&serviceId=`. Respeta los filtros activos y devuelve el resumen del rango (Ingresos, totales, tasa de cancelación) + la misma lista de citas que se ve en pantalla.
+- **Endpoint:** `GET /api/admin/appointments/export?format=pdf|xlsx&from=&to=&status=&search=&serviceId=`. Respeta los filtros activos y **no se pagina**: incluye todas las citas filtradas (no solo la página visible) con el resumen del rango (Ingresos, totales, tasa de cancelación).
 - **Excel** con ClosedXML y **PDF** con QuestPDF (fuente Lato incluida por QuestPDF); ambos incluyen cliente, servicio, estado, precio, fecha/hora en Lima y notas.
 
 ### Datos de ejemplo y pruebas
@@ -268,11 +268,11 @@ Con Docker en marcha, los tests de integración levantan automáticamente un con
 - `AppointmentEndpointsTests` (integración): disponibilidad y motivos de cierre, reserva simple/múltiple, límite de 3 servicios, rechazos por fecha/feriado, concurrencia real, cancelación, reprogramación, cita ajena y permisos de admin.
 - `DashboardServiceTests` (unitarios): ingresos solo de citas atendidas, tasa de cancelación, agrupación por día en Lima, calendario independiente del rango, próximas 24 horas y validación de parámetros.
 - `AdminCatalogServiceTests` (unitarios): alta/edición de servicios, normalización de campos y validaciones (nombre, precio, categoría).
-- `AdminAppointmentServiceTests` (unitarios): rango por defecto del mes en Lima, filtros, permisos de acción y resumen/formato de exportación.
+- `AdminAppointmentServiceTests` (unitarios): rango por defecto del mes en Lima, filtros, permisos de acción, paginación con ajuste de página y validación de `pageSize`, exportación sin paginar y resumen/formato de exportación.
 - `DashboardEndpointsTests` (integración): permisos (`401`/`403`/`200`), indicadores y revenue del rango, top de servicios, calendario, próximas 24 horas con datos del cliente y rangos inválidos.
-- `AdminPanelEndpointsTests` (integración): CRUD de servicios y su efecto en el catálogo público, validaciones, filtros de reservas, clientes con métricas, permisos y exportaciones PDF/Excel filtradas.
+- `AdminPanelEndpointsTests` (integración): CRUD de servicios y su efecto en el catálogo público, validaciones, filtros y paginación de reservas, paginación de clientes, exportaciones PDF/Excel que incluyen todas las filas filtradas, permisos y métricas de clientes.
 
-En total son **151 tests** (la mayoría de integración se ejecutan contra SQL Server 2025 real).
+En total son **154 tests** (la mayoría de integración se ejecutan contra SQL Server 2025 real).
 
 Para el frontend:
 

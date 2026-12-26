@@ -31,7 +31,7 @@ frontend/
 │   ├── index.css            # Tailwind v4 + tokens (navy, electric, mist) + componentes
 │   ├── main.tsx             # Manrope Variable
 │   ├── components/
-│   │   ├── admin/           # AdminLayout (sidebar del panel, drawer móvil)
+│   │   ├── admin/           # AdminLayout (sidebar/tema/drawer) y Pagination
 │   │   ├── auth/            # AuthCard, TextField, FormAlert, AuthLoading, RequireAuth
 │   │   ├── booking/         # SlotPicker (franjas mañana/tarde)
 │   │   ├── catalog/         # ServiceCard, ServiceCardSkeleton

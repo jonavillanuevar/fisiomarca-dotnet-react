@@ -2,7 +2,7 @@ import type {
   AdminAppointmentFilters,
   AdminAppointmentList,
   AdminCategoryItem,
-  AdminClient,
+  AdminClientList,
   AdminServiceItem,
   DashboardData,
   ExportFormat,
@@ -55,9 +55,15 @@ export function updateAdminService(
   })
 }
 
-export function getAdminClients(accessToken: string, search?: string): Promise<AdminClient[]> {
-  const query = search ? `?search=${encodeURIComponent(search)}` : ''
-  return request<AdminClient[]>(`/api/admin/clients${query}`, { accessToken })
+export function getAdminClients(
+  accessToken: string,
+  search?: string,
+  page = 1,
+  pageSize = 10,
+): Promise<AdminClientList> {
+  const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) })
+  if (search) params.set('search', search)
+  return request<AdminClientList>(`/api/admin/clients?${params.toString()}`, { accessToken })
 }
 
 function appointmentParams(filters: AdminAppointmentFilters): URLSearchParams {
@@ -67,6 +73,8 @@ function appointmentParams(filters: AdminAppointmentFilters): URLSearchParams {
   if (filters.status) params.set('status', filters.status)
   if (filters.search) params.set('search', filters.search)
   if (filters.serviceId) params.set('serviceId', String(filters.serviceId))
+  if (filters.page) params.set('page', String(filters.page))
+  if (filters.pageSize) params.set('pageSize', String(filters.pageSize))
   return params
 }
 

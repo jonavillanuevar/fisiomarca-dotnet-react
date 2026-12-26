@@ -28,7 +28,14 @@ public sealed record AdminAppointmentRecord(
 
 public interface IAdminAppointmentRepository
 {
+    Task<int> CountAsync(
+        AdminAppointmentCriteria criteria,
+        CancellationToken cancellationToken);
+
+    /// <summary>Si skip/take son null devuelve todas las citas filtradas (usado por las exportaciones).</summary>
     Task<IReadOnlyList<AdminAppointmentRecord>> SearchAsync(
         AdminAppointmentCriteria criteria,
+        int? skip,
+        int? take,
         CancellationToken cancellationToken);
 }

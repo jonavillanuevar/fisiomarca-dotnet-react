@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { Pagination } from '../components/admin/Pagination'
 import { FormAlert } from '../components/auth/FormAlert'
 import { SlotPicker } from '../components/booking/SlotPicker'
 import { useAuth } from '../context/auth-context'
@@ -42,6 +43,8 @@ import { formatSoles } from '../lib/format'
 import type { AdminAppointment, AdminAppointmentList, AdminServiceItem } from '../types/admin'
 import type { Availability as AppointmentAvailability } from '../types/appointments'
 
+const PAGE_SIZE = 10
+
 const statusStyles: Record<AdminAppointment['status'], string> = {
   Programada: 'admin-status-programada bg-electric/10 text-electric',
   Atendida: 'bg-emerald-50 text-emerald-700',
@@ -69,6 +72,7 @@ export function AdminReservationsPage() {
   const [serviceFilter, setServiceFilter] = useState(initialService)
   const [searchText, setSearchText] = useState(initialSearch)
   const [appliedSearch, setAppliedSearch] = useState(initialSearch)
+  const [page, setPage] = useState(1)
 
   const [services, setServices] = useState<AdminServiceItem[]>([])
   const [data, setData] = useState<AdminAppointmentList | null>(null)
@@ -99,7 +103,10 @@ export function AdminReservationsPage() {
   }, [withAuth])
 
   useEffect(() => {
-    const timeout = setTimeout(() => setAppliedSearch(searchText.trim()), 350)
+    const timeout = setTimeout(() => {
+      setAppliedSearch(searchText.trim())
+      setPage(1)
+    }, 350)
     return () => clearTimeout(timeout)
   }, [searchText])
 
@@ -112,11 +119,14 @@ export function AdminReservationsPage() {
         status: statusFilter || undefined,
         search: appliedSearch || undefined,
         serviceId: serviceFilter ? Number(serviceFilter) : undefined,
+        page,
+        pageSize: PAGE_SIZE,
       }),
     )
       .then((result) => {
         if (!active) return
         setData(result)
+        if (result.page !== page) setPage(result.page)
         setError(null)
         setLoading(false)
       })
@@ -133,7 +143,7 @@ export function AdminReservationsPage() {
     return () => {
       active = false
     }
-  }, [from, to, statusFilter, serviceFilter, appliedSearch, reloadKey, withAuth])
+  }, [from, to, statusFilter, serviceFilter, appliedSearch, page, reloadKey, withAuth])
 
   useEffect(() => {
     if (!rescheduleTarget) return
@@ -189,6 +199,7 @@ export function AdminReservationsPage() {
     setServiceFilter('')
     setSearchText('')
     setAppliedSearch('')
+    setPage(1)
     setError(null)
   }
 
@@ -414,7 +425,10 @@ export function AdminReservationsPage() {
                   type="date"
                   value={from}
                   max={to || undefined}
-                  onChange={(event) => setFrom(event.target.value)}
+                  onChange={(event) => {
+                    setFrom(event.target.value)
+                    setPage(1)
+                  }}
                   className="v2-input"
                 />
               </div>
@@ -427,7 +441,10 @@ export function AdminReservationsPage() {
                   type="date"
                   value={to}
                   min={from || undefined}
-                  onChange={(event) => setTo(event.target.value)}
+                  onChange={(event) => {
+                    setTo(event.target.value)
+                    setPage(1)
+                  }}
                   className="v2-input"
                 />
               </div>
@@ -438,7 +455,10 @@ export function AdminReservationsPage() {
                 <select
                   id="reservations-status"
                   value={statusFilter}
-                  onChange={(event) => setStatusFilter(event.target.value)}
+                  onChange={(event) => {
+                    setStatusFilter(event.target.value)
+                    setPage(1)
+                  }}
                   className="v2-input"
                 >
                   <option value="">Todos</option>
@@ -454,7 +474,10 @@ export function AdminReservationsPage() {
                 <select
                   id="reservations-service"
                   value={serviceFilter}
-                  onChange={(event) => setServiceFilter(event.target.value)}
+                  onChange={(event) => {
+                    setServiceFilter(event.target.value)
+                    setPage(1)
+                  }}
                   className="v2-input"
                 >
                   <option value="">Todos</option>
@@ -493,7 +516,7 @@ export function AdminReservationsPage() {
                 )}
                 <span>
                   {data
-                    ? `${appointments.length} ${appointments.length === 1 ? 'cita' : 'citas'} · ${formatDateInputLong(data.from)} al ${formatDateInputLong(data.to)}`
+                    ? `${data.totalItems} ${data.totalItems === 1 ? 'cita' : 'citas'} · ${formatDateInputLong(data.from)} al ${formatDateInputLong(data.to)}`
                     : 'Cargando reservas…'}
                 </span>
                 <button
@@ -510,6 +533,7 @@ export function AdminReservationsPage() {
                   type="button"
                   disabled={exporting !== null || loading}
                   onClick={() => void handleExport('pdf')}
+                  title="Incluye todas las citas filtradas, no solo la página visible"
                   className="v2-btn v2-btn-outline-dark v2-btn-sm"
                 >
                   {exporting === 'pdf' ? (
@@ -523,6 +547,7 @@ export function AdminReservationsPage() {
                   type="button"
                   disabled={exporting !== null || loading}
                   onClick={() => void handleExport('xlsx')}
+                  title="Incluye todas las citas filtradas, no solo la página visible"
                   className="v2-btn v2-btn-blue v2-btn-sm"
                 >
                   {exporting === 'xlsx' ? (
@@ -689,6 +714,17 @@ export function AdminReservationsPage() {
                 ))}
               </div>
             </div>
+          )}
+
+          {data && data.totalItems > 0 && (
+            <Pagination
+              page={data.page}
+              pageSize={data.pageSize}
+              totalItems={data.totalItems}
+              onPageChange={setPage}
+              itemLabel={['cita', 'citas']}
+              disabled={loading}
+            />
           )}
       </div>
       {rescheduleTarget && (

@@ -267,8 +267,11 @@ public class AdminPanelEndpointsTests
             accessToken: admin.Auth.AccessToken));
         var body = await response.Content.ReadAsStringAsync();
         Assert.True(response.StatusCode == HttpStatusCode.OK, $"Clients failed: {(int)response.StatusCode} {body}");
-        var clients = Assert.IsType<List<AdminClientDto>>(JsonSerializer.Deserialize<List<AdminClientDto>>(body, JsonOptions));
-        var item = Assert.Single(clients);
+        var clients = Assert.IsType<AdminClientListDto>(JsonSerializer.Deserialize<AdminClientListDto>(body, JsonOptions));
+        var item = Assert.Single(clients.Clients);
+        Assert.Equal(1, clients.TotalItems);
+        Assert.Equal(1, clients.TotalPages);
+        Assert.Equal(1, clients.Page);
         Assert.Equal("Cliente Clientes QA", item.FullName);
         Assert.Equal("987000333", item.Phone);
         Assert.Equal(3, item.TotalAppointments);
@@ -285,6 +288,118 @@ public class AdminPanelEndpointsTests
             "/api/admin/clients",
             accessToken: customer.Auth.AccessToken));
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
+    }
+
+    [Fact]
+    public async Task Appointments_AdminList_Paginates_AndExportIncludesAllFilteredPages()
+    {
+        using var adminClient = CreateClient();
+        using var customerClient = CreateClient();
+        var admin = await LoginAsync(adminClient, "admin@demo.com", "Admin1234");
+        var customer = await RegisterAsync(customerClient, "Cliente Pagina Citas QA");
+        var service = (await GetAsync<List<ServiceCatalogItem>>(customerClient, null, "/api/services"))[0];
+
+        for (var day = 1; day <= 12; day++)
+        {
+            await InsertAppointmentAsync(
+                customer.Auth.User.Id,
+                service,
+                65m,
+                AppointmentStatus.Programada,
+                Utc(2033, 8, day, 13, 0));
+        }
+
+        var baseQuery = "from=2033-08-01&to=2033-08-31&search=pagina%20citas%20qa";
+        var page1 = await GetAsync<AdminAppointmentListDto>(
+            adminClient,
+            admin.Auth.AccessToken,
+            $"/api/admin/appointments?{baseQuery}&page=1&pageSize=5");
+        Assert.Equal(5, page1.Appointments.Count);
+        Assert.Equal(12, page1.TotalItems);
+        Assert.Equal(3, page1.TotalPages);
+        Assert.Equal(1, page1.Page);
+        Assert.Equal(5, page1.PageSize);
+
+        var page3 = await GetAsync<AdminAppointmentListDto>(
+            adminClient,
+            admin.Auth.AccessToken,
+            $"/api/admin/appointments?{baseQuery}&page=3&pageSize=5");
+        Assert.Equal(2, page3.Appointments.Count);
+        Assert.Equal(3, page3.Page);
+
+        // Página fuera de rango: el backend la ajusta a la última disponible.
+        var clamped = await GetAsync<AdminAppointmentListDto>(
+            adminClient,
+            admin.Auth.AccessToken,
+            $"/api/admin/appointments?{baseQuery}&page=99&pageSize=5");
+        Assert.Equal(3, clamped.Page);
+        Assert.Equal(2, clamped.Appointments.Count);
+
+        foreach (var invalidQuery in new[] { "page=0", "pageSize=0", "pageSize=51" })
+        {
+            var invalid = await adminClient.SendAsync(Request(
+                HttpMethod.Get,
+                $"/api/admin/appointments?{baseQuery}&{invalidQuery}",
+                accessToken: admin.Auth.AccessToken));
+            Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        }
+
+        // La exportación no se pagina: incluye las 12 citas filtradas.
+        var exportResponse = await adminClient.SendAsync(Request(
+            HttpMethod.Get,
+            $"/api/admin/appointments/export?format=xlsx&{baseQuery}",
+            accessToken: admin.Auth.AccessToken));
+        Assert.Equal(HttpStatusCode.OK, exportResponse.StatusCode);
+        using var stream = new MemoryStream(await exportResponse.Content.ReadAsByteArrayAsync());
+        using var workbook = new XLWorkbook(stream);
+        var sheet = workbook.Worksheet("Reservas");
+        var exportedRows = sheet.CellsUsed().Count(cell => cell.GetString() == "Cliente Pagina Citas QA");
+        Assert.Equal(12, exportedRows);
+    }
+
+    [Fact]
+    public async Task Clients_AdminList_PaginatesAndClamps()
+    {
+        using var adminClient = CreateClient();
+        using var customerClient = CreateClient();
+        var admin = await LoginAsync(adminClient, "admin@demo.com", "Admin1234");
+        for (var index = 1; index <= 3; index++)
+        {
+            await RegisterAsync(customerClient, $"Cliente Paginado QA {index}");
+        }
+
+        const string search = "cliente%20paginado%20qa";
+        var page1 = await GetAsync<AdminClientListDto>(
+            adminClient,
+            admin.Auth.AccessToken,
+            $"/api/admin/clients?search={search}&page=1&pageSize=2");
+        Assert.Equal(2, page1.Clients.Count);
+        Assert.Equal(3, page1.TotalItems);
+        Assert.Equal(2, page1.TotalPages);
+        Assert.Equal(1, page1.Page);
+
+        var page2 = await GetAsync<AdminClientListDto>(
+            adminClient,
+            admin.Auth.AccessToken,
+            $"/api/admin/clients?search={search}&page=2&pageSize=2");
+        Assert.Single(page2.Clients);
+        Assert.Equal(2, page2.Page);
+
+        var clamped = await GetAsync<AdminClientListDto>(
+            adminClient,
+            admin.Auth.AccessToken,
+            $"/api/admin/clients?search={search}&page=99&pageSize=2");
+        Assert.Equal(2, clamped.Page);
+        Assert.Single(clamped.Clients);
+
+        foreach (var invalidQuery in new[] { "page=0", "pageSize=0", "pageSize=51" })
+        {
+            var invalid = await adminClient.SendAsync(Request(
+                HttpMethod.Get,
+                $"/api/admin/clients?{invalidQuery}",
+                accessToken: admin.Auth.AccessToken));
+            Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        }
     }
 
     private HttpClient CreateClient()

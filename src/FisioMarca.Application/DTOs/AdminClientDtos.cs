@@ -13,3 +13,10 @@ public sealed record AdminClientDto(
     decimal Revenue,
     DateTime? NextAppointmentUtc,
     DateTime? LastAppointmentUtc);
+
+public sealed record AdminClientListDto(
+    IReadOnlyList<AdminClientDto> Clients,
+    int Page,
+    int PageSize,
+    int TotalItems,
+    int TotalPages);

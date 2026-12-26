@@ -123,13 +123,15 @@ public sealed class AdminController : ControllerBase
     // ---------- Clientes ----------
 
     [HttpGet("clients")]
-    [ProducesResponseType<IReadOnlyList<AdminClientDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<AdminClientListDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GetClients(
         [FromQuery] string? search,
+        [FromQuery] int? page,
+        [FromQuery] int? pageSize,
         CancellationToken cancellationToken)
     {
-        var result = await _clientService.SearchAsync(search, cancellationToken);
+        var result = await _clientService.SearchAsync(search, page, pageSize, cancellationToken);
 
         return result.Succeeded && result.Value is not null
             ? Ok(result.Value)
@@ -147,9 +149,19 @@ public sealed class AdminController : ControllerBase
         [FromQuery] string? status,
         [FromQuery] string? search,
         [FromQuery] int? serviceId,
+        [FromQuery] int? page,
+        [FromQuery] int? pageSize,
         CancellationToken cancellationToken)
     {
-        var result = await _appointmentService.SearchAsync(from, to, status, search, serviceId, cancellationToken);
+        var result = await _appointmentService.SearchAsync(
+            from,
+            to,
+            status,
+            search,
+            serviceId,
+            page,
+            pageSize,
+            cancellationToken);
 
         return result.Succeeded && result.Value is not null
             ? Ok(result.Value)

@@ -72,6 +72,14 @@ export interface AdminClient {
   lastAppointmentUtc: string | null
 }
 
+export interface AdminClientList {
+  clients: AdminClient[]
+  page: number
+  pageSize: number
+  totalItems: number
+  totalPages: number
+}
+
 export interface AdminServiceItem {
   id: number
   name: string
@@ -121,6 +129,10 @@ export interface AdminAppointmentList {
   from: string
   to: string
   appointments: AdminAppointment[]
+  page: number
+  pageSize: number
+  totalItems: number
+  totalPages: number
 }
 
 export interface AdminAppointmentFilters {
@@ -129,6 +141,8 @@ export interface AdminAppointmentFilters {
   status?: string
   search?: string
   serviceId?: number
+  page?: number
+  pageSize?: number
 }
 
 export type ExportFormat = 'pdf' | 'xlsx'

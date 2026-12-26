@@ -15,8 +15,12 @@ public sealed record AdminClientRecord(
 
 public interface IAdminClientRepository
 {
+    Task<int> CountAsync(string? search, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<AdminClientRecord>> SearchAsync(
         string? search,
         DateTime nowUtc,
+        int skip,
+        int take,
         CancellationToken cancellationToken);
 }

@@ -9,12 +9,15 @@ import {
   X,
 } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { Pagination } from '../components/admin/Pagination'
 import { FormAlert } from '../components/auth/FormAlert'
 import { useAuth } from '../context/auth-context'
 import { createAdminService, getAdminCategories, getAdminServices, updateAdminService } from '../lib/adminApi'
 import { ApiError } from '../lib/authApi'
 import { formatSoles } from '../lib/format'
 import type { AdminCategoryItem, AdminServiceItem, SaveServicePayload } from '../types/admin'
+
+const PAGE_SIZE = 9
 
 export function AdminServicesPage() {
   const { withAuth } = useAuth()
@@ -36,6 +39,7 @@ export function AdminServicesPage() {
   const [formError, setFormError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [togglingId, setTogglingId] = useState<number | null>(null)
+  const [page, setPage] = useState(1)
 
   const loadData = useCallback(async () => {
     try {
@@ -71,6 +75,9 @@ export function AdminServicesPage() {
   }, [formOpen, saving])
 
   const activeCount = services.filter((service) => service.isActive).length
+  const totalPages = Math.max(1, Math.ceil(services.length / PAGE_SIZE))
+  const safePage = Math.min(page, totalPages)
+  const pagedServices = services.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
   function openCreate() {
     setEditing(null)
@@ -146,6 +153,7 @@ export function AdminServicesPage() {
           ? `“${saved.name}” se actualizó correctamente.`
           : `“${saved.name}” se creó correctamente.`,
       )
+      if (!editing) setPage(1)
       setFormOpen(false)
     } catch (requestError) {
       setFormError(
@@ -259,7 +267,7 @@ export function AdminServicesPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
-                      {services.map((service) => (
+                      {pagedServices.map((service) => (
                         <tr key={service.id} className={service.isActive ? '' : 'bg-mist/40'}>
                           <td className="px-5 py-4">
                             <div className="h-14 w-20 overflow-hidden rounded-[0.9rem] bg-mist">
@@ -342,7 +350,7 @@ export function AdminServicesPage() {
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2 lg:hidden">
-              {services.map((service) => (
+              {pagedServices.map((service) => (
                 <article
                   key={service.id}
                   className={`flex flex-col overflow-hidden rounded-[1.9rem] border border-line bg-white shadow-[0_24px_55px_-40px_rgba(3,15,43,0.45)] transition ${
@@ -422,6 +430,16 @@ export function AdminServicesPage() {
             </>
           )}
       </div>
+
+      {services.length > 0 && (
+        <Pagination
+          page={safePage}
+          pageSize={PAGE_SIZE}
+          totalItems={services.length}
+          onPageChange={setPage}
+          itemLabel={['servicio', 'servicios']}
+        />
+      )}
 
       {formOpen && (
         <div

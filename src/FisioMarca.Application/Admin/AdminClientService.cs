@@ -17,14 +17,21 @@ public sealed class AdminClientService
         _timeProvider = timeProvider;
     }
 
-    public async Task<BookingResult<IReadOnlyList<AdminClientDto>>> SearchAsync(
+    public async Task<BookingResult<AdminClientListDto>> SearchAsync(
         string? search,
+        int? page,
+        int? pageSize,
         CancellationToken cancellationToken = default)
     {
+        if (!Pagination.TryNormalize(page, pageSize, out var normalizedPage, out var normalizedPageSize, out var pageError))
+        {
+            return BookingResult<AdminClientListDto>.Fail(BookingError.Validation, pageError!);
+        }
+
         var normalized = search?.Trim();
         if (normalized is not null && normalized.Length > MaxSearchLength)
         {
-            return BookingResult<IReadOnlyList<AdminClientDto>>.Fail(
+            return BookingResult<AdminClientListDto>.Fail(
                 BookingError.Validation,
                 $"La búsqueda no puede superar los {MaxSearchLength} caracteres.");
         }
@@ -34,8 +41,18 @@ public sealed class AdminClientService
             normalized = null;
         }
 
-        var nowUtc = _timeProvider.GetUtcNow().UtcDateTime;
-        var records = await _repository.SearchAsync(normalized, nowUtc, cancellationToken);
+        var totalItems = await _repository.CountAsync(normalized, cancellationToken);
+        var totalPages = Pagination.TotalPages(totalItems, normalizedPageSize);
+        var effectivePage = Pagination.ClampPage(normalizedPage, totalPages);
+
+        var records = totalItems == 0
+            ? []
+            : await _repository.SearchAsync(
+                normalized,
+                _timeProvider.GetUtcNow().UtcDateTime,
+                (effectivePage - 1) * normalizedPageSize,
+                normalizedPageSize,
+                cancellationToken);
 
         IReadOnlyList<AdminClientDto> clients = records
             .Select(record => new AdminClientDto(
@@ -56,6 +73,11 @@ public sealed class AdminClientService
                     : DateTime.SpecifyKind(record.LastAppointmentUtc.Value, DateTimeKind.Utc)))
             .ToList();
 
-        return BookingResult<IReadOnlyList<AdminClientDto>>.Ok(clients);
+        return BookingResult<AdminClientListDto>.Ok(new AdminClientListDto(
+            clients,
+            effectivePage,
+            normalizedPageSize,
+            totalItems,
+            totalPages));
     }
 }

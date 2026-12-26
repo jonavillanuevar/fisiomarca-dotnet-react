@@ -18,7 +18,7 @@ public class AdminAppointmentServiceTests
         repo.Records.Add(Record(3, AppointmentStatus.Atendida, new DateTime(2027, 3, 1, 13, 0, 0, DateTimeKind.Utc)));
         var service = CreateService(repo);
 
-        var result = await service.SearchAsync(null, null, null, null, null);
+        var result = await service.SearchAsync(null, null, null, null, null, null, null);
 
         Assert.True(result.Succeeded);
         var list = result.Value!;
@@ -42,16 +42,55 @@ public class AdminAppointmentServiceTests
         var repo = new FakeAdminAppointmentRepository();
         var service = CreateService(repo);
 
-        var ok = await service.SearchAsync("2027-03-01", "2027-03-02", "Programada", "  lumbalgia  ", 4);
+        var ok = await service.SearchAsync("2027-03-01", "2027-03-02", "Programada", "  lumbalgia  ", 4, null, null);
         Assert.True(ok.Succeeded);
         Assert.Equal(AppointmentStatus.Programada, repo.CapturedCriteria!.Status);
         Assert.Equal("lumbalgia", repo.CapturedCriteria.Search);
         Assert.Equal(4, repo.CapturedCriteria.ServiceId);
 
-        Assert.Equal(BookingError.Validation, (await service.SearchAsync("2027-03-02", "2027-03-01", null, null, null)).ErrorType);
-        Assert.Equal(BookingError.Validation, (await service.SearchAsync("2027-03-01", null, null, null, null)).ErrorType);
-        Assert.Equal(BookingError.Validation, (await service.SearchAsync("2027-03-01", "2027-03-02", "Pendiente", null, null)).ErrorType);
-        Assert.Equal(BookingError.Validation, (await service.SearchAsync("2027-03-01", "2027-03-02", null, null, 0)).ErrorType);
+        Assert.Equal(BookingError.Validation, (await service.SearchAsync("2027-03-02", "2027-03-01", null, null, null, null, null)).ErrorType);
+        Assert.Equal(BookingError.Validation, (await service.SearchAsync("2027-03-01", null, null, null, null, null, null)).ErrorType);
+        Assert.Equal(BookingError.Validation, (await service.SearchAsync("2027-03-01", "2027-03-02", "Pendiente", null, null, null, null)).ErrorType);
+        Assert.Equal(BookingError.Validation, (await service.SearchAsync("2027-03-01", "2027-03-02", null, null, 0, null, null)).ErrorType);
+    }
+
+    [Fact]
+    public async Task Search_Paginates_ClampsOutOfRangePage_AndValidatesPageSize()
+    {
+        var repo = new FakeAdminAppointmentRepository();
+        for (var day = 1; day <= 12; day++)
+        {
+            repo.Records.Add(Record(day, AppointmentStatus.Programada, new DateTime(2027, 3, day, 13, 0, 0, DateTimeKind.Utc)));
+        }
+        var service = CreateService(repo);
+
+        var page1 = await service.SearchAsync("2027-03-01", "2027-03-31", null, null, null, 1, 5);
+        Assert.True(page1.Succeeded);
+        Assert.Equal(5, page1.Value!.Appointments.Count);
+        Assert.Equal(12, page1.Value.TotalItems);
+        Assert.Equal(3, page1.Value.TotalPages);
+        Assert.Equal(1, page1.Value.Page);
+
+        var page2 = await service.SearchAsync("2027-03-01", "2027-03-31", null, null, null, 2, 5);
+        Assert.Equal([7, 6, 5, 4, 3], page2.Value!.Appointments.Select(item => item.Id));
+
+        // Una página fuera de rango se ajusta a la última disponible.
+        var clamped = await service.SearchAsync("2027-03-01", "2027-03-31", null, null, null, 99, 5);
+        Assert.Equal(3, clamped.Value!.Page);
+        Assert.Equal([2, 1], clamped.Value.Appointments.Select(item => item.Id));
+
+        var empty = await service.SearchAsync("2027-03-01", "2027-03-31", null, "no-existe", null, 1, 5);
+        Assert.Equal(0, empty.Value!.TotalItems);
+        Assert.Equal(0, empty.Value.TotalPages);
+        Assert.Empty(empty.Value.Appointments);
+
+        Assert.Equal(BookingError.Validation, (await service.SearchAsync(null, null, null, null, null, 0, 5)).ErrorType);
+        Assert.Equal(BookingError.Validation, (await service.SearchAsync(null, null, null, null, null, 1, 0)).ErrorType);
+        Assert.Equal(BookingError.Validation, (await service.SearchAsync(null, null, null, null, null, 1, 51)).ErrorType);
+
+        // La exportación ignora la paginación y devuelve todas las filas filtradas.
+        var export = await service.GetExportAsync("2027-03-01", "2027-03-31", null, null, null);
+        Assert.Equal(12, export.Value!.Rows.Count);
     }
 
     [Fact]
@@ -106,23 +145,35 @@ public class AdminAppointmentServiceTests
 
         public AdminAppointmentCriteria? CapturedCriteria { get; private set; }
 
+        public Task<int> CountAsync(AdminAppointmentCriteria criteria, CancellationToken cancellationToken)
+        {
+            CapturedCriteria = criteria;
+            return Task.FromResult(Filter(criteria).Count());
+        }
+
         public Task<IReadOnlyList<AdminAppointmentRecord>> SearchAsync(
             AdminAppointmentCriteria criteria,
+            int? skip,
+            int? take,
             CancellationToken cancellationToken)
         {
             CapturedCriteria = criteria;
-            IReadOnlyList<AdminAppointmentRecord> result = Records
-                .Where(record =>
-                    (criteria.StartUtc is null || record.StartUtc >= criteria.StartUtc) &&
-                    (criteria.EndUtc is null || record.StartUtc < criteria.EndUtc) &&
-                    (criteria.Status is null || record.Status == criteria.Status) &&
-                    (criteria.ServiceId is null || record.ServiceId == criteria.ServiceId) &&
-                    (criteria.Search is null ||
-                     record.ClientName.Contains(criteria.Search, StringComparison.OrdinalIgnoreCase) ||
-                     record.ServiceName.Contains(criteria.Search, StringComparison.OrdinalIgnoreCase)))
+            IEnumerable<AdminAppointmentRecord> query = Filter(criteria)
                 .OrderByDescending(record => record.StartUtc)
-                .ToList();
-            return Task.FromResult(result);
+                .ThenByDescending(record => record.Id);
+            if (skip is not null) query = query.Skip(skip.Value);
+            if (take is not null) query = query.Take(take.Value);
+            return Task.FromResult<IReadOnlyList<AdminAppointmentRecord>>(query.ToList());
         }
+
+        private IEnumerable<AdminAppointmentRecord> Filter(AdminAppointmentCriteria criteria) =>
+            Records.Where(record =>
+                (criteria.StartUtc is null || record.StartUtc >= criteria.StartUtc) &&
+                (criteria.EndUtc is null || record.StartUtc < criteria.EndUtc) &&
+                (criteria.Status is null || record.Status == criteria.Status) &&
+                (criteria.ServiceId is null || record.ServiceId == criteria.ServiceId) &&
+                (criteria.Search is null ||
+                 record.ClientName.Contains(criteria.Search, StringComparison.OrdinalIgnoreCase) ||
+                 record.ServiceName.Contains(criteria.Search, StringComparison.OrdinalIgnoreCase)));
     }
 }

@@ -22,7 +22,11 @@ public sealed record AdminAppointmentDto(
 public sealed record AdminAppointmentListDto(
     string From,
     string To,
-    IReadOnlyList<AdminAppointmentDto> Appointments);
+    IReadOnlyList<AdminAppointmentDto> Appointments,
+    int Page,
+    int PageSize,
+    int TotalItems,
+    int TotalPages);
 
 /// <summary>Fila ya formateada en hora de Lima para los reportes PDF/Excel.</summary>
 public sealed record AdminAppointmentExportRow(

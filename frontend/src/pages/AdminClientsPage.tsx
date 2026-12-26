@@ -2,6 +2,7 @@ import { AlertCircle, CalendarDays, LoaderCircle, MessageCircle, Search, Users }
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Pagination } from '../components/admin/Pagination'
 import { FormAlert } from '../components/auth/FormAlert'
 import { useAuth } from '../context/auth-context'
 import { getAdminClients } from '../lib/adminApi'
@@ -20,26 +21,35 @@ function displayDate(utc: string): string {
   return `${day}/${month}/${year}`
 }
 
+const PAGE_SIZE = 10
+
 export function AdminClientsPage() {
   const { withAuth } = useAuth()
   const [searchText, setSearchText] = useState('')
   const [appliedSearch, setAppliedSearch] = useState('')
   const [clients, setClients] = useState<AdminClient[]>([])
+  const [totalItems, setTotalItems] = useState(0)
+  const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
-    const timeout = setTimeout(() => setAppliedSearch(searchText.trim()), 350)
+    const timeout = setTimeout(() => {
+      setAppliedSearch(searchText.trim())
+      setPage(1)
+    }, 350)
     return () => clearTimeout(timeout)
   }, [searchText])
 
   useEffect(() => {
     let active = true
-    withAuth((token) => getAdminClients(token, appliedSearch || undefined))
+    withAuth((token) => getAdminClients(token, appliedSearch || undefined, page, PAGE_SIZE))
       .then((result) => {
         if (!active) return
-        setClients(result)
+        setClients(result.clients)
+        setTotalItems(result.totalItems)
+        if (result.page !== page) setPage(result.page)
         setError(null)
         setLoading(false)
       })
@@ -56,9 +66,7 @@ export function AdminClientsPage() {
     return () => {
       active = false
     }
-  }, [appliedSearch, reloadKey, withAuth])
-
-  const totalRevenue = clients.reduce((sum, client) => sum + client.revenue, 0)
+  }, [appliedSearch, page, reloadKey, withAuth])
 
   return (
     <div className="space-y-6">
@@ -76,10 +84,7 @@ export function AdminClientsPage() {
         <div className="flex gap-2">
           <span className="v2-chip bg-white text-muted shadow-[0_10px_24px_-20px_rgba(3,15,43,0.4)]">
             <Users className="h-3.5 w-3.5 text-electric" aria-hidden="true" />
-            {clients.length} {clients.length === 1 ? 'cliente' : 'clientes'}
-          </span>
-          <span className="v2-chip bg-white text-muted shadow-[0_10px_24px_-20px_rgba(3,15,43,0.4)]">
-            Ingresos: {formatSoles(totalRevenue)}
+            {totalItems} {totalItems === 1 ? 'cliente' : 'clientes'}
           </span>
         </div>
       </header>
@@ -313,6 +318,17 @@ export function AdminClientsPage() {
             ))}
           </div>
         </div>
+      )}
+
+      {totalItems > 0 && (
+        <Pagination
+          page={page}
+          pageSize={PAGE_SIZE}
+          totalItems={totalItems}
+          onPageChange={setPage}
+          itemLabel={['cliente', 'clientes']}
+          disabled={loading}
+        />
       )}
 
       {error && clients.length > 0 && (

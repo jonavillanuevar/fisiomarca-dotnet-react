@@ -1,9 +1,10 @@
 using FisioMarca.Application.Admin;
+using FisioMarca.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace FisioMarca.Infrastructure.Persistence;
 
-/// <summary>Consultas EF Core de citas para el panel de administración.</summary>
+/// <summary>Consultas EF Core de citas para el panel de administración (con paginación SQL).</summary>
 public sealed class AdminAppointmentRepository : IAdminAppointmentRepository
 {
     private readonly FisioMarcaDbContext _dbContext;
@@ -13,54 +14,39 @@ public sealed class AdminAppointmentRepository : IAdminAppointmentRepository
         _dbContext = dbContext;
     }
 
-    public async Task<IReadOnlyList<AdminAppointmentRecord>> SearchAsync(
+    public async Task<int> CountAsync(
         AdminAppointmentCriteria criteria,
         CancellationToken cancellationToken)
     {
-        var query = _dbContext.Appointments
-            .AsNoTracking()
+        return await BuildFilteredQuery(criteria).CountAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<AdminAppointmentRecord>> SearchAsync(
+        AdminAppointmentCriteria criteria,
+        int? skip,
+        int? take,
+        CancellationToken cancellationToken)
+    {
+        IQueryable<Appointment> query = BuildFilteredQuery(criteria)
+            .OrderByDescending(appointment => appointment.StartUtc)
+            .ThenByDescending(appointment => appointment.Id);
+
+        if (skip is not null)
+        {
+            query = query.Skip(skip.Value);
+        }
+
+        if (take is not null)
+        {
+            query = query.Take(take.Value);
+        }
+
+        return await query
             .Join(
                 _dbContext.Users.AsNoTracking(),
                 appointment => appointment.UserId,
                 user => user.Id,
-                (appointment, user) => new { appointment, user });
-
-        if (criteria.StartUtc is not null)
-        {
-            var startUtc = criteria.StartUtc.Value;
-            query = query.Where(item => item.appointment.StartUtc >= startUtc);
-        }
-
-        if (criteria.EndUtc is not null)
-        {
-            var endUtc = criteria.EndUtc.Value;
-            query = query.Where(item => item.appointment.StartUtc < endUtc);
-        }
-
-        if (criteria.Status is not null)
-        {
-            var status = criteria.Status.Value;
-            query = query.Where(item => item.appointment.Status == status);
-        }
-
-        if (criteria.ServiceId is not null)
-        {
-            var serviceId = criteria.ServiceId.Value;
-            query = query.Where(item => item.appointment.ServiceId == serviceId);
-        }
-
-        if (criteria.Search is not null)
-        {
-            var search = criteria.Search;
-            query = query.Where(item =>
-                item.user.FullName.Contains(search) ||
-                (item.user.Email != null && item.user.Email.Contains(search)) ||
-                item.appointment.ServiceName.Contains(search));
-        }
-
-        return await query
-            .OrderByDescending(item => item.appointment.StartUtc)
-            .ThenByDescending(item => item.appointment.Id)
+                (appointment, user) => new { appointment, user })
             .Select(item => new AdminAppointmentRecord(
                 item.appointment.Id,
                 item.appointment.UserId,
@@ -76,5 +62,47 @@ public sealed class AdminAppointmentRepository : IAdminAppointmentRepository
                 item.appointment.Notes,
                 item.appointment.CreatedAtUtc))
             .ToListAsync(cancellationToken);
+    }
+
+    private IQueryable<Appointment> BuildFilteredQuery(AdminAppointmentCriteria criteria)
+    {
+        var query = _dbContext.Appointments.AsNoTracking();
+
+        if (criteria.StartUtc is not null)
+        {
+            var startUtc = criteria.StartUtc.Value;
+            query = query.Where(appointment => appointment.StartUtc >= startUtc);
+        }
+
+        if (criteria.EndUtc is not null)
+        {
+            var endUtc = criteria.EndUtc.Value;
+            query = query.Where(appointment => appointment.StartUtc < endUtc);
+        }
+
+        if (criteria.Status is not null)
+        {
+            var status = criteria.Status.Value;
+            query = query.Where(appointment => appointment.Status == status);
+        }
+
+        if (criteria.ServiceId is not null)
+        {
+            var serviceId = criteria.ServiceId.Value;
+            query = query.Where(appointment => appointment.ServiceId == serviceId);
+        }
+
+        if (criteria.Search is not null)
+        {
+            var search = criteria.Search;
+            query = query.Where(appointment =>
+                _dbContext.Users.Any(user =>
+                    user.Id == appointment.UserId &&
+                    (user.FullName.Contains(search) ||
+                     (user.Email != null && user.Email.Contains(search)) ||
+                     appointment.ServiceName.Contains(search))));
+        }
+
+        return query;
     }
 }

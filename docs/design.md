@@ -65,6 +65,7 @@ El frontend React (v2, en `frontend/`) usa una identidad propia: azul marino pro
 - **Estados de carga/error**: carga inicial con spinner, actualizaciones suaves conservando los datos previos, alertas con reintento y estados vacíos para gráficas, top y próximas citas.
 - **Servicios** (`/admin/servicios`): tabla en escritorio con miniatura, nombre/descripción, categoría, precio, estado Activo/Inactivo y acciones `Editar` / `Desactivar·Activar`; en móvil se muestran tarjetas con la misma información. Formulario modal con nombre, precio, categoría, descripción, imagen y casilla de activo.
 - **Reservas** (`/admin/reservas`): barra de filtros (rango, estado, servicio, búsqueda con retardo), botones `Exportar PDF` y `Exportar Excel`, tabla en escritorio y tarjetas en móvil. Acciones por cita: `Reprogramar` (modal con `SlotPicker` y disponibilidad real), `Marcar atendida`, `Cancelar` con confirmación inline y `Avisar por WhatsApp` si hay teléfono; estados vacíos y alertas de éxito/error.
+- **Paginación** (`components/admin/Pagination.tsx`): componente reutilizable con “Mostrando X–Y de Z”, botones anterior/siguiente y números de página con elipsis; `aria-current="page"` y `aria-label` en controles. Reservas y Clientes paginan en el backend (10 por página, máximo 50, página fuera de rango ajustada a la última); Servicios pagina en el cliente (9 por página). Cambiar filtros o búsqueda vuelve a la página 1. Las exportaciones ignoran la página y descargan todas las citas filtradas.
 
 ## 7. Accesibilidad
 

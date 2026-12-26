@@ -35,20 +35,44 @@ public sealed class AdminAppointmentService
         string? status,
         string? search,
         int? serviceId,
+        int? page,
+        int? pageSize,
         CancellationToken cancellationToken = default)
     {
+        if (!Pagination.TryNormalize(page, pageSize, out var normalizedPage, out var normalizedPageSize, out var pageError))
+        {
+            return BookingResult<AdminAppointmentListDto>.Fail(BookingError.Validation, pageError!);
+        }
+
         var query = await ResolveQueryAsync(from, to, status, search, serviceId, cancellationToken);
         if (!query.Succeeded)
         {
             return BookingResult<AdminAppointmentListDto>.Fail(query.ErrorType, query.Error!);
         }
 
-        var records = await _repository.SearchAsync(query.Value!.Criteria, cancellationToken);
+        var criteria = query.Value!.Criteria;
+        var totalItems = await _repository.CountAsync(criteria, cancellationToken);
+        var totalPages = Pagination.TotalPages(totalItems, normalizedPageSize);
+        var effectivePage = Pagination.ClampPage(normalizedPage, totalPages);
+
+        var records = totalItems == 0
+            ? []
+            : await _repository.SearchAsync(
+                criteria,
+                (effectivePage - 1) * normalizedPageSize,
+                normalizedPageSize,
+                cancellationToken);
         var nowUtc = _timeProvider.GetUtcNow().UtcDateTime;
         var appointments = records.Select(record => ToDto(record, nowUtc)).ToList();
 
-        return BookingResult<AdminAppointmentListDto>.Ok(
-            new AdminAppointmentListDto(query.Value.FromText, query.Value.ToText, appointments));
+        return BookingResult<AdminAppointmentListDto>.Ok(new AdminAppointmentListDto(
+            query.Value.FromText,
+            query.Value.ToText,
+            appointments,
+            effectivePage,
+            normalizedPageSize,
+            totalItems,
+            totalPages));
     }
 
     public async Task<BookingResult<AdminAppointmentsExport>> GetExportAsync(
@@ -65,7 +89,7 @@ public sealed class AdminAppointmentService
             return BookingResult<AdminAppointmentsExport>.Fail(query.ErrorType, query.Error!);
         }
 
-        var records = await _repository.SearchAsync(query.Value!.Criteria, cancellationToken);
+        var records = await _repository.SearchAsync(query.Value!.Criteria, null, null, cancellationToken);
         var nowUtc = _timeProvider.GetUtcNow().UtcDateTime;
         var appointments = records.Select(record => ToDto(record, nowUtc)).ToList();
 
