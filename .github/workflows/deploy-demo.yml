@@ -1,0 +1,157 @@
+name: Desplegar demo
+
+# Despliega la demo en un servidor propio por SSH usando docker-compose.demo.yml.
+#
+# Se ejecuta automáticamente cuando el workflow "CI" termina con éxito en main
+# (las imágenes ya quedaron publicadas en GHCR) o de forma manual (workflow_dispatch).
+# Si faltan secretos, el job termina en verde con un aviso: así el repositorio no
+# muestra fallos mientras la demo todavía no tiene servidor configurado.
+#
+# Secretos necesarios (Settings → Secrets and variables → Actions):
+#   DEMO_HOST, DEMO_USER, DEMO_SSH_KEY, MSSQL_SA_PASSWORD, JWT_KEY, APP_FRONTEND_URL
+#   (opcionales: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM_EMAIL, SMTP_FROM_NAME)
+# Variables opcionales: DEMO_PATH (por defecto /opt/fisiomarca), DEMO_WEB_PORT (por defecto 80)
+# y DEMO_WEB_BIND (por defecto 0.0.0.0; usa 127.0.0.1 si hay un proxy TLS delante).
+# Guía paso a paso: docs/deploy.md.
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-demo
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  deploy:
+    name: Desplegar en el servidor de la demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_branch == 'main'))
+
+    steps:
+      - name: Comprobar secretos de despliegue
+        id: secrets
+        env:
+          DEMO_HOST: ${{ secrets.DEMO_HOST }}
+          DEMO_USER: ${{ secrets.DEMO_USER }}
+          DEMO_SSH_KEY: ${{ secrets.DEMO_SSH_KEY }}
+          MSSQL_SA_PASSWORD: ${{ secrets.MSSQL_SA_PASSWORD }}
+          JWT_KEY: ${{ secrets.JWT_KEY }}
+          APP_FRONTEND_URL: ${{ secrets.APP_FRONTEND_URL }}
+        run: |
+          missing=""
+          for name in DEMO_HOST DEMO_USER DEMO_SSH_KEY MSSQL_SA_PASSWORD JWT_KEY APP_FRONTEND_URL; do
+            if [ -z "${!name}" ]; then
+              missing="$missing $name"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Demo no desplegada::Faltan secretos:$missing. Sigue docs/deploy.md para configurarlos y vuelve a ejecutar este workflow."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Descargar el código del commit desplegado
+        if: steps.secrets.outputs.configured == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Configurar la clave SSH
+        if: steps.secrets.outputs.configured == 'true'
+        env:
+          DEMO_HOST: ${{ secrets.DEMO_HOST }}
+          DEMO_SSH_KEY: ${{ secrets.DEMO_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEMO_SSH_KEY" > ~/.ssh/demo_key
+          chmod 600 ~/.ssh/demo_key
+          ssh-keyscan -T 10 -H "$DEMO_HOST" >> ~/.ssh/known_hosts
+
+      - name: Crear el directorio y copiar docker-compose.demo.yml
+        if: steps.secrets.outputs.configured == 'true'
+        env:
+          DEMO_HOST: ${{ secrets.DEMO_HOST }}
+          DEMO_USER: ${{ secrets.DEMO_USER }}
+          DEMO_PATH: ${{ vars.DEMO_PATH || '/opt/fisiomarca' }}
+        run: |
+          ssh -i ~/.ssh/demo_key "$DEMO_USER@$DEMO_HOST" "mkdir -p '$DEMO_PATH'"
+          scp -i ~/.ssh/demo_key docker-compose.demo.yml "$DEMO_USER@$DEMO_HOST:$DEMO_PATH/docker-compose.demo.yml"
+
+      - name: Escribir el .env del servidor
+        if: steps.secrets.outputs.configured == 'true'
+        env:
+          DEMO_HOST: ${{ secrets.DEMO_HOST }}
+          DEMO_USER: ${{ secrets.DEMO_USER }}
+          DEMO_PATH: ${{ vars.DEMO_PATH || '/opt/fisiomarca' }}
+          WEB_PORT: ${{ vars.DEMO_WEB_PORT || '80' }}
+          WEB_BIND: ${{ vars.DEMO_WEB_BIND || '0.0.0.0' }}
+          MSSQL_SA_PASSWORD: ${{ secrets.MSSQL_SA_PASSWORD }}
+          JWT_KEY: ${{ secrets.JWT_KEY }}
+          APP_FRONTEND_URL: ${{ secrets.APP_FRONTEND_URL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM_EMAIL: ${{ secrets.SMTP_FROM_EMAIL }}
+          SMTP_FROM_NAME: ${{ secrets.SMTP_FROM_NAME }}
+        run: |
+          {
+            printf 'MSSQL_SA_PASSWORD=%s\n' "$MSSQL_SA_PASSWORD"
+            printf 'JWT_KEY=%s\n' "$JWT_KEY"
+            printf 'APP_FRONTEND_URL=%s\n' "$APP_FRONTEND_URL"
+            printf 'WEB_PORT=%s\n' "$WEB_PORT"
+            printf 'WEB_BIND=%s\n' "$WEB_BIND"
+            for name in SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_FROM_EMAIL SMTP_FROM_NAME; do
+              value="${!name}"
+              if [ -n "$value" ]; then
+                printf '%s=%s\n' "$name" "$value"
+              fi
+            done
+          } | ssh -i ~/.ssh/demo_key "$DEMO_USER@$DEMO_HOST" "umask 077 && cat > '$DEMO_PATH/.env'"
+
+      - name: Iniciar sesión en GHCR, descargar imágenes y desplegar
+        if: steps.secrets.outputs.configured == 'true'
+        env:
+          DEMO_HOST: ${{ secrets.DEMO_HOST }}
+          DEMO_USER: ${{ secrets.DEMO_USER }}
+          DEMO_PATH: ${{ vars.DEMO_PATH || '/opt/fisiomarca' }}
+          GHCR_ACTOR: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEPLOY_TAG: sha-${{ github.event.workflow_run.head_sha || github.sha }}
+          IMAGE_OWNER: ${{ github.repository_owner }}
+        run: |
+          # El servidor inicia sesión con el token efímero del job para poder descargar
+          # las imágenes aunque los paquetes de GHCR sean privados.
+          printf '%s' "$GHCR_TOKEN" | ssh -i ~/.ssh/demo_key "$DEMO_USER@$DEMO_HOST" \
+            "docker login ghcr.io -u '$GHCR_ACTOR' --password-stdin"
+
+          API_IMAGE="ghcr.io/$IMAGE_OWNER/fisiomarca-api:$DEPLOY_TAG"
+          WEB_IMAGE="ghcr.io/$IMAGE_OWNER/fisiomarca-web:$DEPLOY_TAG"
+          ssh -i ~/.ssh/demo_key "$DEMO_USER@$DEMO_HOST" \
+            "set -e; cd '$DEMO_PATH'; export API_IMAGE='$API_IMAGE' WEB_IMAGE='$WEB_IMAGE'; docker compose -f docker-compose.demo.yml pull; docker compose -f docker-compose.demo.yml up -d --remove-orphans; docker image prune -f >/dev/null 2>&1 || true"
+
+      - name: Comprobar la salud de la demo
+        if: steps.secrets.outputs.configured == 'true'
+        env:
+          APP_FRONTEND_URL: ${{ secrets.APP_FRONTEND_URL }}
+        run: |
+          url="${APP_FRONTEND_URL%/}/api/health"
+          echo "Comprobando $url"
+          curl -fsSL --retry 24 --retry-delay 5 --retry-all-errors "$url"
+          echo
+          echo "### Demo desplegada" >> "$GITHUB_STEP_SUMMARY"
+          echo "URL pública: $APP_FRONTEND_URL" >> "$GITHUB_STEP_SUMMARY"
