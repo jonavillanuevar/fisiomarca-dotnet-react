@@ -50,7 +50,10 @@ services:
       dockerfile: src/FisioMarca.Api/Dockerfile
     container_name: fisiomarca-api
     environment:
-      ASPNETCORE_ENVIRONMENT: "Development"
+      ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Development}"
+      # Habilita X-Forwarded-For/X-Forwarded-Proto confiando en la red interna de Docker:
+      # nginx es quien atiende al navegador y la API no queda expuesta directamente.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       # `db` es el nombre del servicio en esta red de Docker.
       ConnectionStrings__DefaultConnection: "Server=db,1433;Database=FisioMarca;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True"
       # Firma de los JWT: mínimo 32 caracteres, definida en `.env` (nunca en el repo).

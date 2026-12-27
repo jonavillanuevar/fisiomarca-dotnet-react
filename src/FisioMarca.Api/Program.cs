@@ -7,7 +7,6 @@ using FisioMarca.Infrastructure;
 using FisioMarca.Infrastructure.Identity;
 using FisioMarca.Infrastructure.Persistence;
 using FisioMarca.Infrastructure.Persistence.Seed;
-using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -66,11 +65,9 @@ await using (var scope = app.Services.CreateAsyncScope())
         services.GetRequiredService<TimeProvider>());
 }
 
-// Respeta X-Forwarded-Proto cuando la API está detrás de nginx para marcar la cookie Secure en HTTPS.
-app.UseForwardedHeaders(new ForwardedHeadersOptions
-{
-    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
-});
+// Detrás de nginx (Docker Compose) las cabeceras X-Forwarded-* se habilitan con
+// ASPNETCORE_FORWARDEDHEADERS_ENABLED=true (ver docker-compose.yml y docker-compose.demo.yml).
+// Así Request.IsHttps refleja el HTTPS original y la cookie de refresh se marca Secure.
 
 // La documentación de la API solo se expone en desarrollo: /scalar/v1 (UI) y /openapi/v1.json.
 if (app.Environment.IsDevelopment())

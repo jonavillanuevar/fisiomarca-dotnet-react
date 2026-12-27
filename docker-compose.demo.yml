@@ -1,0 +1,105 @@
+# =============================================================================
+# FisioMarca — Docker Compose para la DEMO (configuración tipo producción)
+#
+# Tres servicios: db (SQL Server 2025), api (.NET 10 en Production) y web
+# (React + nginx). A diferencia de docker-compose.yml:
+#   - La API corre con ASPNETCORE_ENVIRONMENT=Production (sin Scalar/OpenAPI).
+#   - Ni la base de datos ni la API publican puertos al host: la única entrada
+#     es nginx (`web`), que sirve la SPA y hace de proxy de /api.
+#   - Los contenedores se reinician solos (restart: unless-stopped).
+#   - Usa imágenes de GHCR publicadas por el job `publish` de .github/workflows/ci.yml
+#     y, si no existen, las construye desde el código (`--build`).
+#
+# Uso local (ver docs/deploy.md):
+#   Copia .env.example a .env y define MSSQL_SA_PASSWORD, JWT_KEY y APP_FRONTEND_URL.
+#   docker compose -f docker-compose.demo.yml up -d --build
+#   → http://localhost:${WEB_PORT:-80}
+#
+# Uso en el servidor:
+#   docker compose -f docker-compose.demo.yml pull
+#   docker compose -f docker-compose.demo.yml up -d --remove-orphans
+# =============================================================================
+
+name: fisiomarca-demo
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # Base de datos: SQL Server 2025. Los datos viven en el volumen
+  # `fisiomarca-demo_fisiomarca-demo-db-data`. Para volver a la semilla limpia:
+  #   docker compose -f docker-compose.demo.yml down -v
+  # ---------------------------------------------------------------------------
+  db:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "${MSSQL_PID:-Developer}"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Define MSSQL_SA_PASSWORD en el .env del servidor}"
+    volumes:
+      - fisiomarca-demo-db-data:/var/opt/mssql
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" -b -o /dev/null"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  # ---------------------------------------------------------------------------
+  # API REST (.NET 10) en modo Production. Solo es accesible desde la red
+  # interna de Docker (nginx reenvía /api/*). Al arrancar aplica migraciones y
+  # siembra datos; con la base vacía deja solo los datos semilla.
+  # ---------------------------------------------------------------------------
+  api:
+    image: "${API_IMAGE:-ghcr.io/jonavillanuevar/fisiomarca-api:latest}"
+    build:
+      context: .
+      dockerfile: src/FisioMarca.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      # Confía en X-Forwarded-For/X-Forwarded-Proto de nginx (red interna de Docker):
+      # así Request.IsHttps refleja el HTTPS del proxy externo y la cookie de refresh
+      # se emite con Secure cuando corresponde.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=FisioMarca;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True"
+      Jwt__Key: "${JWT_KEY:?Define JWT_KEY en el .env del servidor (mínimo 32 caracteres)}"
+      App__FrontendUrl: "${APP_FRONTEND_URL:?Define APP_FRONTEND_URL con la URL pública de la web}"
+      # SMTP opcional: si SMTP_HOST está vacío, el correo de recuperación se registra en el log.
+      Smtp__Host: "${SMTP_HOST:-}"
+      Smtp__Port: "${SMTP_PORT:-587}"
+      Smtp__User: "${SMTP_USER:-}"
+      Smtp__Password: "${SMTP_PASSWORD:-}"
+      Smtp__FromEmail: "${SMTP_FROM_EMAIL:-no-reply@fisiomarca.local}"
+      Smtp__FromName: "${SMTP_FROM_NAME:-FisioMarca}"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  # ---------------------------------------------------------------------------
+  # Frontend (build de React servido por nginx). Publica el puerto WEB_PORT
+  # (80 por defecto) y reenvía /api al servicio `api`.
+  # ---------------------------------------------------------------------------
+  web:
+    image: "${WEB_IMAGE:-ghcr.io/jonavillanuevar/fisiomarca-web:latest}"
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      # WEB_BIND permite escuchar solo en loopback (127.0.0.1) cuando hay un proxy TLS
+      # (por ejemplo Caddy) delante de nginx. Por defecto escucha en todas las interfaces.
+      - "${WEB_BIND:-0.0.0.0}:${WEB_PORT:-80}:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  fisiomarca-demo-db-data:

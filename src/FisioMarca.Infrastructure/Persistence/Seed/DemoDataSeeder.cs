@@ -22,7 +22,16 @@ public static class DemoDataSeeder
         ("valeria.castro@demo.com", "Valeria Castro Núñez", "998877665"),
         ("andres.paredes@demo.com", "Andrés Paredes Ríos", "955443322"),
         ("camila.flores@demo.com", "Camila Flores Vega", "934567890"),
-        ("diego.huaman@demo.com", "Diego Huamán Ortiz", "966554433")
+        ("diego.huaman@demo.com", "Diego Huamán Ortiz", "966554433"),
+        // Clientes adicionales para que el listado del panel tenga varias páginas en la demo.
+        ("sofia.chavez@demo.com", "Sofía Chávez Paredes", "971234560"),
+        ("mateo.salazar@demo.com", "Mateo Salazar Quispe", "962345671"),
+        ("isabella.rojas@demo.com", "Isabella Rojas Delgado", "953456782"),
+        ("sebastian.torres@demo.com", "Sebastián Torres Aguilar", "944567893"),
+        ("renata.vargas@demo.com", "Renata Vargas Cárdenas", "935678904"),
+        ("gabriel.sanchez@demo.com", "Gabriel Sánchez Peña", "926789015"),
+        ("daniela.ortiz@demo.com", "Daniela Ortiz Campos", "917890126"),
+        ("nicolas.herrera@demo.com", "Nicolás Herrera Lozano", "908901237")
     ];
 
     public static async Task SeedAsync(
@@ -127,7 +136,7 @@ public static class DemoDataSeeder
             }
 
             var dayIndex = date.DayNumber - todayLima.DayNumber;
-            var count = 2 + dayIndex % 2; // 2 o 3 citas por día
+            var count = 3 + dayIndex % 2; // 3 o 4 citas por día (más de 10 Programada para paginar)
             for (var i = 0; i < count; i++)
             {
                 var time = candidateTimes[(dayIndex * 7 + i * 6) % candidateTimes.Count];
