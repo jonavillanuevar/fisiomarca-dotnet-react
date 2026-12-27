@@ -21,14 +21,47 @@ npm run dev
 - `npm run build` — verificación de tipos + build de producción.
 - `npm run lint` — oxlint.
 - `npm run preview` — sirve el build.
+- `npm run test:e2e` — ejecuta la suite Playwright contra la pila levantada (`E2E_BASE_URL`, por defecto `http://localhost:8080`).
+- `npm run test:e2e:ui` — modo interactivo de Playwright.
+- `npm run test:e2e:report` — abre el reporte HTML de la última ejecución.
+
+## Pruebas E2E (Playwright)
+
+```powershell
+# 1) Levanta la pila completa desde la raíz del repositorio
+docker compose up -d --build
+
+# 2) Instala Chromium (solo la primera vez) y ejecuta los tests
+cd frontend
+npm ci
+npx playwright install chromium
+npm run test:e2e
+```
+
+- Configuración: `playwright.config.ts` (`testDir: ./e2e`, `workers: 1` porque los tests comparten
+  la misma base, timezone `America/Lima`, locale `es-PE`, trace/screenshot/video solo en fallos,
+  reporte HTML en `playwright-report/`).
+- Proyectos: `chromium` (escritorio 1440 × 900; admin, booking y public) y `mobile-chromium`
+  (390 × 844; `mobile.spec.ts`).
+- Archivos: `e2e/helpers.ts` (credenciales demo, login, sufijos únicos, rango ampliado de Reservas
+  y comprobación de overflow horizontal), `public.spec.ts`, `booking.spec.ts`, `admin.spec.ts` y
+  `mobile.spec.ts`.
+- Los tests crean datos únicos (cliente `e2e.cliente.*@demo.com`, servicio `AAA E2E …` que se
+  desactiva al final) y asumen la semilla de la demo (14 servicios activos, 14 clientes ficticios y
+  citas de ejemplo). Contra una base ya usada siguen pasando, pero para dejar la demo limpia
+  ejecuta `scripts/reset-demo.ps1` / `scripts/reset-demo.sh` después.
+- En CI los ejecuta el job `e2e` de `.github/workflows/ci.yml` y publica `playwright-report/`,
+  `test-results/` y los logs de los contenedores como artefactos.
 
 ## Estructura
 
 ```
 frontend/
+├── e2e/                     # Tests Playwright: helpers, public, booking, admin, mobile
 ├── public/images/...        # Imágenes optimizadas (WebP/PNG)
 ├── src/
-│   ├── index.css            # Tailwind v4 + tokens (navy, electric, mist) + componentes
+│   ├── App.tsx              # Rutas con React.lazy + Suspense (portada eager, resto bajo demanda)
+│   ├── index.css            # Tailwind v4 + tokens (navy, electric, mist) + componentes + tema oscuro admin
 │   ├── main.tsx             # Manrope Variable
 │   ├── components/
 │   │   ├── admin/           # AdminLayout (sidebar/tema/drawer) y Pagination
@@ -36,13 +69,30 @@ frontend/
 │   │   ├── booking/         # SlotPicker (franjas mañana/tarde)
 │   │   ├── catalog/         # ServiceCard, ServiceCardSkeleton
 │   │   ├── layout/          # Navbar flotante, Footer, Layout, Logo, ScrollToTop
-│   │   └── ui/              # Reveal, ParallaxImage, CountUp, SocialIcons
+│   │   └── ui/              # Reveal, ParallaxImage, CountUp, SocialIcons, PageLoading
 │   ├── context/             # AuthProvider, CartProvider
-│   ├── lib/                 # api, authApi, appointmentsApi, appointments, constants, format, useApi, spotlight
-│   └── pages/               # Home, Servicios, Nosotros, Carrito, Checkout, Mis reservas, auth, Mi cuenta, Admin, 404
+│   ├── lib/                 # api, authApi, appointmentsApi, appointments, constants, format, useApi, spotlight, adminApi…
+│   └── pages/               # Home, Servicios, Nosotros, Carrito, Checkout, Mis reservas, auth, Mi cuenta, Admin*, 404
+├── Dockerfile               # build con Node 24 + nginx
+├── nginx.conf               # proxy /api, CSP y cabeceras, gzip, caché, X-Forwarded-Proto
+├── playwright.config.ts     # proyectos chromium y mobile-chromium
 ├── index.html
 └── vite.config.ts           # puerto 5173 + proxy /api
 ```
+
+## Carga diferida y entrega
+
+- `App.tsx` mantiene `HomePage` en el bundle inicial; el resto de páginas públicas, el layout del
+  panel y todas las páginas `/admin/*` se cargan con `React.lazy`/`Suspense` (`PageLoading`, en
+  variante clara para el panel). Así Chart.js y FullCalendar solo se descargan al entrar al panel.
+  El chunk principal ronda los 453 kB (146,8 kB gzip).
+- `nginx.conf` sirve la SPA con fallback a `index.html`, reenvía `/api` a la API, aplica gzip,
+  caché inmutable a `/assets/*`, `Cache-Control: no-cache` a `index.html`, cabeceras de seguridad
+  (CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) y
+  conserva `X-Forwarded-Proto` cuando hay un proxy TLS externo.
+- El contenedor `web` es el único que publica puerto en `docker-compose.demo.yml`; la API corre en
+  `Production` y confía en las cabeceras reenviadas por nginx
+  (`ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`).
 
 ## Rutas
 

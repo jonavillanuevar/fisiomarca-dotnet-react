@@ -75,3 +75,11 @@ El frontend React (v2, en `frontend/`) usa una identidad propia: azul marino pro
 - **Semántica:** listas `ul/ol` con `li` directos, jerarquía de encabezados por página, formularios con `label` asociado, errores con `role="alert"` y mensajes de éxito con `role="status"`.
 - **Movimiento:** `prefers-reduced-motion` desactiva animaciones y transiciones; los contadores muestran el valor final.
 - **Auditoría:** revisión con `axe-core` (WCAG 2.0/2.1 A y AA) sobre Home, Servicios, Nosotros, Login, Registro, Recuperar contraseña y todas las rutas del panel en tema claro y oscuro, sin violaciones detectadas.
+
+## 8. Carga diferida, entrega y pruebas E2E
+
+- **Rutas diferidas** (`src/App.tsx`): `HomePage` se importa de forma directa (bundle inicial); el resto de páginas públicas, `AdminLayout` y todas las páginas `/admin/*` usan `React.lazy` + `Suspense`. El panel (Chart.js, FullCalendar) y sus estilos quedan en chunks aparte que el navegador solo descarga al entrar. El chunk principal pasó de ~1 056 kB a ~453 kB (146,8 kB gzip).
+- **Indicador de carga** (`components/ui/PageLoading.tsx`): spinner con `role="status"` y texto “Cargando…”; tiene variante clara para el panel. `Layout` y `AdminLayout` suspenden el `<Outlet />` para que la navegación entre rutas diferidas muestre el indicador sin desmontar navbar/sidebar.
+- **Contraste y movimiento**: los estilos del panel se cargan con su propio chunk; los overrides de tema oscuro (`html[data-admin-theme='dark']`) y `prefers-reduced-motion` siguen aplicando en todas las rutas.
+- **Entrega**: `frontend/nginx.conf` añade CSP, cabeceras de seguridad, gzip, caché inmutable para `/assets/*` con hash y revalidación de `index.html`; conserva `X-Forwarded-Proto` para que la cookie de refresh sea `Secure` detrás de un proxy TLS.
+- **Playwright** (`frontend/e2e/`): 8 tests contra la pila Docker real. Proyecto `chromium` (escritorio 1440 × 900: pública, reserva y panel) y `mobile-chromium` (390 × 844: menú público, drawer del panel, tarjetas y paginación). Comprueban visibilidad real, ausencia de scroll horizontal, persistencia del tema oscuro, descargas PDF/Excel, paginación real y que un cliente no accede a `/admin`. La CSP se revisó con Playwright sin errores de consola en web pública ni panel.

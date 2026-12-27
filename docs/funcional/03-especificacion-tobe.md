@@ -15,7 +15,7 @@ El proyecto se construye por **porciones verticales**:
 | 2 | Cuentas y seguridad (registro, login, JWT, roles, recuperación de contraseña, perfil) | Completada |
 | 3 | Reservas del cliente (disponibilidad, creación, cancelación, reprogramación, "Mis reservas") | Completada |
 | 4 | Panel de administración (servicios, reservas, dashboard con Ingresos, calendario, PDF y Excel) | Completada |
-| 5 | Cierre (CI, demo desplegada, README/caso de estudio) | Pendiente |
+| 5 | Cierre (CI, publicación de imágenes, demo reproducible, E2E, README/caso de estudio) | Completada en código y automatización; URL pública pendiente de configurar los secretos del servidor |
 
 ## 2. Actores
 
@@ -184,6 +184,14 @@ El proyecto se construye por **porciones verticales**:
 - **RF-ADMIN-04 Exportar** — Descarga de PDF y Excel del rango/filtros activos.
 - **RF-ADMIN-05 Navegación** — Acceso visible a reservas, servicios y dashboard; enlace para volver a la web pública.
 
+### 5.5 Cierre, CI y demo (porción 5)
+
+- **RF-CIERRE-01 Carga diferida** — Las rutas públicas distintas de la portada y todas las rutas del panel se cargan bajo demanda con un indicador accesible; la portada y el layout público forman el bundle inicial.
+- **RF-CIERRE-02 Integración continua** — Cada push a `main` y cada pull request ejecutan en GitHub Actions los tests del backend, el lint y build del frontend y los tests E2E contra la pila Docker Compose; los reportes y logs quedan como artefactos.
+- **RF-CIERRE-03 Publicación y despliegue** — Un push a `main` con CI en verde publica las imágenes de `api` y `web` en GHCR (`latest` y `sha-<commit>`). El workflow de despliegue las instala por SSH en un servidor con Docker usando `docker-compose.demo.yml`, fija el tag del commit probado, escribe el `.env` en el servidor y comprueba `/api/health`. Si faltan secretos, no falla y deja un aviso.
+- **RF-CIERRE-04 Demo tipo producción** — La API corre en `Production` (sin OpenAPI/Scalar), solo `web` (nginx) publica puerto, `db` y `api` quedan en la red interna, con reinicio automático, healthcheck de SQL Server, SMTP opcional por variables de entorno, cabeceras de seguridad y proxy confiable para HTTPS.
+- **RF-CIERRE-05 Base limpia y documentación** — Existen scripts para reiniciar la demo con una base solo de semilla y documentación final: README, guía de despliegue y caso de estudio.
+
 ## 6. Criterios de aceptación
 
 Los criterios usan el formato Dado / Cuando / Entonces y se traducen en tests automatizados.
@@ -345,17 +353,38 @@ Los criterios usan el formato Dado / Cuando / Entonces y se traducen en tests au
 - entonces se abre `wa.me` con el número del cliente y un mensaje precargado con los datos de la cita.
 - Y si el cliente no tiene teléfono, el botón no se muestra.
 
+### 6.5 Cierre, CI y demo (porción 5)
+
+**CA-CIERRE-01 — Carga diferida**
+- Dado el build de producción,
+- cuando el visitante abre la portada,
+- entonces el bundle inicial no incluye Chart.js ni FullCalendar (las rutas del panel se piden como chunks separados) y el chunk principal ronda los 453 kB (146,8 kB gzip).
+- Y al navegar a una ruta diferida se muestra un indicador de carga accesible hasta que la página está lista.
+
+**CA-CIERRE-02 — Pipeline de CI**
+- Dado un push a `main`,
+- cuando se ejecuta `.github/workflows/ci.yml`,
+- entonces pasan los jobs `backend` (154 tests con Testcontainers), `frontend` (lint + build) y `e2e` (pila Docker Compose + 8 tests Playwright), y solo entonces `publish` sube las imágenes a GHCR con `latest` y `sha-<commit>`.
+- Y el job `e2e` publica el reporte de Playwright y los logs, y apaga la pila con `down -v` aunque falle.
+
+**CA-CIERRE-03 — Demo reproducible y limpia**
+- Dado `docker-compose.demo.yml` con `MSSQL_SA_PASSWORD`, `JWT_KEY` y `APP_FRONTEND_URL`,
+- cuando se levanta con una base vacía,
+- entonces la API corre en `Production` y solo `web` publica puerto; `/api/health` responde `200`; la base contiene 14 servicios activos, 15 cuentas de cliente (14 ficticias + `cliente@demo.com`), 143 citas de ejemplo (40 con fecha en diciembre de 2026) y las rutas `/scalar/v1` no exponen documentación.
+- Y tras ejecutar los E2E, `scripts/reset-demo.ps1` / `scripts/reset-demo.sh` devuelven la base al estado solo de semilla.
+- Y `GET /` incluye `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` y `Permissions-Policy`; con `X-Forwarded-Proto: https` la cookie de refresh se emite `Secure`.
+
 ## 7. Requisitos no funcionales
 
 | Área | Requisito |
 |---|---|
-| Diseño | UI moderna, no genérica, coherente con [`docs/design.md`](../design.md): paleta ink/primary/teal/coral/mist, tipografía Plus Jakarta Sans, animaciones sutiles y marca tipográfica. |
-| Responsive | Correcto en móvil (desde 360 px), tableta y escritorio; menú móvil accesible. |
-| Accesibilidad | HTML semántico, textos alternativos, foco visible, contraste suficiente, `aria-*` en menús y filtros, respeto a `prefers-reduced-motion`. |
-| Rendimiento | Imágenes en WebP con `loading="lazy"` (excepto la del hero), fuentes locales con `@fontsource`, build de Vite sin advertencias. |
-| Seguridad | Secretos solo en `.env` o user-secrets; validación de entrada en todos los endpoints; CORS limitado al origen del frontend; sin stack traces en producción; Swagger/OpenAPI solo en Development. |
-| Calidad | Cada porción incluye tests unitarios, de integración y de arquitectura; `dotnet test` y `npm run build` deben pasar. |
-| Operación | `docker compose up --build` levanta db + api + web y funciona de punta a punta. La API aplica migraciones y semilla al arrancar. |
+| Diseño | UI moderna, no genérica, coherente con [`docs/design.md`](../design.md): paleta navy/navy-deep/electric/mist, tipografía Manrope Variable, animaciones con intención y panel de administración con identidad propia y tema claro/oscuro. |
+| Responsive | Correcto en móvil (desde 360 px), tableta y escritorio; menú público móvil y drawer del panel accesibles; sin scroll horizontal (verificado con Playwright a 390 × 844). |
+| Accesibilidad | HTML semántico, textos alternativos, foco visible, contraste WCAG AA en web pública y panel (temas claro y oscuro), `aria-*` en menús, filtros, paginación y gráficas, respeto a `prefers-reduced-motion`. Auditoría `axe-core` sin violaciones. |
+| Rendimiento | Imágenes en WebP con `loading="lazy"` (excepto la del hero), fuentes locales con `@fontsource`, carga diferida por rutas (chunk inicial ~453 kB / 146,8 kB gzip), gzip y caché inmutable de assets con hash en nginx. |
+| Seguridad | Secretos solo en `.env` o user-secrets; validación de entrada en todos los endpoints; CORS limitado al origen del frontend; sin stack traces en producción; OpenAPI/Scalar solo en Development; CSP y cabeceras de seguridad en nginx; cookie de refresh `Secure` en HTTPS. |
+| Calidad | Cada porción incluye tests unitarios, de integración y de arquitectura (154 en total); 8 tests E2E con Playwright (escritorio y móvil); `dotnet test`, `npm run lint` y `npm run build` deben pasar en CI. |
+| Operación | `docker compose up --build` levanta db + api + web en desarrollo; `docker-compose.demo.yml` hace lo propio en modo producción con solo `web` publicado. Imágenes en GHCR y despliegue por SSH automatizado. La API aplica migraciones y semilla al arrancar. |
 
 ## 8. Fuera de alcance
 
@@ -401,13 +430,14 @@ Los criterios usan el formato Dado / Cuando / Entonces y se traducen en tests au
 | Piedras calientes | Masajes y Técnicas Manuales | 95 |
 | Ventosas terapéuticas | Prevención y Bienestar Integral | 55 |
 
-Los nombres, descripciones e imágenes provienen del monolito original; los precios son de ejemplo, están distribuidos de S/ 50 a S/ 100 para que el filtro de precio muestre cambios en cada tramo de S/ 5 y se podrán ajustar desde el panel en la porción 4.
+Los nombres, descripciones e imágenes provienen del monolito original; los precios son de ejemplo, están distribuidos de S/ 50 a S/ 100 para que el filtro de precio muestre cambios en cada tramo de S/ 5 y se pueden ajustar desde el panel.
 
-### 9.3 Clientes, citas y cuentas demo (porciones 2–3)
+### 9.3 Clientes, citas y cuentas demo (porciones 2–5)
 
-- Un administrador demo (`admin@demo.com`) y un cliente demo (`cliente@demo.com`), creados por la semilla con contraseñas de demostración publicadas en el README y mostradas en el login.
-- Al menos 6 clientes ficticios con emails `@demo.com` y teléfonos ficticios.
-- Citas de ejemplo repartidas en varios meses (pasadas y futuras) y en los tres estados, incluyendo servicios con distintos precios para que "Ingresos" y los gráficos sean representativos. Las citas `Atendida` pasadas suman ingresos; las futuras están `Programada`.
+- Un administrador demo (`admin@demo.com`, contraseña `Admin1234`) y un cliente demo (`cliente@demo.com`, contraseña `Cliente1234`), creados por la semilla con contraseñas de demostración publicadas en el README. La interfaz no muestra estas credenciales.
+- **14 clientes ficticios** con emails `@demo.com` (contraseña `Cliente1234`) y teléfonos ficticios, para que Clientes tenga 15 registros y pagine en dos páginas.
+- Alrededor de **140 citas de ejemplo** (143 en diciembre de 2026: 40 en el mes, 18 `Programada`, 100 `Atendida` y 25 `Cancelada`) repartidas en varios meses y en los tres estados, incluyendo servicios con distintos precios para que "Ingresos", los gráficos, el calendario, los filtros y la paginación sean representativos. Las citas `Atendida` pasadas suman ingresos; las futuras están `Programada`.
+- La semilla es idempotente y no pisa datos existentes. Ejecutar los tests E2E añade datos de prueba; para la demo se reinicia con `scripts/reset-demo.ps1` / `scripts/reset-demo.sh`.
 - Ningún dato de cliente real.
 
 ## 10. Supuestos y riesgos
@@ -429,6 +459,7 @@ Los nombres, descripciones e imágenes provienen del monolito original; los prec
 | 2 — Cuentas y seguridad | RN-SEG-01 a 11, RF-CUENTA-01 a 06 | CA-SEG-01 a 05 |
 | 3 — Reservas del cliente | RN-AG-01 a 08, RN-RES-01 a 09, RN-EST-01 a 07, RN-WA-01/02/04, RN-SEED-03/05, RF-RES-01 a 05 | CA-RES-01 a 04, CA-CAN-01 a 05, CA-EST-01, CA-WA-01 |
 | 4 — Panel de administración | RN-ADM-01/02, RN-IND-01 a 04, RN-EXP-01/02, RN-WA-03, RN-SEED-03/04, RF-ADMIN-01 a 05 | CA-ADM-01/02, CA-IND-01/02, CA-EXP-01, CA-WA-01 |
+| 5 — Cierre, CI y demo | RF-CIERRE-01 a 05, NFR (diseño, rendimiento, seguridad, calidad, operación) | CA-CIERRE-01 a 03; suite E2E y pipeline de `.github/workflows/` |
 
 ## 12. Glosario
 

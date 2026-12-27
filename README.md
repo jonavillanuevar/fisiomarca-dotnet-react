@@ -1,10 +1,15 @@
 # FisioMarca
 
+[![CI](https://github.com/jonavillanuevar/fisiomarca-dotnet-react/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jonavillanuevar/fisiomarca-dotnet-react/actions/workflows/ci.yml)
+[![Desplegar demo](https://github.com/jonavillanuevar/fisiomarca-dotnet-react/actions/workflows/deploy-demo.yml/badge.svg?branch=main)](https://github.com/jonavillanuevar/fisiomarca-dotnet-react/actions/workflows/deploy-demo.yml)
+
 Aplicación de gestión para una clínica de fisioterapia (Lima, Perú): catálogo de servicios, cuentas de clientes, reserva de citas y panel de administración con indicadores.
 
 > **Diseño:** el frontend React usa una identidad propia (v2): azul marino profundo, azul eléctrico, superficies claras, tipografía Manrope, botones píldora, tarjetas redondeadas y animaciones de scroll con tilt, parallax y spotlight. Ver [`docs/design.md`](docs/design.md).
 >
-> **Estado actual: Porción 4 completada** — sitio público y catálogo, cuentas y seguridad, reservas del cliente y el **panel de administración completo**: dashboard con indicadores e Ingresos (S/), gestión de servicios, gestión de reservas y exportaciones a PDF y Excel. Las funcionalidades se construyen por porciones verticales; ver el [roadmap](#roadmap).
+> **Estado actual: Porción 5 (cierre) completada** — sitio público y catálogo, cuentas y seguridad, reservas del cliente, panel de administración completo y cierre: **CI en GitHub Actions**, **8 tests E2E con Playwright**, publicación de imágenes en GHCR, compose de demo tipo producción con despliegue por SSH, base de datos limpia reproducible, README, guía de despliegue y caso de estudio. Las funcionalidades se construyen por porciones verticales; ver el [roadmap](#roadmap).
+>
+> **Demo:** el despliegue está automatizado en [`.github/workflows/deploy-demo.yml`](.github/workflows/deploy-demo.yml) y documentado en [`docs/deploy.md`](docs/deploy.md). Para tener una URL pública solo falta configurar los secretos del servidor elegido en GitHub (ver [Demo y despliegue](#demo-y-despliegue)).
 
 ## Origen del proyecto
 
@@ -20,8 +25,8 @@ Este repositorio recoge su **reimplementación y mejora**: la aplicación se sep
 | Cuentas y sesión | Sesión por cookie, contraseñas con SHA-256 sin sal, admin por email fijo | Identity + JWT de acceso de vida corta + refresh token en cookie `HttpOnly`, roles `Admin`/`Cliente` |
 | Agenda | Disponibilidad según la duración actual del servicio, sin protección ante reservas simultáneas | Cita fija de 45 min, franjas cada 30 min, feriados y control de concurrencia |
 | Panel | Indicadores y exportación a PDF | Indicadores + **Ingresos (S/)**, calendario, PDF y Excel |
-| Calidad | Sin tests ni CI | Tests unitarios, de integración (SQL Server real con Testcontainers) y de arquitectura |
-| Ejecución | Local | Docker Compose (`db`, `api`, `web`) |
+| Calidad | Sin tests ni CI | 154 tests .NET (unitarios, integración con SQL Server real con Testcontainers y arquitectura), 8 E2E con Playwright, auditoría `axe-core` y CI en GitHub Actions |
+| Ejecución | Local | Docker Compose de desarrollo y de demo tipo producción (`db`, `api`, `web`), imágenes en GHCR y despliegue por SSH |
 
 ## Arquitectura
 
@@ -32,7 +37,7 @@ Clean Architecture en cinco proyectos. Las dependencias apuntan hacia dentro: `A
 | `src/FisioMarca.Domain` | Entidades, enums y reglas de negocio puras. |
 | `src/FisioMarca.Application` | Casos de uso, DTOs e interfaces (puertos). |
 | `src/FisioMarca.Infrastructure` | EF Core + SQL Server, Identity, JWT, PDF, seed. |
-| `src/FisioMarca.Api` | Controladores, validación de entrada, DI y Swagger. |
+| `src/FisioMarca.Api` | Controladores, validación de entrada, DI y OpenAPI/Scalar (solo en Development). |
 | `tests/FisioMarca.Tests` | Tests unitarios, de integración y de arquitectura. |
 | `frontend/` | SPA React + Vite + TypeScript. |
 
@@ -76,7 +81,7 @@ Invoke-RestMethod "http://localhost:5080/api/services?search=masaje&maxPrice=70"
   - Rate limiting en login: máximo 5 intentos fallidos por minuto por IP + correo; al superarlo responde `429` con `Retry-After`.
   - Autorización: `/api/profile` exige sesión y siempre opera sobre el usuario del JWT; `/api/admin/*` exige rol `Admin` (un cliente recibe `403`).
 - **Frontend**
-  - `/login`, `/registro`, `/recuperar-password`, `/restablecer-password`, `/mi-cuenta` (perfil y cambio de contraseña) y `/admin` (panel mínimo con verificación de rol hasta la porción 4). La interfaz no muestra cuentas demo; si necesitas entrar como demo, usa las credenciales documentadas más abajo.
+  - `/login`, `/registro`, `/recuperar-password`, `/restablecer-password`, `/mi-cuenta` (perfil y cambio de contraseña) y `/admin/*` (panel completo con verificación de rol). La interfaz no muestra cuentas demo; si necesitas entrar como demo, usa las credenciales documentadas más abajo.
   - La sesión se renueva al recargar la página; si el refresh falla, redirige a `/login`. Las rutas privadas están protegidas por sesión y rol.
 
 ### Endpoints de la porción 2
@@ -92,7 +97,7 @@ Invoke-RestMethod "http://localhost:5080/api/services?search=masaje&maxPrice=70"
 | `GET /api/profile` | Datos del usuario autenticado. | `Cliente` o `Admin` |
 | `PUT /api/profile` | Actualiza nombre y teléfono. | `Cliente` o `Admin` |
 | `POST /api/profile/change-password` | Cambia la contraseña pidiendo la actual; cierra las demás sesiones. | `Cliente` o `Admin` |
-| `GET /api/admin/health` | Comprobación de acceso al panel (base de la porción 4). | Solo `Admin` |
+| `GET /api/admin/health` | Comprobación de acceso al panel. | Solo `Admin` |
 
 ### Cuentas demo
 
@@ -101,7 +106,7 @@ Invoke-RestMethod "http://localhost:5080/api/services?search=masaje&maxPrice=70"
 | Administrador | `admin@demo.com` | `Admin1234` |
 | Cliente | `cliente@demo.com` | `Cliente1234` |
 
-Son públicas por diseño para probar la demo, están documentadas aquí y se crean en la semilla al arrancar la API; la interfaz no las muestra. No reutilices estas contraseñas en un entorno real. La semilla también crea 6 clientes ficticios `@demo.com` con citas de ejemplo para alimentar el dashboard.
+Son públicas por diseño para probar la demo, están documentadas aquí y se crean en la semilla al arrancar la API; la interfaz no las muestra. No reutilices estas contraseñas en un entorno real. La semilla también crea 14 clientes ficticios `@demo.com` (contraseña `Cliente1234`) con citas de ejemplo para alimentar el dashboard, el calendario, los filtros y la paginación.
 
 ### Correo de recuperación en desarrollo
 
@@ -184,8 +189,62 @@ Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` est
 
 ### Datos de ejemplo y pruebas
 
-- La semilla crea 6 clientes ficticios `@demo.com` con contraseña `Cliente1234` y citas de ejemplo repartidas en los últimos 4 meses (Atendida y Cancelada) y en los próximos días hábiles (Programada), sin pisar datos existentes.
+- La semilla crea 14 clientes ficticios `@demo.com` con contraseña `Cliente1234` y alrededor de 140 citas de ejemplo repartidas en los últimos 4 meses (Atendida y Cancelada) y en los próximos días hábiles (Programada), sin pisar datos existentes.
 - Tests: `DashboardServiceTests`, `AdminCatalogServiceTests`, `AdminAppointmentServiceTests` (unitarios) y `DashboardEndpointsTests`, `AdminPanelEndpointsTests` (integración: permisos, CRUD de servicios, filtros de reservas y exportaciones PDF/Excel).
+
+## Cierre (porción 5)
+
+- **Carga diferida del frontend**: la portada y el layout público van en el bundle inicial; el
+  resto de rutas y todo el panel (Chart.js, FullCalendar) se descargan bajo demanda con
+  `React.lazy` + `Suspense` y un indicador accesible (`PageLoading`). El chunk principal bajó de
+  ~1 056 kB a ~453 kB (146,8 kB gzip). Ver [`docs/design.md`](docs/design.md).
+- **Tests E2E con Playwright** (`frontend/e2e/`): 8 pruebas en Chromium de escritorio y móvil
+  (390 × 844) contra la pila Docker Compose real: web pública y filtros, registro + carrito de 2
+  servicios + checkout + cancelar/reprogramar, permisos de cliente, dashboard con gráficas y
+  calendario, tema oscuro persistente, reservas/clientes/servicios, paginación real, exportación
+  PDF/Excel, drawer móvil y ausencia de scroll horizontal.
+- **Integración continua** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): jobs de
+  backend (154 tests con Testcontainers), frontend (lint + build), E2E (levanta `db + api + web`,
+  ejecuta Playwright y publica reporte y logs) y publicación de imágenes en GHCR (`api` y `web`
+  con tags `latest` y `sha-<commit>`) solo si todo pasa en `main`.
+- **Demo tipo producción**: [`docker-compose.demo.yml`](docker-compose.demo.yml) ejecuta la API en
+  `Production` (sin OpenAPI/Scalar) sin publicar puertos de API ni base de datos; solo nginx
+  publica la web. Incluye reinicio automático, healthcheck de SQL Server y SMTP opcional por
+  variables de entorno.
+- **Base limpia reproducible**: `scripts/reset-demo.ps1` (Windows) y `scripts/reset-demo.sh`
+  (Linux) borran contenedores y volumen y levantan la pila con solo datos semilla.
+- **Entrega segura**: nginx añade CSP, `X-Frame-Options`, `X-Content-Type-Options`,
+  `Referrer-Policy` y `Permissions-Policy`, gzip, caché inmutable para assets con hash y
+  revalidación de `index.html`; conserva `X-Forwarded-Proto` para que la cookie de refresh sea
+  `Secure` detrás de un proxy TLS. La CSP se verificó con Playwright sin errores de consola.
+- **Accesibilidad**: auditoría `axe-core` (WCAG 2.0/2.1 A y AA) sin violaciones en la web pública
+  y en todas las rutas del panel, en tema claro y oscuro.
+- **Documentación**: [`docs/deploy.md`](docs/deploy.md) (guía de despliegue paso a paso) y
+  [`docs/caso-de-estudio.md`](docs/caso-de-estudio.md) (caso de estudio completo).
+
+### Demo y despliegue
+
+El flujo completo está en [`docs/deploy.md`](docs/deploy.md). En resumen:
+
+1. Configura en GitHub los secretos `DEMO_HOST`, `DEMO_USER`, `DEMO_SSH_KEY`,
+   `MSSQL_SA_PASSWORD`, `JWT_KEY` y `APP_FRONTEND_URL` (y `SMTP_*` si quieres correos reales).
+2. Haz push a `main` (o lanza **CI** manualmente). Si los cuatro jobs pasan, se publican las
+   imágenes en GHCR.
+3. El workflow [**Desplegar demo**](.github/workflows/deploy-demo.yml) se dispara al terminar CI
+   en `main` (o a mano): copia `docker-compose.demo.yml`, escribe el `.env` del servidor, descarga
+   las imágenes del commit, levanta la pila y comprueba `APP_FRONTEND_URL/api/health`. Si faltan
+   secretos, termina en verde con un aviso.
+4. Para una demo local con la misma configuración:
+
+```powershell
+Copy-Item .env.example .env   # define MSSQL_SA_PASSWORD, JWT_KEY y APP_FRONTEND_URL
+docker compose -f docker-compose.demo.yml up -d --build   # http://localhost:8080
+./scripts/reset-demo.ps1 -Entorno demo -Forzar            # base limpia (solo semilla)
+```
+
+Los tests E2E crean datos de prueba; ejecuta el reset después de correr Playwright contra la demo
+para dejarla solo con los datos semilla. La guía de despliegue incluye HTTPS con Caddy, el detalle
+de secretos/variables, verificación y solución de problemas.
 
 ## Requisitos
 
@@ -197,7 +256,7 @@ Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` est
 
 ### 1. Configurar las claves de entorno
 
-Copia `.env.example` a `.env` y cambia `MSSQL_SA_PASSWORD` y `JWT_KEY`. SQL Server exige mayúsculas, minúsculas, número y símbolo (mínimo 8 caracteres); `JWT_KEY` debe tener al menos 32 caracteres. Opcionalmente puedes definir las variables `SMTP_*` para enviar correos reales.
+Copia `.env.example` a `.env` y cambia `MSSQL_SA_PASSWORD` y `JWT_KEY`. SQL Server exige mayúsculas, minúsculas, número y símbolo (mínimo 8 caracteres); `JWT_KEY` debe tener al menos 32 caracteres. Deja `APP_FRONTEND_URL` con la URL pública de la web (`http://localhost:8080` en local). Opcionalmente puedes definir las variables `SMTP_*` para enviar correos reales. `WEB_PORT` solo lo usa `docker-compose.demo.yml` en local (en el servidor se configura con la variable `DEMO_WEB_PORT`).
 
 ```powershell
 Copy-Item .env.example .env
@@ -217,7 +276,9 @@ docker compose up --build
 | `api` | http://localhost:8081/api/health | API .NET 10 (documentación en `/scalar/v1`). |
 | `db` | `localhost:14330` | SQL Server 2025 (usuario `sa`, contraseña de `.env`). |
 
-**Cómo funciona Docker aquí**: `docker compose up --build` construye las imágenes (con el código tal como está en ese momento) y arranca los tres contenedores. Si luego editas código, el contenedor no cambia hasta que vuelvas a ejecutar `docker compose up --build api web` o el comando completo. Por eso este modo se usa para **verificar que todo funciona junto** y para la demo, no para programar.
+**Cómo funciona Docker aquí**: `docker compose up --build` construye las imágenes (con el código tal como está en ese momento) y arranca los tres contenedores. Si luego editas código, el contenedor no cambia hasta que vuelvas a ejecutar `docker compose up --build api web` o el comando completo. Por eso este modo se usa para **verificar que todo funciona junto** y para la demo local, no para programar.
+
+> Para una demo con configuración tipo producción (API en `Production`, sin OpenAPI, solo nginx publicado) usa `docker compose -f docker-compose.demo.yml up -d --build`; ver [Demo y despliegue](#demo-y-despliegue) y [`docs/deploy.md`](docs/deploy.md).
 
 ### 3. Día a día: desarrollo con recarga en caliente
 
@@ -282,13 +343,38 @@ npm run build   # comprueba TypeScript y genera dist/
 npm run lint    # oxlint
 ```
 
+Tests E2E (Playwright) contra la pila ya levantada en `http://localhost:8080` (o la URL de
+`E2E_BASE_URL`):
+
+```powershell
+cd frontend
+npm ci
+npx playwright install chromium   # solo la primera vez
+npm run test:e2e
+# reporte HTML: npm run test:e2e:report
+```
+
+La suite tiene **8 tests**: 6 en Chromium de escritorio y 2 en móvil (390 × 844). Cubre la web
+pública, el flujo completo de reserva y cancelación/reprogramación, el panel de administración
+(dashboard, tema oscuro, reservas con paginación real, servicios, clientes, reportes y
+configuración) y la experiencia móvil. Los tests comparten la misma base, por lo que se ejecutan
+en serie (`workers: 1`) y crean datos únicos con marcas de tiempo; no se ejecutan contra una demo
+que deba quedar limpia sin hacer un reset después.
+
+En CI (`.github/workflows/ci.yml`) se ejecutan `backend`, `frontend`, `e2e` y, solo en `main`,
+`publish` (imágenes a GHCR). La auditoría de accesibilidad se hizo con `axe-core` (0 violaciones
+en web pública y panel, temas claro y oscuro).
+
 ## Documentación
 
 - [`AGENTS.md`](AGENTS.md) — guía de trabajo para agentes de IA y personas: arquitectura, convenciones, seguridad y definición de terminado.
 - [`docs/funcional/01-analisis-as-is.md`](docs/funcional/01-analisis-as-is.md) — análisis funcional del monolito original.
 - [`docs/funcional/02-preguntas-para-tobe.md`](docs/funcional/02-preguntas-para-tobe.md) — cuestionario que originó las decisiones de esta versión.
 - [`docs/funcional/03-especificacion-tobe.md`](docs/funcional/03-especificacion-tobe.md) — especificación funcional acordada: reglas, requisitos y criterios de aceptación.
-- [`docs/design.md`](docs/design.md) — guía de diseño: tokens, tipografía, componentes, movimiento y accesibilidad.
+- [`docs/design.md`](docs/design.md) — guía de diseño: tokens, tipografía, componentes, movimiento, accesibilidad y carga diferida.
+- [`docs/deploy.md`](docs/deploy.md) — guía de despliegue: CI/CD, GHCR, secretos, servidor, HTTPS con Caddy, reset de base y verificación.
+- [`docs/caso-de-estudio.md`](docs/caso-de-estudio.md) — caso de estudio: problema, decisiones de arquitectura, calidad, entrega y aprendizajes.
+- [`frontend/README.md`](frontend/README.md) — scripts, estructura y rutas del frontend React.
 
 ## Roadmap (porciones verticales)
 
@@ -298,4 +384,4 @@ npm run lint    # oxlint
 - [x] **Porción 2** — cuentas y seguridad (Identity + JWT + roles + recuperación de contraseña + perfil).
 - [x] **Porción 3** — reservas del cliente (carrito, disponibilidad, crear, cancelar y reprogramar).
 - [x] **Porción 4** — panel de administración con layout propio (sidebar): dashboard con indicadores e Ingresos (S/) y gráficas Chart.js, calendario, próximas 24 horas, gestión de servicios, gestión de reservas y exportaciones PDF/Excel.
-- [ ] **Cierre** — CI, demo desplegada y caso de estudio.
+- [x] **Porción 5 (cierre)** — code splitting, 8 tests E2E con Playwright, CI en GitHub Actions, publicación en GHCR, compose de demo tipo producción con despliegue por SSH, reset de base limpia, README, guía de despliegue y caso de estudio.

@@ -13,9 +13,10 @@ FisioMarca es una aplicación de gestión para una clínica de fisioterapia (Lim
 ## Stack
 
 - Backend: .NET 10 (LTS), ASP.NET Core con controladores, EF Core 10 + SQL Server 2025, ASP.NET Core Identity + JWT.
-- Tests: xUnit (unitarios, integración y arquitectura).
-- Frontend: React 19 + Vite + TypeScript + Tailwind CSS v4 + motion + lucide-react.
-- Infra local: Docker Compose con `db` (SQL Server), `api` y `web` (nginx).
+- Tests: xUnit (unitarios, integración y arquitectura) + Playwright (E2E de escritorio y móvil).
+- Frontend: React 19 + Vite + TypeScript + Tailwind CSS v4 + motion + lucide-react + Chart.js + FullCalendar.
+- Infra local: Docker Compose con `db` (SQL Server), `api` y `web` (nginx); `docker-compose.demo.yml` reproduce producción.
+- CI/CD: GitHub Actions (`.github/workflows/ci.yml` y `deploy-demo.yml`), imágenes en GHCR y despliegue por SSH.
 
 ## Arquitectura (Clean Architecture)
 
@@ -47,7 +48,11 @@ Desde la raíz del repositorio salvo que se indique otra cosa:
 - Frontend en local (http://localhost:5173): `cd frontend`, `npm install`, `npm run dev` (proxy `/api` → `http://localhost:5080`)
 - Solo base de datos en Docker (día a día): `docker compose up -d db`
 - Todo en Docker: `docker compose up --build` (web en http://localhost:8080, API en http://localhost:8081)
+- Tests E2E (con la pila Docker levantada; `E2E_BASE_URL` cambia la URL base): `cd frontend`, `npm run test:e2e` (`npm run test:e2e:ui`, `npm run test:e2e:report`)
+- Demo tipo producción en local: `docker compose -f docker-compose.demo.yml up -d --build` (lee `MSSQL_SA_PASSWORD`, `JWT_KEY`, `APP_FRONTEND_URL` y `WEB_PORT` del entorno o `.env`)
+- Base limpia (solo semilla): `./scripts/reset-demo.ps1 -Entorno demo -Forzar` o `./scripts/reset-demo.sh --yes` (`-Entorno dev` / `--dev` para la pila de desarrollo)
 - Migraciones: `dotnet ef migrations add <Nombre> --project src/FisioMarca.Infrastructure --startup-project src/FisioMarca.Api`
+- Validar workflows: `docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:latest -color`
 
 ## Convenciones de código
 
@@ -72,16 +77,20 @@ Desde la raíz del repositorio salvo que se indique otra cosa:
 
 - Cada porción vertical incluye tests unitarios (reglas y casos de uso) y de integración (endpoints, auth, persistencia).
 - Los criterios de aceptación de `docs/funcional/` se traducen en tests.
-- `dotnet test` y `npm run build` deben pasar antes de dar una tarea por terminada.
+- `dotnet test`, `npm run lint`, `npm run build` y `npm run test:e2e` deben pasar antes de dar una tarea por terminada.
+- Los tests E2E crean datos (un cliente, un servicio inactivo y citas): no asumas conteos exactos por mes; usa los helpers de `frontend/e2e/helpers.ts`. Si necesitas dejar la base limpia, ejecuta el reset al terminar.
+- Tras correr E2E contra la demo local, reinicia la base con `scripts/reset-demo.*` para que quede solo con la semilla.
 - Tests de arquitectura: las capas no pueden referenciar capas prohibidas.
+- CI (`.github/workflows/ci.yml`): `backend`, `frontend`, `e2e` y `publish` (GHCR solo en `main`). El despliegue de la demo y los secretos que necesita están en `docs/deploy.md`.
 
 ## Definición de terminado (por porción)
 
 1. Criterios de aceptación cubiertos y demostrables en pantalla.
 2. Build sin errores y todos los tests en verde.
-3. `docker compose up --build` funciona con los tres servicios.
+3. `docker compose up --build` funciona con los tres servicios y los E2E pasan en verde.
 4. Documentación actualizada (docs funcionales y README si aplica).
 5. Resumen breve del cambio: qué se hizo, cómo probarlo y qué decidir.
+6. Antes de hacer push, revisa que no haya secretos, `.env`, reportes de Playwright ni artefactos sin ignorar en el diff.
 
 ## Límites y proceso
 
