@@ -13,11 +13,12 @@ import {
   X,
 } from 'lucide-react'
 import { motion } from 'motion/react'
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AdminThemeContext, type AdminTheme } from '../../context/admin-theme'
 import { useAuth } from '../../context/auth-context'
 import { Logo } from '../layout/Logo'
+import { PageLoading } from '../ui/PageLoading'
 
 const THEME_KEY = 'fisio.admin.theme'
 
@@ -266,7 +267,9 @@ export function AdminLayout() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.28, ease: 'easeOut' }}
             >
-              <Outlet />
+              <Suspense fallback={<PageLoading admin />}>
+                <Outlet />
+              </Suspense>
             </motion.div>
           </div>
         </main>

@@ -1,4 +1,6 @@
+import { Suspense } from 'react'
 import { Outlet } from 'react-router-dom'
+import { PageLoading } from '../ui/PageLoading'
 import { Footer } from './Footer'
 import { Navbar } from './Navbar'
 
@@ -13,7 +15,9 @@ export function Layout() {
       </a>
       <Navbar />
       <main id="contenido" className="flex-1">
-        <Outlet />
+        <Suspense fallback={<PageLoading />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
     </div>
