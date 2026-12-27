@@ -27,3 +27,8 @@ dist-ssr/
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+# Reportes generados por Playwright (los tests E2E viven en frontend/e2e)
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
