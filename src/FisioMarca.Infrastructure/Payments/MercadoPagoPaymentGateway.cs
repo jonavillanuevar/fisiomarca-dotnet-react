@@ -131,7 +131,10 @@ public sealed class MercadoPagoPaymentGateway : IPaymentGateway
         using var document = await SendAsync(message, "reembolsar la orden de pago", cancellationToken);
         var root = document.RootElement;
         var status = MapStatus(GetString(root, "status"), GetString(root, "status_detail"));
-        var refundId = GetString(root, "id") ?? FindLastRefundId(root);
+        // La API de Orders responde con la orden completa (su "id" es el de la orden); el id del
+        // reembolso vive en transactions.refunds[]. Solo si la respuesta es el reembolso mismo
+        // (sin transactions) se usa su "id" raíz.
+        var refundId = FindLastRefundId(root) ?? GetString(root, "id");
 
         return new PaymentRefundResult(refundId, request.Amount, status);
     }
