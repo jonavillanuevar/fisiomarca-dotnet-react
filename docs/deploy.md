@@ -80,11 +80,12 @@ pago aprobado/rechazado. Para cobrar de verdad con **Mercado Pago** (Checkout Pr
 |---|---|---|
 | `PAYMENTS_PROVIDER` | Variable | `MercadoPago` para usar Mercado Pago; vacío o `Fake` en la demo local. |
 | `PAYMENTS_ALLOW_FAKE_IN_PRODUCTION` | Variable | `false` en un entorno real (el proveedor Fake está prohibido en `Production` salvo que se ponga `true` explícitamente para una demo local). |
-| `MERCADOPAGO_ACCESS_TOKEN` | Secreto | Access Token de la aplicación de Mercado Pago (en pruebas, credenciales de prueba `TEST-...`; en real, credenciales de producción). |
-| `MERCADOPAGO_WEBHOOK_SECRET` | Secreto | Clave secreta de la notificación webhook configurada en el panel de Mercado Pago (eventos de la API de Orders). |
+| `MERCADOPAGO_ACCESS_TOKEN` | Secreto | Access Token de la aplicación de Mercado Pago. En pruebas se copia del entorno **Prueba** del panel; desde la API de Orders también empieza con `APP_USR-` (igual que producción), así que lo que distingue la prueba es el entorno, no el prefijo. |
+| `MERCADOPAGO_WEBHOOK_SECRET` | Secreto | **Firma secreta** de la configuración de webhooks del entorno **Prueba** (evento **Order (Mercado Pago)**). La Public Key no se usa en esta integración. |
 
-En el panel de Mercado Pago, el webhook debe apuntar a `APP_FRONTEND_URL/api/payments/webhook`
-con el tópico **Orders**. El flujo completo es: la web crea la reserva y redirige al checkout;
+En el panel de Mercado Pago (entorno **Prueba** → **Configuración de Webhooks**), el webhook debe
+apuntar a `APP_FRONTEND_URL/api/payments/webhook` con el evento **Order (Mercado Pago)**. El flujo
+completo es: la web crea la reserva y redirige al checkout;
 Mercado Pago notifica al webhook, la API valida `x-signature` y confirma el estado real con
 `GET /v1/orders/{id}`. Nunca pongas credenciales reales en una demo pública con cuentas demo.
 
@@ -212,38 +213,46 @@ La primera build usa el código local y etiqueta las imágenes como
 El flujo completo con Mercado Pago se valida en local con **credenciales de prueba** y un túnel
 público temporal para que Mercado Pago pueda llamar al webhook (no se expone ningún servidor).
 
-1. En el panel de Mercado Pago (**Tus integraciones → FisioMarca → Checkout Pro / API de Orders**)
-   copia el **Access Token de pruebas** (`TEST-...`) y la **clave secreta del webhook**. Escríbelos
-   solo en `.env` (nunca en el chat, en capturas ni en el repositorio).
+1. En el panel de Mercado Pago, elige la aplicación **FisioMarca** y el entorno **Prueba** (arriba
+   a la izquierda). Copia el **Access Token** de esa pestaña (empieza con `APP_USR-`; no lo
+   confundas con el de producción, que también empieza igual) y escríbelo solo en `.env` (nunca en
+   el chat, en capturas ni en el repositorio). La Public Key no se necesita.
 2. Levanta un túnel público hacia la web local (nginx reenvía `/api` a la API):
 
    ```powershell
    cloudflared tunnel --url http://localhost:8080   # o: ngrok http 8080
    ```
 
-   Copia la URL HTTPS que te da el túnel (por ejemplo `https://algo.trycloudflare.com`).
+   Copia la URL HTTPS que te da el túnel (por ejemplo `https://algo.trycloudflare.com`). Si un
+   túnel gratuito no resuelve o se cae, abre otro y repite los pasos 3 y 4.
 3. Edita `.env` y recrea la pila para que la API use esa URL y Mercado Pago:
 
    ```dotenv
    APP_FRONTEND_URL=https://algo.trycloudflare.com
    PAYMENTS_PROVIDER=MercadoPago
    PAYMENTS_ALLOW_FAKE_IN_PRODUCTION=false
-   MERCADOPAGO_ACCESS_TOKEN=TEST-...
+   MERCADOPAGO_ACCESS_TOKEN=APP_USR-...
    MERCADOPAGO_WEBHOOK_SECRET=...
    ```
 
    ```powershell
    docker compose -f docker-compose.yml up -d --force-recreate api web
    ```
-4. En el panel de Mercado Pago, configura la URL de notificación
-   `https://algo.trycloudflare.com/api/payments/webhook` con el tópico **Orders** (la API de Orders
-   no usa `notification_url` dentro de la orden). La API valida `x-signature`, consulta
+4. En el panel de Mercado Pago (entorno **Prueba** → **Configuración de Webhooks** → **Configurar**),
+   pon como **URL de prueba** `https://algo.trycloudflare.com/api/payments/webhook`, marca el
+   evento **Order (Mercado Pago)** y pulsa **Guardar**. Luego revela y copia la **Firma secreta**
+   en `MERCADOPAGO_WEBHOOK_SECRET` y recrea la API
+   (`docker compose -f docker-compose.yml up -d --force-recreate api`). La API de Orders no usa
+   `notification_url` dentro de la orden. La API valida `x-signature`, consulta
    `GET /v1/orders/{id}` y actualiza la orden; responde `200`/`201` en menos de 22 s.
 5. En la web, crea un cliente con correo terminado en **`@testuser.com`** (por ejemplo
    `cliente.pago@testuser.com`): el sandbox de Mercado Pago solo acepta compradores de prueba con
-   ese dominio. Inicia sesión en una ventana privada, reserva y paga en el checkout con las
-   **tarjetas de prueba** que muestra el panel (titular `APRO` aprueba, `OTHE` rechaza, `CONT` deja
-   pendiente; documento `123456789`, vencimiento `11/30`, CVV `123`).
+   ese dominio. Inicia sesión en una ventana privada, reserva y paga en el checkout con una
+   **tarjeta nueva** y las **tarjetas de prueba** que muestra el panel (titular `APRO` aprueba,
+   `OTHE` rechaza, `CONT` deja pendiente; documento `123456789`, vencimiento `11/30`, CVV `123`).
+   Evita iniciar sesión en Mercado Pago con una cuenta compradora distinta al correo del cliente;
+   si el botón **Pagar** sigue deshabilitado, prueba en una ventana incógnito sin sesión de
+   Mercado Pago.
 6. Comprueba los casos:
    - **Aprobado** (`APRO`): vuelve a `/pago/{referencia}`, las citas pasan a `Programada` y el
      dashboard suma el importe en **Cobrado (S/)**.
