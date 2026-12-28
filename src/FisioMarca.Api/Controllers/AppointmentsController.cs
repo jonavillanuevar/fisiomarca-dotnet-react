@@ -81,7 +81,8 @@ public sealed class AppointmentsController : ControllerBase
             request.ServiceIds ?? [],
             request.Date ?? string.Empty,
             request.StartTime ?? string.Empty,
-            request.Notes);
+            request.Notes,
+            User.FindFirstValue("email"));
 
         var result = await _appointmentService.CreateAsync(CurrentUserId, command, cancellationToken);
 

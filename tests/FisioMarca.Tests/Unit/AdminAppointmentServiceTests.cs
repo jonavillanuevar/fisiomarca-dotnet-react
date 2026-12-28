@@ -118,14 +118,50 @@ public class AdminAppointmentServiceTests
         var first = export.Rows.Single(row => row.Date == "01/03/2027");
         Assert.Equal("08:00 - 08:45", first.TimeRange); // UTC 13:00 = Lima 08:00
         Assert.Equal("S/ 65", first.Price);
+        Assert.Equal("S/ 0", export.Collected);
+    }
+
+    [Fact]
+    public async Task Export_CollectedSumsApprovedPaymentsOncePerOrder_NetOfRefunds()
+    {
+        var repo = new FakeAdminAppointmentRepository();
+        // Reserva múltiple de 65 + 60 cobrada en una sola orden aprobada: suma 125 una vez.
+        repo.Records.Add(Record(1, AppointmentStatus.Programada, new DateTime(2027, 3, 2, 13, 0, 0, DateTimeKind.Utc),
+            price: 65m, paymentReference: "FM-1", paymentStatus: PaymentStatus.Aprobado, paymentAmount: 125m));
+        repo.Records.Add(Record(2, AppointmentStatus.Programada, new DateTime(2027, 3, 2, 13, 45, 0, DateTimeKind.Utc),
+            price: 60m, paymentReference: "FM-1", paymentStatus: PaymentStatus.Aprobado, paymentAmount: 125m));
+        // Orden con reembolso parcial de 40 sobre 100: neto 60.
+        repo.Records.Add(Record(3, AppointmentStatus.Programada, new DateTime(2027, 3, 3, 13, 0, 0, DateTimeKind.Utc),
+            price: 100m, paymentReference: "FM-2", paymentStatus: PaymentStatus.ReembolsoParcial, paymentAmount: 100m, refundedAmount: 40m));
+        // Orden reembolsada por completo: no suma.
+        repo.Records.Add(Record(4, AppointmentStatus.Cancelada, new DateTime(2027, 3, 3, 14, 0, 0, DateTimeKind.Utc),
+            price: 70m, paymentReference: "FM-3", paymentStatus: PaymentStatus.Reembolsado, paymentAmount: 70m, refundedAmount: 70m));
+        // Cita antigua sin orden de pago: no suma.
+        repo.Records.Add(Record(5, AppointmentStatus.Atendida, new DateTime(2027, 3, 3, 15, 0, 0, DateTimeKind.Utc), price: 50m));
+        var service = CreateService(repo);
+
+        var result = await service.GetExportAsync("2027-03-01", "2027-03-31", null, null, null);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal("S/ 185", result.Value!.Collected);
+        Assert.Equal("S/ 50", result.Value.Revenue);
     }
 
     private static AdminAppointmentService CreateService(FakeAdminAppointmentRepository repo) =>
         new(repo, new FakeTimeProvider(NowUtc), new BookingOptions());
 
-    private static AdminAppointmentRecord Record(int id, AppointmentStatus status, DateTime startUtc, decimal price = 65m) =>
+    private static AdminAppointmentRecord Record(
+        int id,
+        AppointmentStatus status,
+        DateTime startUtc,
+        decimal price = 65m,
+        string? paymentReference = null,
+        PaymentStatus? paymentStatus = null,
+        decimal paymentAmount = 0m,
+        decimal refundedAmount = 0m) =>
         new(id, "client-1", "Cliente QA", "cliente@qa.com", "999888777", 1, "Cervicalgia", price,
-            startUtc, startUtc.AddMinutes(45), status, null, NowUtc);
+            startUtc, startUtc.AddMinutes(45), status, null, NowUtc,
+            paymentReference, paymentStatus, paymentAmount, refundedAmount);
 
     private sealed class FakeTimeProvider : TimeProvider
     {

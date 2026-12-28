@@ -22,7 +22,9 @@ public sealed class DashboardRepository : IDashboardRepository
     {
         return await _dbContext.Appointments
             .AsNoTracking()
+            .Include(appointment => appointment.PaymentOrder)
             .Where(appointment =>
+                appointment.Status != AppointmentStatus.PendientePago &&
                 appointment.StartUtc >= startUtc &&
                 appointment.StartUtc < endUtc)
             .OrderBy(appointment => appointment.StartUtc)
@@ -66,6 +68,7 @@ public sealed class DashboardRepository : IDashboardRepository
         return await _dbContext.Appointments
             .AsNoTracking()
             .Where(appointment =>
+                appointment.Status != AppointmentStatus.PendientePago &&
                 appointment.StartUtc >= startUtc &&
                 appointment.StartUtc < endUtc)
             .Join(

@@ -1,5 +1,6 @@
 using System.Globalization;
 using FisioMarca.Application.DTOs;
+using FisioMarca.Application.Payments;
 using FisioMarca.Domain;
 using FisioMarca.Domain.Entities;
 
@@ -8,22 +9,29 @@ namespace FisioMarca.Application.Bookings;
 /// <summary>
 /// Casos de uso de la agenda del cliente: disponibilidad, creación de reservas simples o
 /// múltiples (citas consecutivas), listado de "Mis reservas", cancelación, reprogramación
-/// y marcado como atendida. Todas las reglas de tiempo se evalúan en la zona horaria de Lima.
+/// y marcado como atendida. Crear una reserva deja las citas como PendientePago reteniendo
+/// la franja 15 minutos mientras se paga en línea; cancelar aplica la política de reembolso.
+/// Todas las reglas de tiempo se evalúan en la zona horaria de Lima.
 /// </summary>
 public sealed class AppointmentService
 {
     private const int MaxNotesLength = 500;
     private const string MaxServicesMessage = "Solo puedes reservar hasta 3 servicios por cita.";
+    private const string PaymentStartErrorMessage = "No se pudo iniciar el pago en línea. Intenta nuevamente en unos minutos.";
+    private const string RefundErrorMessage = "No se pudo procesar el reembolso en línea. Intenta nuevamente en unos minutos.";
     private readonly IAppointmentRepository _repository;
+    private readonly PaymentService _payments;
     private readonly TimeProvider _timeProvider;
     private readonly TimeZoneInfo _timeZone;
 
     public AppointmentService(
         IAppointmentRepository repository,
+        PaymentService payments,
         TimeProvider timeProvider,
         BookingOptions options)
     {
         _repository = repository;
+        _payments = payments;
         _timeProvider = timeProvider;
         _timeZone = ResolveTimeZone(options.TimeZoneId);
     }
@@ -74,8 +82,8 @@ public sealed class AppointmentService
                 []));
         }
 
-        var occupied = await GetOccupiedForDateAsync(date, excludeAppointmentId, cancellationToken);
         var nowUtc = NowUtc;
+        var occupied = await GetOccupiedForDateAsync(date, excludeAppointmentId, nowUtc, cancellationToken);
         var slots = new List<AvailabilitySlotDto>();
 
         foreach (var start in BookingRules.GetCandidateStartTimes())
@@ -193,7 +201,8 @@ public sealed class AppointmentService
             var orderedServices = ids.Select(id => byId[id]).ToList();
             var totalDuration = BookingRules.TotalDurationMinutes(orderedServices.Count);
             var endUtc = startUtc.AddMinutes(totalDuration);
-            var occupied = await GetOccupiedForDateAsync(date, null, lockToken);
+            var nowUtc = NowUtc;
+            var occupied = await GetOccupiedForDateAsync(date, null, nowUtc, lockToken);
 
             if (HasOverlap(occupied, startUtc, endUtc))
             {
@@ -202,7 +211,6 @@ public sealed class AppointmentService
                     "La franja seleccionada ya no está disponible. Elige otra hora.");
             }
 
-            var nowUtc = NowUtc;
             var appointments = new List<Appointment>();
 
             for (var index = 0; index < orderedServices.Count; index++)
@@ -218,12 +226,25 @@ public sealed class AppointmentService
                     ServicePrice = service.Price,
                     StartUtc = itemStartUtc,
                     EndUtc = itemStartUtc.AddMinutes(BookingRules.AppointmentDurationMinutes),
-                    Status = AppointmentStatus.Programada,
+                    Status = AppointmentStatus.PendientePago,
                     Notes = notes,
                     CreatedAtUtc = nowUtc
                 });
             }
 
+            // La franja queda retenida 15 minutos; la orden nace Pendiente y el cliente recibe
+            // la URL del checkout. Si la pasarela falla no se guarda nada y la franja se libera.
+            var order = _payments.CreateOrderForBooking(userId, command.PayerEmail, appointments, nowUtc);
+            try
+            {
+                await _payments.StartCheckoutAsync(order, lockToken);
+            }
+            catch (PaymentGatewayUnavailableException)
+            {
+                return BookingResult<BookingResultDto>.Fail(BookingError.Payment, PaymentStartErrorMessage);
+            }
+
+            _payments.AddOrder(order);
             _repository.AddRange(appointments);
             await _repository.SaveChangesAsync(lockToken);
 
@@ -237,7 +258,8 @@ public sealed class AppointmentService
                 dtos.Sum(dto => dto.ServicePrice),
                 totalDuration,
                 startUtc,
-                endUtc));
+                endUtc,
+                _payments.ToCheckoutDto(order)));
         }, cancellationToken);
     }
 
@@ -255,37 +277,74 @@ public sealed class AppointmentService
         return BookingResult<IReadOnlyList<AppointmentDto>>.Ok(dtos);
     }
 
+    /// <summary>
+    /// Cancela una cita. Si está pendiente de pago, libera la retención sin devolución.
+    /// Si está pagada: el cliente con 24 h o más recibe devolución automática; con menos de
+    /// 24 h puede cancelar pero no se le devuelve el dinero; el administrador siempre devuelve.
+    /// </summary>
     public async Task<BookingResult<AppointmentDto>> CancelAsync(
         string userId,
         bool isAdmin,
         int appointmentId,
         CancellationToken cancellationToken = default)
     {
-        var appointment = await _repository.GetByIdAsync(appointmentId, cancellationToken);
-        if (appointment is null || (!isAdmin && !string.Equals(appointment.UserId, userId, StringComparison.Ordinal)))
+        return await _repository.WithExclusiveBookingLockAsync(async lockToken =>
         {
-            return BookingResult<AppointmentDto>.Fail(BookingError.NotFound, "Cita no encontrada.");
-        }
+            var appointment = await _repository.GetByIdAsync(appointmentId, lockToken);
+            if (appointment is null || (!isAdmin && !string.Equals(appointment.UserId, userId, StringComparison.Ordinal)))
+            {
+                return BookingResult<AppointmentDto>.Fail(BookingError.NotFound, "Cita no encontrada.");
+            }
 
-        if (appointment.Status != AppointmentStatus.Programada)
-        {
-            return BookingResult<AppointmentDto>.Fail(
-                BookingError.Conflict,
-                "Solo se pueden cancelar citas que estén programadas.");
-        }
+            if (appointment.Status is not (AppointmentStatus.Programada or AppointmentStatus.PendientePago))
+            {
+                return BookingResult<AppointmentDto>.Fail(
+                    BookingError.Conflict,
+                    "Solo se pueden cancelar citas programadas o pendientes de pago.");
+            }
 
-        var nowUtc = NowUtc;
-        if (!isAdmin && !BookingRules.MeetsClientNotice(appointment.StartUtc, nowUtc))
-        {
-            return BookingResult<AppointmentDto>.Fail(
-                BookingError.Validation,
-                "Solo puedes cancelar con al menos 24 horas de anticipación.");
-        }
+            var nowUtc = NowUtc;
+            if (appointment.Status == AppointmentStatus.PendientePago)
+            {
+                var pendingOrder = appointment.PaymentOrder;
+                if (pendingOrder is not null && pendingOrder.Status == PaymentStatus.Pendiente)
+                {
+                    _payments.CancelPendingOrder(pendingOrder, nowUtc);
+                }
+                else
+                {
+                    appointment.Status = AppointmentStatus.Cancelada;
+                }
 
-        appointment.Status = AppointmentStatus.Cancelada;
-        await _repository.SaveChangesAsync(cancellationToken);
+                await _repository.SaveChangesAsync(lockToken);
+                return BookingResult<AppointmentDto>.Ok(ToDto(appointment, nowUtc, isAdmin));
+            }
 
-        return BookingResult<AppointmentDto>.Ok(ToDto(appointment, nowUtc, isAdmin));
+            if (!isAdmin && appointment.StartUtc <= nowUtc)
+            {
+                return BookingResult<AppointmentDto>.Fail(
+                    BookingError.Validation,
+                    "La cita ya comenzó o pasó; no se puede cancelar.");
+            }
+
+            var order = appointment.PaymentOrder;
+            if (order is not null && order.HasApprovedPayment)
+            {
+                try
+                {
+                    await _payments.RefundCancelledAppointmentAsync(order, appointment, isAdmin, nowUtc, lockToken);
+                }
+                catch (PaymentGatewayUnavailableException)
+                {
+                    return BookingResult<AppointmentDto>.Fail(BookingError.Payment, RefundErrorMessage);
+                }
+            }
+
+            appointment.Status = AppointmentStatus.Cancelada;
+            await _repository.SaveChangesAsync(lockToken);
+
+            return BookingResult<AppointmentDto>.Ok(ToDto(appointment, nowUtc, isAdmin));
+        }, cancellationToken);
     }
 
     public async Task<BookingResult<AppointmentDto>> RescheduleAsync(
@@ -343,6 +402,15 @@ public sealed class AppointmentService
         }
 
         var targetServiceId = command.ServiceId ?? appointment.ServiceId;
+        var isPaid = appointment.PaymentOrder?.HasApprovedPayment == true;
+
+        // Una cita ya pagada conserva el servicio y el importe cobrado: solo cambia de fecha y hora.
+        if (isPaid && targetServiceId != appointment.ServiceId)
+        {
+            return BookingResult<AppointmentDto>.Fail(
+                BookingError.Validation,
+                "No puedes cambiar el servicio de una cita ya pagada. Solo puedes cambiar la fecha y la hora.");
+        }
 
         return await _repository.WithExclusiveBookingLockAsync(async lockToken =>
         {
@@ -355,7 +423,8 @@ public sealed class AppointmentService
             }
 
             var newEndUtc = newStartUtc.AddMinutes(BookingRules.AppointmentDurationMinutes);
-            var occupied = await GetOccupiedForDateAsync(date, appointment.Id, lockToken);
+            var lockNowUtc = NowUtc;
+            var occupied = await GetOccupiedForDateAsync(date, appointment.Id, lockNowUtc, lockToken);
 
             if (HasOverlap(occupied, newStartUtc, newEndUtc))
             {
@@ -364,17 +433,23 @@ public sealed class AppointmentService
                     "La nueva franja ya no está disponible. Elige otra hora.");
             }
 
-            var service = services[0];
-            appointment.ServiceId = service.Id;
-            appointment.ServiceName = service.Name;
-            appointment.ServicePrice = service.Price;
+            if (!isPaid)
+            {
+                // Citas sin pago aprobado (antiguas o semilla sin orden): el precio se actualiza
+                // al vigente del servicio, como antes de incorporar el pago en línea.
+                var service = services[0];
+                appointment.ServiceId = service.Id;
+                appointment.ServiceName = service.Name;
+                appointment.ServicePrice = service.Price;
+            }
+
             appointment.StartUtc = newStartUtc;
             appointment.EndUtc = newEndUtc;
             appointment.Status = AppointmentStatus.Programada;
 
             await _repository.SaveChangesAsync(lockToken);
 
-            return BookingResult<AppointmentDto>.Ok(ToDto(appointment, NowUtc, isAdmin));
+            return BookingResult<AppointmentDto>.Ok(ToDto(appointment, lockNowUtc, isAdmin));
         }, cancellationToken);
     }
 
@@ -449,12 +524,18 @@ public sealed class AppointmentService
     private async Task<IReadOnlyList<Appointment>> GetOccupiedForDateAsync(
         DateOnly date,
         int? excludeAppointmentId,
+        DateTime nowUtc,
         CancellationToken cancellationToken)
     {
         var dayStartUtc = ToUtc(date, new TimeOnly(0, 0));
         var dayEndUtc = ToUtc(date.AddDays(1), new TimeOnly(0, 0));
 
-        return await _repository.GetOccupiedForRangeAsync(dayStartUtc, dayEndUtc, excludeAppointmentId, cancellationToken);
+        return await _repository.GetOccupiedForRangeAsync(
+            dayStartUtc,
+            dayEndUtc,
+            nowUtc,
+            excludeAppointmentId,
+            cancellationToken);
     }
 
     private static bool HasOverlap(IReadOnlyList<Appointment> occupied, DateTime startUtc, DateTime endUtc)
@@ -466,6 +547,11 @@ public sealed class AppointmentService
     {
         var canModify = appointment.Status == AppointmentStatus.Programada &&
                         (isAdmin || BookingRules.MeetsClientNotice(appointment.StartUtc, nowUtc));
+        var order = appointment.PaymentOrder;
+        var canPay = appointment.Status == AppointmentStatus.PendientePago &&
+                     order is not null &&
+                     order.Status == PaymentStatus.Pendiente &&
+                     nowUtc < order.ExpiresAtUtc;
 
         // SQL Server datetime2 no conserva DateTimeKind: se marca UTC explícitamente para que
         // el JSON salga con sufijo Z y el navegador no lo interprete como hora local.
@@ -480,7 +566,12 @@ public sealed class AppointmentService
             appointment.Notes,
             DateTime.SpecifyKind(appointment.CreatedAtUtc, DateTimeKind.Utc),
             canModify,
-            canModify);
+            canModify,
+            order?.Reference,
+            order?.Status.ToString(),
+            canPay ? order?.CheckoutUrl : null,
+            order is null ? null : DateTime.SpecifyKind(order.ExpiresAtUtc, DateTimeKind.Utc),
+            order?.RefundedAmount ?? 0m);
     }
 
     private static List<int> NormalizeServiceIds(IReadOnlyList<int>? serviceIds)

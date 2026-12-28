@@ -3,6 +3,7 @@ using FisioMarca.Application.Accounts;
 using FisioMarca.Application.Admin;
 using FisioMarca.Application.Bookings;
 using FisioMarca.Application.Catalog;
+using FisioMarca.Application.Payments;
 using FisioMarca.Infrastructure;
 using FisioMarca.Infrastructure.Identity;
 using FisioMarca.Infrastructure.Persistence;
@@ -20,11 +21,12 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 // Infraestructura: DbContext (SQL Server), Identity, JWT, refresh tokens y correo.
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
 
 // Casos de uso de la capa Application.
 builder.Services.AddScoped<CatalogService>();
 builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<PaymentService>();
 builder.Services.AddScoped<AppointmentService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<AdminCatalogService>();

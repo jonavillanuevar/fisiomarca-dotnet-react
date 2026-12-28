@@ -49,7 +49,9 @@ public sealed class ApiFixture : IAsyncLifetime
     /// host porque Program lee algunas claves (cadena de conexión, JWT) al registrar servicios,
     /// antes de que WebApplicationFactory aplique ConfigureAppConfiguration.
     /// </summary>
-    public WebApplicationFactory<Program> CreateFactory(IDictionary<string, string?>? overrides = null)
+    public WebApplicationFactory<Program> CreateFactory(
+        IDictionary<string, string?>? overrides = null,
+        string environment = "Development")
     {
         var settings = new Dictionary<string, string?>
         {
@@ -80,7 +82,7 @@ public sealed class ApiFixture : IAsyncLifetime
         {
             var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             {
-                builder.UseEnvironment("Development");
+                builder.UseEnvironment(environment);
 
                 builder.ConfigureAppConfiguration((_, configuration) =>
                 {

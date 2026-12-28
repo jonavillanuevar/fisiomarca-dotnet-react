@@ -13,10 +13,14 @@ public interface IAppointmentRepository
 
     Task<Holiday?> GetHolidayAsync(DateOnly date, CancellationToken cancellationToken);
 
-    /// <summary>Citas no canceladas que solapan el rango indicado (opcionalmente excluyendo una cita).</summary>
+    /// <summary>
+    /// Citas confirmadas (Programada/Atendida) o retenciones PendientePago vigentes a la hora
+    /// indicada que solapan el rango (opcionalmente excluyendo una cita).
+    /// </summary>
     Task<IReadOnlyList<Appointment>> GetOccupiedForRangeAsync(
         DateTime startUtc,
         DateTime endUtc,
+        DateTime nowUtc,
         int? excludeAppointmentId,
         CancellationToken cancellationToken);
 

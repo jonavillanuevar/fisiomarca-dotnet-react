@@ -4,9 +4,11 @@ using FisioMarca.Application.Accounts;
 using FisioMarca.Application.Admin;
 using FisioMarca.Application.Bookings;
 using FisioMarca.Application.Catalog;
+using FisioMarca.Application.Payments;
 using FisioMarca.Domain;
 using FisioMarca.Infrastructure.Email;
 using FisioMarca.Infrastructure.Identity;
+using FisioMarca.Infrastructure.Payments;
 using FisioMarca.Infrastructure.Persistence;
 using FisioMarca.Infrastructure.Reports;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -14,6 +16,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
@@ -27,7 +30,8 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IHostEnvironment environment)
     {
         var connectionString = configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException(
@@ -44,8 +48,10 @@ public static class DependencyInjection
         services.AddScoped<IAdminAppointmentRepository, AdminAppointmentRepository>();
         services.AddScoped<IAdminClientRepository, AdminClientRepository>();
         services.AddScoped<IAdminReportExporter, AdminReportExporter>();
+        services.AddScoped<IPaymentOrderRepository, PaymentOrderRepository>();
 
         AddAuthOptions(services, configuration);
+        AddPayments(services, configuration, environment);
         AddIdentityAndJwt(services, configuration);
 
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
@@ -82,6 +88,105 @@ public static class DependencyInjection
             TimeZoneId = string.IsNullOrWhiteSpace(timeZoneId) ? "America/Lima" : timeZoneId
         });
     }
+
+    /// <summary>
+    /// Elige el proveedor de pagos según Payments:Provider (Fake en desarrollo/tests,
+    /// MercadoPago con credenciales en .env/user-secrets en real). El Fake se rechaza en
+    /// Production salvo que se habilite explícitamente para una demo local sin internet.
+    /// </summary>
+    private static void AddPayments(
+        IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment environment)
+    {
+        var configuredProvider = configuration["Payments:Provider"];
+        var provider = string.IsNullOrWhiteSpace(configuredProvider)
+            ? (environment.IsDevelopment() ? PaymentGatewayNames.Fake : PaymentGatewayNames.MercadoPago)
+            : configuredProvider.Trim();
+        var isFake = provider.Equals(PaymentGatewayNames.Fake, StringComparison.OrdinalIgnoreCase);
+        var isMercadoPago = provider.Equals(PaymentGatewayNames.MercadoPago, StringComparison.OrdinalIgnoreCase);
+        if (!isFake && !isMercadoPago)
+        {
+            throw new InvalidOperationException(
+                "Payments:Provider no es válido. Usa 'Fake' (desarrollo/tests) o 'MercadoPago' (real).");
+        }
+
+        var allowFakeInProduction =
+            bool.TryParse(configuration["Payments:AllowFakeInProduction"], out var allow) && allow;
+        if (environment.IsProduction() && isFake && !allowFakeInProduction)
+        {
+            throw new InvalidOperationException(
+                "El proveedor de pagos Fake no está permitido en Production. " +
+                "Configura Payments:Provider=MercadoPago con credenciales reales.");
+        }
+
+        var accessToken = FirstNonEmpty(
+            configuration["Payments:MercadoPago:AccessToken"],
+            configuration["MERCADOPAGO_ACCESS_TOKEN"]) ?? string.Empty;
+        var webhookSecret = FirstNonEmpty(
+            configuration["Payments:MercadoPago:WebhookSecret"],
+            configuration["MERCADOPAGO_WEBHOOK_SECRET"],
+            configuration["Payments:WebhookSecret"]) ?? string.Empty;
+        var baseUrl = FirstNonEmpty(
+            configuration["Payments:MercadoPago:BaseUrl"],
+            configuration["MERCADOPAGO_BASE_URL"]) ?? "https://api.mercadopago.com";
+
+        if (isMercadoPago && (string.IsNullOrWhiteSpace(accessToken) || string.IsNullOrWhiteSpace(webhookSecret)))
+        {
+            throw new InvalidOperationException(
+                "Para usar Mercado Pago configura el Access Token y el secreto del webhook en " +
+                "Payments:MercadoPago:AccessToken y Payments:MercadoPago:WebhookSecret " +
+                "(o las variables MERCADOPAGO_ACCESS_TOKEN y MERCADOPAGO_WEBHOOK_SECRET).");
+        }
+
+        var mercadoPagoOptions = new MercadoPagoOptions
+        {
+            AccessToken = accessToken,
+            WebhookSecret = webhookSecret,
+            BaseUrl = baseUrl.TrimEnd('/')
+        };
+        services.AddSingleton(mercadoPagoOptions);
+        services.AddSingleton<IPaymentWebhookVerifier>(new MercadoPagoWebhookVerifier(mercadoPagoOptions));
+
+        if (isFake)
+        {
+            services.AddSingleton<FakePaymentGateway>();
+            services.AddSingleton<IPaymentGateway>(sp => sp.GetRequiredService<FakePaymentGateway>());
+            services.AddSingleton<IPaymentSimulator>(sp => sp.GetRequiredService<FakePaymentGateway>());
+        }
+        else
+        {
+            services.AddHttpClient<MercadoPagoPaymentGateway>(client =>
+            {
+                client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
+                client.Timeout = TimeSpan.FromSeconds(15);
+            });
+            services.AddTransient<IPaymentGateway>(sp => sp.GetRequiredService<MercadoPagoPaymentGateway>());
+        }
+
+        var frontendUrl = FirstNonEmpty(
+            configuration["Payments:FrontendUrl"],
+            configuration["App:FrontendUrl"]) ?? "http://localhost:5173";
+        var holdMinutes = int.TryParse(configuration["Payments:HoldMinutes"], out var hold) && hold is >= 1 and <= 120
+            ? hold
+            : PaymentRules.HoldMinutes;
+        var checkInterval = int.TryParse(configuration["Payments:ExpirationCheckIntervalSeconds"], out var seconds) &&
+                            seconds is >= 5 and <= 300
+            ? seconds
+            : 30;
+
+        services.AddSingleton(new PaymentOptions
+        {
+            Provider = isFake ? PaymentGatewayNames.Fake : PaymentGatewayNames.MercadoPago,
+            HoldMinutes = holdMinutes,
+            FrontendUrl = frontendUrl.TrimEnd('/'),
+            ExpirationCheckIntervalSeconds = checkInterval
+        });
+        services.AddHostedService<PaymentExpirationWorker>();
+    }
+
+    private static string? FirstNonEmpty(params string?[] values) =>
+        values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))?.Trim();
 
     private static void AddIdentityAndJwt(IServiceCollection services, IConfiguration configuration)
     {

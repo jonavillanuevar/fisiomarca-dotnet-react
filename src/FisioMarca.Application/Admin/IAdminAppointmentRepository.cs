@@ -24,7 +24,11 @@ public sealed record AdminAppointmentRecord(
     DateTime EndUtc,
     AppointmentStatus Status,
     string? Notes,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    string? PaymentReference,
+    PaymentStatus? PaymentStatus,
+    decimal PaymentAmount,
+    decimal RefundedAmount);
 
 public interface IAdminAppointmentRepository
 {

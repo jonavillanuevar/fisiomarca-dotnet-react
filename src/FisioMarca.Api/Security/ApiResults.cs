@@ -27,6 +27,7 @@ public static class ApiResults
             BookingError.Unauthorized => new UnauthorizedObjectResult(body),
             BookingError.NotFound => new NotFoundObjectResult(body),
             BookingError.Conflict => new ConflictObjectResult(body),
+            BookingError.Payment => new ObjectResult(body) { StatusCode = StatusCodes.Status502BadGateway },
             _ => new BadRequestObjectResult(body)
         };
     }

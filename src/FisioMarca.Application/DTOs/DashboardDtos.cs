@@ -29,7 +29,8 @@ public sealed record DashboardSummaryDto(
     int Attended,
     int Cancelled,
     decimal CancellationRate,
-    decimal Revenue);
+    decimal Revenue,
+    decimal Collected);
 
 /// <summary>Conteo de citas de un día por estado.</summary>
 public sealed record DashboardDayDto(

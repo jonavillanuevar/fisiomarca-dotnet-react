@@ -17,7 +17,10 @@ public sealed record AdminAppointmentDto(
     DateTime CreatedAtUtc,
     bool CanCancel,
     bool CanReschedule,
-    bool CanAttend);
+    bool CanAttend,
+    string? PaymentReference,
+    string? PaymentStatus,
+    decimal RefundedAmount);
 
 public sealed record AdminAppointmentListDto(
     string From,
@@ -52,4 +55,5 @@ public sealed record AdminAppointmentsExport(
     int Cancelled,
     string CancellationRate,
     string Revenue,
+    string Collected,
     IReadOnlyList<AdminAppointmentExportRow> Rows);

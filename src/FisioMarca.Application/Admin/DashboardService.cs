@@ -8,8 +8,9 @@ namespace FisioMarca.Application.Admin;
 
 /// <summary>
 /// Caso de uso del dashboard de administración: indicadores por rango (en hora de Lima),
-/// Ingresos (S/) de citas Atendida, reservas por día, top de servicios, próximas 24 horas
-/// y calendario mensual. Todas las fechas de entrada/salida son yyyy-MM-dd en Lima.
+/// Ingresos (S/) de citas Atendida, Cobrado (S/) de pagos aprobados netos de devoluciones,
+/// reservas por día, top de servicios, próximas 24 horas y calendario mensual.
+/// Todas las fechas de entrada/salida son yyyy-MM-dd en Lima.
 /// </summary>
 public sealed class DashboardService
 {
@@ -158,8 +159,22 @@ public sealed class DashboardService
             .Where(appointment => appointment.Status == AppointmentStatus.Atendida)
             .Sum(appointment => appointment.ServicePrice);
 
-        return new DashboardSummaryDto(total, scheduled, attended, cancelled, cancellationRate, revenue);
+        // Cobrado: dinero neto de pagos aprobados en el rango (aprobado menos devoluciones).
+        // Se cuenta una vez por orden para no duplicar reservas de varios servicios.
+        var collected = appointments
+            .Where(appointment => appointment.PaymentOrder is not null &&
+                                  appointment.PaymentOrder.HasApprovedPayment)
+            .Select(appointment => appointment.PaymentOrder!)
+            .GroupBy(OrderKey)
+            .Sum(group => Math.Max(0m, group.First().Amount - group.First().RefundedAmount));
+
+        return new DashboardSummaryDto(total, scheduled, attended, cancelled, cancellationRate, revenue, collected);
     }
+
+    private static string OrderKey(PaymentOrder order) =>
+        order.Id > 0
+            ? $"id:{order.Id}"
+            : $"ref:{order.Reference}:{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(order)}";
 
     private List<DashboardTopServiceDto> BuildTopServices(IReadOnlyList<Appointment> appointments)
     {

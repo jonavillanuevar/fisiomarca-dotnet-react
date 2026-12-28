@@ -21,6 +21,10 @@ public class FisioMarcaDbContext : IdentityDbContext<AppUser>
 
     public DbSet<Holiday> Holidays => Set<Holiday>();
 
+    public DbSet<PaymentOrder> PaymentOrders => Set<PaymentOrder>();
+
+    public DbSet<PaymentRefund> PaymentRefunds => Set<PaymentRefund>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

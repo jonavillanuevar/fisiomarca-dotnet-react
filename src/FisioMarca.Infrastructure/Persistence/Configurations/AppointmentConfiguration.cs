@@ -41,7 +41,13 @@ public sealed class AppointmentConfiguration : IEntityTypeConfiguration<Appointm
             .HasForeignKey(appointment => appointment.ServiceId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne(appointment => appointment.PaymentOrder)
+            .WithMany(order => order.Appointments)
+            .HasForeignKey(appointment => appointment.PaymentOrderId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         builder.HasIndex(appointment => appointment.UserId);
+        builder.HasIndex(appointment => appointment.PaymentOrderId);
         builder.HasIndex(appointment => appointment.ServiceId);
         builder.HasIndex(appointment => appointment.StartUtc);
         builder.HasIndex(appointment => new { appointment.StartUtc, appointment.EndUtc });

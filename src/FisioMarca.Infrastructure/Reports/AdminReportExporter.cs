@@ -68,8 +68,13 @@ public sealed class AdminReportExporter : IAdminReportExporter
                     {
                         row.Spacing(6);
                         SummaryBox(row.RelativeItem(), "Ingresos (S/)", data.Revenue, highlight: true);
+                        SummaryBox(row.RelativeItem(), "Cobrado (S/)", data.Collected, highlight: true);
                         SummaryBox(row.RelativeItem(), "Citas totales", data.Total.ToString());
                         SummaryBox(row.RelativeItem(), "Atendidas", data.Attended.ToString());
+                    });
+                    column.Item().Row(row =>
+                    {
+                        row.Spacing(6);
                         SummaryBox(row.RelativeItem(), "Programadas", data.Scheduled.ToString());
                         SummaryBox(row.RelativeItem(), "Canceladas", data.Cancelled.ToString());
                         SummaryBox(row.RelativeItem(), "Tasa cancelación", data.CancellationRate);
@@ -153,10 +158,11 @@ public sealed class AdminReportExporter : IAdminReportExporter
         sheet.Cell(3, 1).Value = $"Del {data.From} al {data.To} (hora de Lima) · Generado: {data.GeneratedAt}";
         sheet.Cell(4, 1).Value = data.FiltersSummary;
 
-        var summaryHeaders = new[] { "Ingresos (S/)", "Citas totales", "Atendidas", "Programadas", "Canceladas", "Tasa cancelación" };
+        var summaryHeaders = new[] { "Ingresos (S/)", "Cobrado (S/)", "Citas totales", "Atendidas", "Programadas", "Canceladas", "Tasa cancelación" };
         var summaryValues = new XLCellValue[]
         {
             data.Revenue,
+            data.Collected,
             data.Total,
             data.Attended,
             data.Scheduled,

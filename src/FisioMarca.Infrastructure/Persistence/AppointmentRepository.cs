@@ -55,13 +55,21 @@ public sealed class AppointmentRepository : IAppointmentRepository
     public async Task<IReadOnlyList<Appointment>> GetOccupiedForRangeAsync(
         DateTime startUtc,
         DateTime endUtc,
+        DateTime nowUtc,
         int? excludeAppointmentId,
         CancellationToken cancellationToken)
     {
+        // Una cita ocupa la franja si está confirmada (Programada/Atendida) o si es una
+        // retención PendientePago cuya orden sigue Pendiente y aún no vence.
         var query = _dbContext.Appointments
             .AsNoTracking()
             .Where(appointment =>
-                appointment.Status != AppointmentStatus.Cancelada &&
+                (appointment.Status == AppointmentStatus.Programada ||
+                 appointment.Status == AppointmentStatus.Atendida ||
+                 (appointment.Status == AppointmentStatus.PendientePago &&
+                  appointment.PaymentOrder != null &&
+                  appointment.PaymentOrder.Status == PaymentStatus.Pendiente &&
+                  appointment.PaymentOrder.ExpiresAtUtc > nowUtc)) &&
                 appointment.StartUtc < endUtc &&
                 appointment.EndUtc > startUtc);
 
@@ -77,6 +85,7 @@ public sealed class AppointmentRepository : IAppointmentRepository
     {
         return await _dbContext.Appointments
             .AsNoTracking()
+            .Include(appointment => appointment.PaymentOrder)
             .Where(appointment => appointment.UserId == userId)
             .OrderByDescending(appointment => appointment.StartUtc)
             .ToListAsync(cancellationToken);
@@ -85,6 +94,10 @@ public sealed class AppointmentRepository : IAppointmentRepository
     public async Task<Appointment?> GetByIdAsync(int appointmentId, CancellationToken cancellationToken)
     {
         return await _dbContext.Appointments
+            .Include(appointment => appointment.PaymentOrder)
+                .ThenInclude(order => order!.Appointments)
+            .Include(appointment => appointment.PaymentOrder)
+                .ThenInclude(order => order!.Refunds)
             .FirstOrDefaultAsync(appointment => appointment.Id == appointmentId, cancellationToken);
     }
 

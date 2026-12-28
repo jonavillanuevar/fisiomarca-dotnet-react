@@ -31,5 +31,12 @@ public class Appointment
 
     public DateTime CreatedAtUtc { get; set; }
 
+    /// <summary>Orden de pago que cobró esta cita (null en citas antiguas o insertadas sin pago).</summary>
+    public int? PaymentOrderId { get; set; }
+
+    public PaymentOrder? PaymentOrder { get; set; }
+
     public bool IsFinal => Status is AppointmentStatus.Atendida or AppointmentStatus.Cancelada;
+
+    public bool IsHold => Status == AppointmentStatus.PendientePago;
 }

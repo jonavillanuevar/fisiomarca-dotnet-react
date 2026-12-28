@@ -1,4 +1,5 @@
 using FisioMarca.Application.Admin;
+using FisioMarca.Domain;
 using FisioMarca.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -60,7 +61,11 @@ public sealed class AdminAppointmentRepository : IAdminAppointmentRepository
                 item.appointment.EndUtc,
                 item.appointment.Status,
                 item.appointment.Notes,
-                item.appointment.CreatedAtUtc))
+                item.appointment.CreatedAtUtc,
+                item.appointment.PaymentOrder != null ? item.appointment.PaymentOrder.Reference : null,
+                item.appointment.PaymentOrder != null ? item.appointment.PaymentOrder.Status : (PaymentStatus?)null,
+                item.appointment.PaymentOrder != null ? item.appointment.PaymentOrder.Amount : 0m,
+                item.appointment.PaymentOrder != null ? item.appointment.PaymentOrder.RefundedAmount : 0m))
             .ToListAsync(cancellationToken);
     }
 

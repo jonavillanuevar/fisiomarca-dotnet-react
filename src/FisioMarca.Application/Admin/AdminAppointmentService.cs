@@ -103,6 +103,17 @@ public sealed class AdminAppointmentService
         var revenue = appointments
             .Where(item => item.Status == nameof(AppointmentStatus.Atendida))
             .Sum(item => item.ServicePrice);
+        // "Cobrado" suma el dinero neto de órdenes con pago aprobado, una sola vez por orden
+        // para no duplicar reservas de varios servicios. Ingresos (S/) sigue basado en Atendida.
+        var collected = records
+            .Where(record => record.PaymentReference is not null &&
+                             record.PaymentStatus is PaymentStatus.Aprobado or PaymentStatus.ReembolsoParcial)
+            .GroupBy(record => record.PaymentReference!)
+            .Sum(group =>
+            {
+                var first = group.First();
+                return Math.Max(0m, first.PaymentAmount - first.RefundedAmount);
+            });
 
         var rows = appointments
             .Select(item => new AdminAppointmentExportRow(
@@ -133,6 +144,7 @@ public sealed class AdminAppointmentService
             cancelled,
             FormatPercent(rate),
             FormatSoles(revenue),
+            FormatSoles(collected),
             rows));
     }
 
@@ -183,7 +195,7 @@ public sealed class AdminAppointmentService
             {
                 return BookingResult<ResolvedQuery>.Fail(
                     BookingError.Validation,
-                    "El estado debe ser Programada, Atendida o Cancelada.");
+                    "El estado debe ser Programada, Atendida, Cancelada o PendientePago.");
             }
 
             parsedStatus = statusValue;
@@ -228,6 +240,7 @@ public sealed class AdminAppointmentService
     {
         var startUtc = DateTime.SpecifyKind(record.StartUtc, DateTimeKind.Utc);
         var isScheduled = record.Status == AppointmentStatus.Programada;
+        var isPendingPayment = record.Status == AppointmentStatus.PendientePago;
 
         return new AdminAppointmentDto(
             record.Id,
@@ -243,9 +256,12 @@ public sealed class AdminAppointmentService
             record.Status.ToString(),
             record.Notes,
             DateTime.SpecifyKind(record.CreatedAtUtc, DateTimeKind.Utc),
-            CanCancel: isScheduled,
+            CanCancel: isScheduled || isPendingPayment,
             CanReschedule: isScheduled,
-            CanAttend: isScheduled && startUtc <= nowUtc);
+            CanAttend: isScheduled && startUtc <= nowUtc,
+            PaymentReference: record.PaymentReference,
+            PaymentStatus: record.PaymentStatus?.ToString(),
+            RefundedAmount: record.RefundedAmount);
     }
 
     private string BuildFiltersSummary(

@@ -60,7 +60,7 @@ public class AppointmentEndpointsTests
     }
 
     [Fact]
-    public async Task CreateBooking_SingleService_CreatesProgramadaAndBlocksSlot()
+    public async Task CreateBooking_SingleService_StartsPendingPaymentHold_ThenApprovalConfirmsAppointment()
     {
         using var client = CreateClient();
         var session = await RegisterAsync(client);
@@ -81,26 +81,90 @@ public class AppointmentEndpointsTests
         var booking = await response.Content.ReadFromJsonAsync<BookingResultDto>(JsonOptions);
         Assert.NotNull(booking);
         var appointment = Assert.Single(booking.Appointments);
-        Assert.Equal("Programada", appointment.Status);
+        Assert.Equal("PendientePago", appointment.Status);
+        Assert.Equal("Pendiente", appointment.PaymentStatus);
         Assert.Equal("Cervicalgia", appointment.ServiceName);
         Assert.Equal(price, appointment.ServicePrice);
         Assert.Equal(new DateTime(2027, 1, 12, 12, 0, 0, DateTimeKind.Utc), appointment.StartUtc);
         Assert.Equal(new DateTime(2027, 1, 12, 12, 45, 0, DateTimeKind.Utc), appointment.EndUtc);
         Assert.Equal("Primera sesión", appointment.Notes);
-        Assert.True(appointment.CanCancel);
-        Assert.True(appointment.CanReschedule);
+        Assert.False(appointment.CanCancel);
+        Assert.False(appointment.CanReschedule);
+
+        var payment = Assert.IsType<PaymentCheckoutDto>(booking.Payment);
+        Assert.Equal("Pendiente", payment.Status);
+        Assert.Equal("Fake", payment.Provider);
+        Assert.Equal(price, payment.Amount);
+        Assert.Equal($"http://localhost:5173/pago/{payment.Reference}", payment.CheckoutUrl);
+        Assert.Equal(DateTimeKind.Utc, payment.ExpiresAtUtc.Kind);
+        Assert.True(payment.ExpiresAtUtc > DateTime.UtcNow.AddMinutes(14));
+
+        // Mientras no se pague, la franja queda retenida (retención de 15 minutos).
+        var duringHold = await GetAvailabilityAsync(client, "2027-01-12", [cervicalgia]);
+        Assert.Equal("occupied", Slot(duringHold, "07:00").State);
+        Assert.Equal("occupied", Slot(duringHold, "07:30").State);
+        Assert.Equal("available", Slot(duringHold, "08:00").State);
+
+        var held = Assert.Single(await GetMyAppointmentsAsync(client, session.Auth.AccessToken), item => item.Id == appointment.Id);
+        Assert.Equal("PendientePago", held.Status);
+        Assert.Equal(payment.Reference, held.PaymentReference);
+
+        // El estado es visible para su dueño; otro cliente recibe 404.
+        var status = await GetPaymentAsync(client, session.Auth.AccessToken, payment.Reference);
+        Assert.Equal("Pendiente", status.Status);
+        Assert.True(status.CanSimulate);
+        Assert.Single(status.Appointments);
+
+        using var otherClient = CreateClient();
+        var otherSession = await RegisterAsync(otherClient);
+        var foreignStatus = await otherClient.SendAsync(Request(
+            HttpMethod.Get,
+            $"/api/payments/{payment.Reference}",
+            accessToken: otherSession.Auth.AccessToken));
+        Assert.Equal(HttpStatusCode.NotFound, foreignStatus.StatusCode);
+
+        // Con el proveedor Fake se simula la aprobación del checkout; la cita queda Programada.
+        var approved = await PayAsync(client, session.Auth.AccessToken, payment.Reference);
+        Assert.Equal("Aprobado", approved.Status);
+        Assert.Equal(price, approved.NetPaidAmount);
+        Assert.Null(approved.CheckoutUrl);
+        Assert.All(approved.Appointments, item => Assert.Equal("Programada", item.Status));
 
         var after = await GetAvailabilityAsync(client, "2027-01-12", [cervicalgia]);
         Assert.Equal("occupied", Slot(after, "07:00").State);
-        Assert.Equal("occupied", Slot(after, "07:30").State);
         Assert.Equal("available", Slot(after, "08:00").State);
 
         var mine = await GetMyAppointmentsAsync(client, session.Auth.AccessToken);
         var listed = Assert.Single(mine, item => item.Id == appointment.Id);
         Assert.Equal("Programada", listed.Status);
+        Assert.Equal("Aprobado", listed.PaymentStatus);
+        Assert.True(listed.CanCancel);
+        Assert.True(listed.CanReschedule);
         // Leída desde SQL Server debe seguir siendo UTC para que el frontend la convierta a hora de Lima.
         Assert.Equal(DateTimeKind.Utc, listed.StartUtc.Kind);
         Assert.Equal(new DateTime(2027, 1, 12, 12, 0, 0, DateTimeKind.Utc), listed.StartUtc);
+    }
+
+    [Fact]
+    public async Task CreateBooking_WithRejectedSimulation_ReleasesHoldAndFreesSlot()
+    {
+        using var client = CreateClient();
+        var session = await RegisterAsync(client);
+        var serviceId = ServiceId(await GetServicesAsync(client), "Cervicalgia");
+
+        var created = await CreateBookingAsync(client, session.Auth.AccessToken, [serviceId], "2027-01-20", "08:00");
+        var payment = created.Payment!;
+        var beforeRejection = await GetAvailabilityAsync(client, "2027-01-20", [serviceId]);
+        Assert.Equal("occupied", Slot(beforeRejection, "08:00").State);
+
+        var rejected = await PayAsync(client, session.Auth.AccessToken, payment.Reference, "rejected");
+
+        Assert.Equal("Rechazado", rejected.Status);
+        Assert.Equal("rejected_by_issuer", rejected.StatusDetail);
+        Assert.Equal(0m, rejected.NetPaidAmount);
+        Assert.All(rejected.Appointments, item => Assert.Equal("Cancelada", item.Status));
+        var afterRejection = await GetAvailabilityAsync(client, "2027-01-20", [serviceId]);
+        Assert.Equal("available", Slot(afterRejection, "08:00").State);
     }
 
     [Fact]
@@ -136,9 +200,12 @@ public class AppointmentEndpointsTests
             ],
             booking.Appointments.Select(item => item.StartUtc));
         Assert.All(booking.Appointments, item => Assert.Equal(45, (item.EndUtc - item.StartUtc).TotalMinutes));
-        Assert.All(booking.Appointments, item => Assert.Equal("Programada", item.Status));
+        Assert.All(booking.Appointments, item => Assert.Equal("PendientePago", item.Status));
+        Assert.NotNull(booking.Payment);
+        Assert.Equal(booking.TotalPrice, booking.Payment.Amount);
+        Assert.All(booking.Appointments, item => Assert.Equal(booking.Payment.Reference, item.PaymentReference));
 
-        // Misma franja ocupada -> 409 y no se crea nada nuevo.
+        // Misma franja ocupada (retenida por la orden pendiente) -> 409 y no se crea nada nuevo.
         var conflict = await client.SendAsync(Request(
             HttpMethod.Post,
             "/api/appointments",
@@ -154,8 +221,15 @@ public class AppointmentEndpointsTests
             session.Auth.AccessToken));
         Assert.Equal(HttpStatusCode.Conflict, noSpace.StatusCode);
 
+        var approved = await PayAsync(client, session.Auth.AccessToken, booking.Payment!.Reference);
+        Assert.Equal("Aprobado", approved.Status);
+        Assert.Equal(booking.TotalPrice, approved.NetPaidAmount);
+        Assert.All(approved.Appointments, item => Assert.Equal("Programada", item.Status));
+
         var mine = await GetMyAppointmentsAsync(client, session.Auth.AccessToken);
         Assert.Equal(3, mine.Count(item => item.StartUtc.Date == new DateTime(2027, 1, 13)));
+        Assert.All(mine.Where(item => item.StartUtc.Date == new DateTime(2027, 1, 13)),
+            item => Assert.Equal("Programada", item.Status));
     }
 
     [Fact]
@@ -252,13 +326,16 @@ public class AppointmentEndpointsTests
     }
 
     [Fact]
-    public async Task Cancel_WithMoreThan24Hours_CancelsFreesSlot_AndFinalStateRejectsFurtherChanges()
+    public async Task Cancel_PaidWithMoreThan24Hours_CancelsFreesSlotAndRefundsAutomatically()
     {
         using var client = CreateClient();
         var session = await RegisterAsync(client);
         var serviceId = ServiceId(await GetServicesAsync(client), "Lumbalgia");
         var created = await CreateBookingAsync(client, session.Auth.AccessToken, [serviceId], "2027-01-14", "09:00");
         var appointmentId = created.Appointments[0].Id;
+        var paymentReference = created.Payment!.Reference;
+        var approved = await PayAsync(client, session.Auth.AccessToken, paymentReference);
+        Assert.Equal("Aprobado", approved.Status);
 
         var cancel = await client.SendAsync(Request(
             HttpMethod.Post,
@@ -267,6 +344,17 @@ public class AppointmentEndpointsTests
         Assert.Equal(HttpStatusCode.OK, cancel.StatusCode);
         var cancelled = await cancel.Content.ReadFromJsonAsync<AppointmentDto>(JsonOptions);
         Assert.Equal("Cancelada", cancelled!.Status);
+
+        // Cancelar con 24 h o más de anticipación devuelve el dinero automáticamente.
+        var refunded = await GetPaymentAsync(client, session.Auth.AccessToken, paymentReference);
+        Assert.Equal("Reembolsado", refunded.Status);
+        Assert.Equal(created.TotalPrice, refunded.RefundedAmount);
+        Assert.Equal(0m, refunded.NetPaidAmount);
+        var refund = Assert.Single(refunded.Refunds);
+        Assert.Equal(PaymentRules.ClientCancellationReason, refund.Reason);
+        Assert.Equal(appointmentId, refund.AppointmentId);
+        Assert.Equal(created.TotalPrice, refund.Amount);
+        Assert.NotNull(refund.ProviderRefundId);
 
         var availability = await GetAvailabilityAsync(client, "2027-01-14", [serviceId]);
         Assert.Equal("available", Slot(availability, "09:00").State);
@@ -286,20 +374,23 @@ public class AppointmentEndpointsTests
     }
 
     [Fact]
-    public async Task Reschedule_UpdatesTimeAndPrice_AndRejectsOccupiedTarget()
+    public async Task Reschedule_PaidAppointment_KeepsPaidPrice_RejectsServiceChange_AndRejectsOccupiedTarget()
     {
         using var client = CreateClient();
-        var otherClient = CreateClient();
+        using var otherClient = CreateClient();
         var session = await RegisterAsync(client);
         var otherSession = await RegisterAsync(otherClient);
         var services = await GetServicesAsync(client);
         var serviceId = ServiceId(services, "Cervicalgia");
+        var otherServiceId = ServiceId(services, "Lumbalgia");
         var originalPrice = services.Single(service => service.Name == "Cervicalgia").Price;
 
         var created = await CreateBookingAsync(client, session.Auth.AccessToken, [serviceId], "2027-01-15", "07:00");
         var appointmentId = created.Appointments[0].Id;
+        var approved = await PayAsync(client, session.Auth.AccessToken, created.Payment!.Reference);
+        Assert.Equal("Aprobado", approved.Status);
 
-        // Cambia el precio vigente del servicio para comprobar que al reprogramar se actualiza.
+        // Cambia el precio vigente del servicio: una cita ya pagada conserva el importe cobrado.
         decimal updatedPrice;
         using (var scope = _fixture.Factory.Services.CreateScope())
         {
@@ -312,6 +403,14 @@ public class AppointmentEndpointsTests
 
         try
         {
+            // No se permite cambiar el servicio de una cita ya pagada.
+            var changeService = await client.SendAsync(Request(
+                HttpMethod.Put,
+                $"/api/appointments/{appointmentId}/reschedule",
+                new { date = "2027-01-15", startTime = "09:00", serviceId = otherServiceId },
+                session.Auth.AccessToken));
+            Assert.Equal(HttpStatusCode.BadRequest, changeService.StatusCode);
+
             var reschedule = await client.SendAsync(Request(
                 HttpMethod.Put,
                 $"/api/appointments/{appointmentId}/reschedule",
@@ -321,7 +420,8 @@ public class AppointmentEndpointsTests
             var moved = await reschedule.Content.ReadFromJsonAsync<AppointmentDto>(JsonOptions);
             Assert.NotNull(moved);
             Assert.Equal("Programada", moved.Status);
-            Assert.Equal(updatedPrice, moved.ServicePrice);
+            Assert.Equal(originalPrice, moved.ServicePrice);
+            Assert.Equal(serviceId, moved.ServiceId);
             Assert.Equal(new DateTime(2027, 1, 15, 14, 0, 0, DateTimeKind.Utc), moved.StartUtc);
 
             // Otra persona reserva las 10:00; reprogramar a esa hora debe fallar con 409.
@@ -336,7 +436,7 @@ public class AppointmentEndpointsTests
             var mine = await GetMyAppointmentsAsync(client, session.Auth.AccessToken);
             var current = mine.Single(item => item.Id == appointmentId);
             Assert.Equal(new DateTime(2027, 1, 15, 14, 0, 0, DateTimeKind.Utc), current.StartUtc);
-            Assert.Equal(updatedPrice, current.ServicePrice);
+            Assert.Equal(originalPrice, current.ServicePrice);
         }
         finally
         {
@@ -359,6 +459,13 @@ public class AppointmentEndpointsTests
 
         var created = await CreateBookingAsync(ownerClient, owner.Auth.AccessToken, [serviceId], "2027-01-15", "14:00");
         var appointmentId = created.Appointments[0].Id;
+        await PayAsync(ownerClient, owner.Auth.AccessToken, created.Payment!.Reference);
+
+        var intruderPayment = await intruderClient.SendAsync(Request(
+            HttpMethod.Get,
+            $"/api/payments/{created.Payment.Reference}",
+            accessToken: intruder.Auth.AccessToken));
+        Assert.Equal(HttpStatusCode.NotFound, intruderPayment.StatusCode);
 
         var cancel = await intruderClient.SendAsync(Request(
             HttpMethod.Post,
@@ -378,7 +485,7 @@ public class AppointmentEndpointsTests
     }
 
     [Fact]
-    public async Task NearTermAppointment_ClientCannotCancelOrReschedule_ButAdminCanCancel()
+    public async Task NearTermAppointment_ClientCanCancelWithoutRefund_ButCannotReschedule_AndAdminCanCancel()
     {
         using var client = CreateClient();
         using var adminClient = CreateClient();
@@ -387,25 +494,30 @@ public class AppointmentEndpointsTests
         var serviceId = ServiceId(await GetServicesAsync(client), "Vendaje neuromuscular");
 
         var nearTermId = await InsertAppointmentAsync(session.Auth.User.Id, serviceId, DateTime.UtcNow.AddHours(10), "Cercana");
+        var adminNearTermId = await InsertAppointmentAsync(session.Auth.User.Id, serviceId, DateTime.UtcNow.AddHours(11), "Cercana admin");
         var pastId = await InsertAppointmentAsync(session.Auth.User.Id, serviceId, DateTime.UtcNow.AddHours(-2), "Pasada");
         var futureId = await InsertAppointmentAsync(session.Auth.User.Id, serviceId, DateTime.UtcNow.AddHours(3), "Futura");
 
+        // Con menos de 24 h el cliente puede cancelar, pero sin devolución (cita antigua sin orden de pago).
         var clientCancel = await client.SendAsync(Request(
             HttpMethod.Post,
             $"/api/appointments/{nearTermId}/cancel",
             accessToken: session.Auth.AccessToken));
-        Assert.Equal(HttpStatusCode.BadRequest, clientCancel.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, clientCancel.StatusCode);
+        var cancelledByClient = await clientCancel.Content.ReadFromJsonAsync<AppointmentDto>(JsonOptions);
+        Assert.Equal("Cancelada", cancelledByClient!.Status);
 
+        // Reprogramar con menos de 24 h sí sigue bloqueado para el cliente.
         var clientReschedule = await client.SendAsync(Request(
             HttpMethod.Put,
-            $"/api/appointments/{nearTermId}/reschedule",
+            $"/api/appointments/{adminNearTermId}/reschedule",
             new { date = "2027-01-15", startTime = "16:00" },
             session.Auth.AccessToken));
         Assert.Equal(HttpStatusCode.BadRequest, clientReschedule.StatusCode);
 
         var adminCancel = await adminClient.SendAsync(Request(
             HttpMethod.Post,
-            $"/api/appointments/{nearTermId}/cancel",
+            $"/api/appointments/{adminNearTermId}/cancel",
             accessToken: admin.Auth.AccessToken));
         Assert.Equal(HttpStatusCode.OK, adminCancel.StatusCode);
 
@@ -496,6 +608,30 @@ public class AppointmentEndpointsTests
         var body = await response.Content.ReadAsStringAsync();
         Assert.True(response.StatusCode == HttpStatusCode.Created, $"Create failed: {(int)response.StatusCode} {body}");
         return Assert.IsType<BookingResultDto>(JsonSerializer.Deserialize<BookingResultDto>(body, JsonOptions));
+    }
+
+    internal static async Task<PaymentStatusDto> PayAsync(
+        HttpClient client,
+        string accessToken,
+        string reference,
+        string outcome = "approved")
+    {
+        var response = await client.SendAsync(Request(
+            HttpMethod.Post,
+            $"/api/payments/{reference}/simulate",
+            new { outcome },
+            accessToken));
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.True(response.StatusCode == HttpStatusCode.OK, $"Simulate failed: {(int)response.StatusCode} {body}");
+        return Assert.IsType<PaymentStatusDto>(JsonSerializer.Deserialize<PaymentStatusDto>(body, JsonOptions));
+    }
+
+    internal static async Task<PaymentStatusDto> GetPaymentAsync(HttpClient client, string accessToken, string reference)
+    {
+        var response = await client.SendAsync(Request(HttpMethod.Get, $"/api/payments/{reference}", accessToken: accessToken));
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.True(response.StatusCode == HttpStatusCode.OK, $"Payment status failed: {(int)response.StatusCode} {body}");
+        return Assert.IsType<PaymentStatusDto>(JsonSerializer.Deserialize<PaymentStatusDto>(body, JsonOptions));
     }
 
     private static async Task<IReadOnlyList<AppointmentDto>> GetMyAppointmentsAsync(HttpClient client, string accessToken)

@@ -181,6 +181,39 @@ public static class DemoDataSeeder
 
         var service = services[sequence % services.Count];
         var client = clients[sequence % clients.Count];
+        var createdAtUtc = DateTime.SpecifyKind(startUtc.AddDays(-2), DateTimeKind.Utc);
+        var reference = $"DEMO-{sequence:D4}-{startUtc:yyyyMMddHHmm}";
+
+        // Cada cita semilla tiene una orden de pago coherente con su estado:
+        // Atendida/Programada => cobrada (Aprobado); Cancelada => cobrada y reembolsada.
+        // El proveedor "Demo" nunca llama a Mercado Pago: las devoluciones son solo locales.
+        var order = new PaymentOrder
+        {
+            Reference = reference,
+            UserId = client.Id,
+            Provider = "Demo",
+            Amount = service.Price,
+            Status = status == AppointmentStatus.Cancelada ? PaymentStatus.Reembolsado : PaymentStatus.Aprobado,
+            ProviderPaymentId = status == AppointmentStatus.Cancelada ? null : $"DEMOPAY-{sequence:D4}",
+            PayerEmail = client.Email,
+            StatusDetail = status == AppointmentStatus.Cancelada ? "refunded" : "accredited",
+            IdempotencyKey = $"demo-{reference}",
+            CreatedAtUtc = createdAtUtc,
+            ExpiresAtUtc = createdAtUtc.AddMinutes(PaymentRules.HoldMinutes),
+            LastSyncedAtUtc = DateTime.SpecifyKind(startUtc, DateTimeKind.Utc),
+            PaidAtUtc = createdAtUtc,
+            RefundedAmount = status == AppointmentStatus.Cancelada ? service.Price : 0m
+        };
+        if (status == AppointmentStatus.Cancelada)
+        {
+            order.Refunds.Add(new PaymentRefund
+            {
+                Amount = service.Price,
+                Reason = PaymentRules.ClientCancellationReason,
+                IdempotencyKey = $"demo-refund-{reference}",
+                CreatedAtUtc = DateTime.SpecifyKind(startUtc.AddDays(-1), DateTimeKind.Utc)
+            });
+        }
 
         created.Add(new Appointment
         {
@@ -192,7 +225,8 @@ public static class DemoDataSeeder
             EndUtc = endUtc,
             Status = status,
             Notes = sequence % 3 == 0 ? "Cita de ejemplo" : null,
-            CreatedAtUtc = DateTime.SpecifyKind(startUtc.AddDays(-2), DateTimeKind.Utc)
+            CreatedAtUtc = createdAtUtc,
+            PaymentOrder = order
         });
         occupied.Add((startUtc, endUtc));
     }

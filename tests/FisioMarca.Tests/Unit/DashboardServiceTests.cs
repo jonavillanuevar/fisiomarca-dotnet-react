@@ -61,6 +61,39 @@ public class DashboardServiceTests
     }
 
     [Fact]
+    public async Task GetDashboard_CollectedSumsApprovedPaymentsNetOfRefunds_OncePerOrder_AndKeepsRevenue()
+    {
+        var repo = new FakeDashboardRepository();
+        // Reserva múltiple (65 + 60) pagada con una sola orden aprobada: Cobrado = 125.
+        var paidOrder = NewOrder(1, "FM-A", 125m, 0m, PaymentStatus.Aprobado);
+        var first = NewAppointment(1, 10, "Cervicalgia", 65m, AppointmentStatus.Programada, new DateTime(2027, 2, 3, 13, 0, 0, DateTimeKind.Utc));
+        var second = NewAppointment(2, 20, "Descarga muscular", 60m, AppointmentStatus.Programada, new DateTime(2027, 2, 3, 13, 45, 0, DateTimeKind.Utc));
+        first.PaymentOrder = paidOrder;
+        second.PaymentOrder = paidOrder;
+        repo.RangeAppointments.AddRange([first, second]);
+
+        // Orden con reembolso parcial: 100 cobrado, 40 devuelto => 60.
+        var partial = NewAppointment(3, 10, "Lumbalgia", 100m, AppointmentStatus.Programada, new DateTime(2027, 2, 4, 13, 0, 0, DateTimeKind.Utc));
+        partial.PaymentOrder = NewOrder(2, "FM-B", 100m, 40m, PaymentStatus.ReembolsoParcial);
+        repo.RangeAppointments.Add(partial);
+
+        // Reembolsada por completo y cita antigua sin orden: no suman a Cobrado.
+        var refunded = NewAppointment(4, 30, "Masaje", 70m, AppointmentStatus.Cancelada, new DateTime(2027, 2, 4, 14, 0, 0, DateTimeKind.Utc));
+        refunded.PaymentOrder = NewOrder(3, "FM-C", 70m, 70m, PaymentStatus.Reembolsado);
+        repo.RangeAppointments.Add(refunded);
+        repo.RangeAppointments.Add(NewAppointment(5, 40, "Cervicalgia", 65m, AppointmentStatus.Atendida, new DateTime(2027, 2, 4, 15, 0, 0, DateTimeKind.Utc)));
+
+        var service = CreateService(repo);
+
+        var result = await service.GetDashboardAsync("2027-02-03", "2027-02-04", "2027-02");
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(185m, result.Value!.Summary.Collected);
+        // Ingresos (S/) no cambia: sigue siendo solo citas Atendida.
+        Assert.Equal(65m, result.Value.Summary.Revenue);
+    }
+
+    [Fact]
     public async Task GetDashboard_WithZeroAppointments_ReturnsZeroCancellationRateAndRevenue()
     {
         var repo = new FakeDashboardRepository();
@@ -73,6 +106,7 @@ public class DashboardServiceTests
         Assert.Equal(0, dashboard.Summary.TotalAppointments);
         Assert.Equal(0m, dashboard.Summary.CancellationRate);
         Assert.Equal(0m, dashboard.Summary.Revenue);
+        Assert.Equal(0m, dashboard.Summary.Collected);
         Assert.Empty(dashboard.BookingsByDay);
         Assert.Empty(dashboard.TopServices);
         Assert.Equal("2030-05", dashboard.CalendarMonth);
@@ -182,6 +216,26 @@ public class DashboardServiceTests
             CreatedAtUtc = NowUtc
         };
     }
+
+    private static PaymentOrder NewOrder(
+        int id,
+        string reference,
+        decimal amount,
+        decimal refundedAmount,
+        PaymentStatus status) =>
+        new()
+        {
+            Id = id,
+            Reference = reference,
+            UserId = "client-1",
+            Provider = "Demo",
+            Amount = amount,
+            RefundedAmount = refundedAmount,
+            Status = status,
+            IdempotencyKey = $"key-{id}",
+            CreatedAtUtc = NowUtc,
+            ExpiresAtUtc = NowUtc.AddMinutes(15)
+        };
 
     private sealed class FakeTimeProvider : TimeProvider
     {

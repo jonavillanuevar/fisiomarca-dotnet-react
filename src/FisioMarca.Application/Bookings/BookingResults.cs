@@ -6,7 +6,8 @@ public enum BookingError
     Validation,
     NotFound,
     Conflict,
-    Unauthorized
+    Unauthorized,
+    Payment
 }
 
 public sealed record BookingResult<T>(bool Succeeded, T? Value, string? Error, BookingError ErrorType)
@@ -27,7 +28,8 @@ public sealed record CreateAppointmentCommand(
     IReadOnlyList<int> ServiceIds,
     string Date,
     string StartTime,
-    string? Notes);
+    string? Notes,
+    string? PayerEmail = null);
 
 public sealed record RescheduleAppointmentCommand(
     string Date,
