@@ -180,6 +180,11 @@ public sealed class MercadoPagoPaymentGateway : IPaymentGateway
             {
                 foreach (var refund in refunds.EnumerateArray())
                 {
+                    if (IsFailedRefund(refund))
+                    {
+                        continue;
+                    }
+
                     refunded += GetDecimal(refund, "amount") ?? 0m;
                 }
             }
@@ -311,10 +316,22 @@ public sealed class MercadoPagoPaymentGateway : IPaymentGateway
         string? last = null;
         foreach (var refund in refunds.EnumerateArray())
         {
+            if (IsFailedRefund(refund))
+            {
+                continue;
+            }
+
             last = GetString(refund, "id") ?? last;
         }
 
         return last;
+    }
+
+    /// <summary>Los reembolsos rechazados o cancelados no descuentan dinero devuelto.</summary>
+    private static bool IsFailedRefund(JsonElement refund)
+    {
+        var status = GetString(refund, "status")?.Trim().ToLowerInvariant();
+        return status is "rejected" or "cancelled" or "canceled" or "failed";
     }
 
     /// <summary>Traduce los estados de Orders API a los estados normalizados de la aplicación.</summary>
