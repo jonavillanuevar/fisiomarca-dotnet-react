@@ -16,6 +16,7 @@ El proyecto se construye por **porciones verticales**:
 | 3 | Reservas del cliente (disponibilidad, creación, cancelación, reprogramación, "Mis reservas") | Completada |
 | 4 | Panel de administración (servicios, reservas, dashboard con Ingresos, calendario, PDF y Excel) | Completada |
 | 5 | Cierre (CI, publicación de imágenes, demo reproducible, E2E, README/caso de estudio) | Completada en código y automatización; URL pública pendiente de configurar los secretos del servidor |
+| 6 | Pagos en línea con Mercado Pago (Checkout Pro vía API de Orders, retención de 15 min, reembolsos automáticos, proveedor Fake para tests, "Cobrado") | En curso (backend y proveedor Fake listos; frontend y validación sandbox pendientes) |
 
 ## 2. Actores
 
@@ -39,11 +40,12 @@ El proyecto se construye por **porciones verticales**:
 | Contraseña | Mínimo 8 caracteres con al menos una mayúscula, una minúscula y un dígito. |
 | Recuperación de contraseña | Token de Identity + abstracción `IEmailSender`: remitente falso/log en desarrollo y tests; SMTP configurable por variables de entorno en despliegue. |
 | Gestión de usuarios | No hay pantalla de administración de usuarios. Solo admin de semilla y clientes autorregistrados. |
-| Estados de cita | `Programada → Atendida` o `Programada → Cancelada`. Los estados finales no se revierten. |
-| Reservas múltiples | Hasta **3 servicios** por reserva: una cita independiente de 45 min por servicio, consecutivas (máximo 135 min). Cada una se cancela o reprograma por separado. |
-| Cancelación / reprogramación | Cliente: solo si faltan **≥ 24 h** para el inicio. Admin: sin esa restricción. Reprogramar actualiza el precio al precio vigente del servicio y mantiene `Programada`. |
+| Estados de cita | `PendientePago → Programada → Atendida` o `Cancelada`. Los estados finales no se revierten. |
+| Pagos | Obligatorio pagar en línea dentro de la app (sin pago en clínica) con **Mercado Pago Checkout Pro (API de Orders)**. La reserva retiene la franja **15 minutos** como `PendientePago`; si no se paga a tiempo, la orden vence y la franja se libera. Para tests/CI existe un proveedor simulado `Fake` (prohibido en producción real). |
+| Reservas múltiples | Hasta **3 servicios** por reserva: una cita independiente de 45 min por servicio, consecutivas (máximo 135 min), agrupadas en una sola orden de pago. Cada una se cancela o reprograma por separado. |
+| Cancelación / reprogramación | El cliente puede cancelar antes de que la cita empiece: con **≥ 24 h** se devuelve el dinero automáticamente (total o parcial según la orden); con **< 24 h** se cancela sin devolución. El admin cancela en cualquier momento con devolución total. El cliente reprograma solo con ≥ 24 h; el admin sin restricción. Una cita pagada conserva servicio e importe y solo cambia de fecha/hora; una no pagada (antigua/semilla) actualiza el precio vigente. |
 | WhatsApp | Solo enlaces `wa.me`. Sin Twilio, sin notificaciones ni recordatorios automáticos. |
-| Indicadores | Los del monolito original más **Ingresos (S/)**: suma de `ServicePrice` de las citas `Atendida` del rango. |
+| Indicadores | Los del monolito original más **Ingresos (S/)**: suma de `ServicePrice` de las citas `Atendida` del rango, y **Cobrado (S/)**: pagos aprobados del rango menos lo reembolsado. |
 | Exportaciones | PDF (igual que en el monolito original: resumen + detalle) y Excel con ClosedXML. |
 | Páginas públicas | Inicio, Servicios y Nosotros, reutilizando textos e imágenes optimizadas del monolito original. |
 | Datos de ejemplo | Servicios reales del monolito original con precios coherentes, clientes y citas ficticias repartidas en meses y estados. Cuentas demo documentadas en el README (no se muestran en la interfaz). |
@@ -96,7 +98,7 @@ El proyecto se construye por **porciones verticales**:
 | ID | Regla |
 |---|---|
 | RN-RES-01 | Para reservar, el cliente elige de uno a tres servicios activos, una fecha y una hora de inicio disponible, y notas opcionales. |
-| RN-RES-02 | La reserva nace directamente en estado `Programada`; no necesita confirmación del administrador. |
+| RN-RES-02 | La reserva nace en estado `PendientePago` y retiene la franja 15 minutos mientras el cliente paga en línea. Cuando el pago se aprueba pasa a `Programada`; si se rechaza o vence, pasa a `Cancelada` y libera la franja. No necesita confirmación del administrador. |
 | RN-RES-03 | Con varios servicios se crea **una cita independiente por servicio**, de 45 minutos cada una, consecutivas (`inicio`, `inicio + 45 min`, `inicio + 90 min`…), todas en el mismo bloque horario y sin solapes. |
 | RN-RES-04 | Cada cita guarda una instantánea del nombre del servicio y de su `ServicePrice` al momento de reservar. Cambios posteriores en el servicio no alteran citas ya creadas. |
 | RN-RES-05 | No se puede reservar en una fecha u hora pasada, fuera de horario, en sábado, domingo o feriado, ni en una franja ya ocupada. |
@@ -109,25 +111,27 @@ El proyecto se construye por **porciones verticales**:
 
 | ID | Regla |
 |---|---|
-| RN-EST-01 | Estados posibles: `Programada`, `Atendida`, `Cancelada`. |
-| RN-EST-02 | `Programada → Atendida`: solo el administrador y solo cuando la hora de inicio ya pasó (`ahora ≥ inicio`). |
-| RN-EST-03 | `Programada → Cancelada`: el cliente solo si `inicio − ahora ≥ 24 h`; el administrador en cualquier momento mientras la cita siga `Programada`. |
+| RN-EST-01 | Estados posibles: `PendientePago`, `Programada`, `Atendida`, `Cancelada`. |
+| RN-EST-02 | `Programada → Atendida`: solo el administrador y solo cuando la hora de inicio ya pasó (`ahora ≥ inicio`). Una cita `PendientePago` no se puede marcar como atendida. |
+| RN-EST-03 | `Programada → Cancelada`: el cliente puede cancelar en cualquier momento antes de que empiece (`ahora < inicio`), pero solo recibe devolución con `inicio − ahora ≥ 24 h`. El administrador puede cancelar en cualquier momento mientras la cita siga `Programada` o `PendientePago` y siempre se reembolsa lo cobrado. |
 | RN-EST-04 | `Atendida` y `Cancelada` son finales e irreversibles. No se modifica una cita `Atendida` ni se reprograma una `Cancelada`. |
-| RN-EST-05 | Reprogramar cambia fecha/hora (y, si se indica, el servicio) de una cita `Programada`; el cliente requiere `inicio − ahora ≥ 24 h` y el administrador está exento. La nueva franja debe estar disponible. |
-| RN-EST-06 | Al reprogramar, el precio de la cita se actualiza al precio vigente del servicio y el estado sigue siendo `Programada`. |
-| RN-EST-07 | En una reserva múltiple, cancelar o reprogramar una cita no afecta a las demás; cada una se gestiona por separado. |
+| RN-EST-05 | Reprogramar cambia fecha/hora (y, si se indica, el servicio) de una cita `Programada`; el cliente requiere `inicio − ahora ≥ 24 h` y el administrador está exento. La nueva franja debe estar disponible. Una cita `PendientePago` no se puede reprogramar. |
+| RN-EST-06 | Al reprogramar una cita **pagada**, se conserva el servicio y el importe cobrado (solo cambia fecha/hora; cambiar el servicio se rechaza con `400`). En una cita sin pago aprobado (antigua o semilla) el precio se actualiza al vigente del servicio. El estado sigue siendo `Programada`. |
+| RN-EST-07 | En una reserva múltiple, cancelar o reprogramar una cita no afecta a las demás; cada una se gestiona por separado y la devolución es solo por el importe de la cita cancelada. |
+| RN-EST-08 | Al cancelar una cita `PendientePago`, se cancela la orden pendiente completa y se liberan todas las citas de esa orden sin devolución (no había cobro). |
 
 ### 4.6 Administración, indicadores y exportaciones
 
 | ID | Regla |
 |---|---|
 | RN-ADM-01 | El administrador puede crear, editar, activar y desactivar servicios (nombre, descripción, precio en S/, categoría existente, imagen opcional). No crea ni elimina categorías. |
-| RN-ADM-02 | El administrador ve todas las citas, puede filtrarlas y puede cambiar su estado según RN-EST-02 y RN-EST-03, o reprogramarlas según RN-EST-05. |
-| RN-IND-01 | Indicadores por rango: total de citas, programadas, atendidas, canceladas, tasa de cancelación (`canceladas / total`), reservas por día, top de servicios, próximas 24 horas y calendario mensual. |
+| RN-ADM-02 | El administrador ve todas las citas (incluidas las `PendientePago`), puede filtrarlas y puede cambiar su estado según RN-EST-02 y RN-EST-03, o reprogramarlas según RN-EST-05. Cada cita muestra su referencia de pago, estado de pago e importe reembolsado. |
+| RN-IND-01 | Indicadores por rango: total de citas, programadas, atendidas, canceladas, tasa de cancelación (`canceladas / total`), reservas por día, top de servicios, próximas 24 horas y calendario mensual. Las retenciones `PendientePago` no cuentan como citas del dashboard. |
 | RN-IND-02 | **Ingresos (S/)** = suma del `ServicePrice` de las citas en estado `Atendida` cuya fecha de inicio cae dentro del rango elegido. Las citas canceladas o programadas no suman. |
 | RN-IND-03 | Rangos disponibles: hoy, semana, mes y personalizado (fecha desde y hasta). Los límites del rango se calculan en hora de Lima. |
 | RN-IND-04 | La tasa de cancelación con 0 citas se muestra como 0 %. |
-| RN-EXP-01 | Exportación a PDF igual que en el monolito original: resumen del rango + tabla de citas. |
+| RN-IND-05 | **Cobrado (S/)** = suma, por cada orden de pago distinta con estado `Aprobado` o `ReembolsoParcial` que tenga al menos una cita en el rango, del importe cobrado menos lo reembolsado (`Amount − RefundedAmount`, mínimo 0). Las órdenes canceladas, rechazadas, vencidas o reembolsadas por completo no suman. Una orden de varios servicios suma una sola vez. |
+| RN-EXP-01 | Exportación a PDF igual que en el monolito original: resumen del rango (incluye "Cobrado (S/)") + tabla de citas. |
 | RN-EXP-02 | Exportación a Excel (`.xlsx`, ClosedXML) con el mismo contenido que el PDF. Ambas respetan los filtros y el rango activos. |
 
 ### 4.7 WhatsApp
@@ -148,6 +152,20 @@ El proyecto se construye por **porciones verticales**:
 | RN-SEED-03 | Se crean clientes ficticios y citas de ejemplo repartidas en varios meses y en los tres estados, para que el dashboard y los gráficos tengan datos realistas. Sin datos de clientes reales. |
 | RN-SEED-04 | Cuentas demo: `admin@demo.com` (rol `Admin`) y `cliente@demo.com` (rol `Cliente`), con contraseñas de demostración documentadas en el README (no se muestran en la interfaz). No se usan en un entorno real. |
 | RN-SEED-05 | Los feriados nacionales del Perú se cargan en la semilla de la porción 3. |
+| RN-SEED-06 | Cada cita semilla tiene una orden de pago coherente con su estado (proveedor `Demo`, nunca llama a una pasarela real): `Atendida` y `Programada` con orden `Aprobado`; `Cancelada` con orden `Reembolsado` y su reembolso registrado. |
+
+### 4.9 Pagos en línea
+
+| ID | Regla |
+|---|---|
+| RN-PAG-01 | El pago es obligatorio dentro de la aplicación: no existe pago en clínica ni reserva sin pago confirmado. Al reservar se crea una orden local `Pendiente` por la suma de los precios de las citas y se crea la orden en el proveedor (Checkout Pro, API de Orders) con el mismo `external_reference`, vencimiento `PT15M` y URL de retorno a la pantalla de resultado. |
+| RN-PAG-02 | La clínica usa **Mercado Pago** como proveedor real. En desarrollo y tests se usa un proveedor `Fake` en memoria que devuelve la pantalla de resultado del frontend como checkout y permite simular `approved`, `rejected` o `pending`; el endpoint de simulación solo funciona con el proveedor activo `Fake`. El proveedor `Fake` está prohibido en `Production` salvo habilitación explícita para una demo local. |
+| RN-PAG-03 | Estados de la orden: `Pendiente`, `Aprobado`, `Rechazado`, `Expirado`, `Cancelado`, `ReembolsoParcial`, `Reembolsado`. `NetPaidAmount = max(0, Amount − RefundedAmount)`. |
+| RN-PAG-04 | La orden retiene la franja 15 minutos. Un proceso periódico revisa las órdenes vencidas, consulta al proveedor por si el pago se aprobó justo antes de vencer y, si no, marca la orden `Expirado` y las citas `Cancelada`, liberando la franja. Si un pago se aprueba después de vencida o cerrada la orden, se reembolsa automáticamente en su totalidad (`PagoTardío`). |
+| RN-PAG-05 | El estado real del pago se confirma consultando la orden en el proveedor (`GET /v1/orders/{id}`), nunca confiando en el cuerpo de la notificación. El webhook de Mercado Pago valida la cabecera `x-signature` con HMAC-SHA256 (`manifest = id:<data.id en minúsculas>;request-id:<x-request-id>;ts:<ts>;`), es idempotente y responde rápido (`200`); con firma inválida responde `401`. Un evento de otro tópico se ignora con `200`. |
+| RN-PAG-06 | La pantalla de resultado y "Mis reservas" consultan el estado local con sincronización contra el proveedor (como máximo una consulta cada 5 segundos por orden pendiente). La respuesta incluye estado, importe cobrado, reembolsado, neto, vencimiento, URL de checkout (solo si sigue pendiente y vigente), detalle del proveedor, reembolsos y citas de la orden. Solo el dueño de la orden o un administrador pueden verla; para otro cliente responde `404`. |
+| RN-PAG-07 | Reembolsos: total o parcial según el importe de la cita cancelada, con clave de idempotencia determinista. Cliente con ≥ 24 h → reembolso automático; cliente con < 24 h → sin reembolso; administrador → reembolso siempre. Si el proveedor no responde, la cancelación no se aplica y la API responde `502`. |
+| RN-PAG-08 | Credenciales: el Access Token y el secreto del webhook de Mercado Pago se leen solo de configuración/variables de entorno (`Payments:MercadoPago:*` o `MERCADOPAGO_ACCESS_TOKEN` / `MERCADOPAGO_WEBHOOK_SECRET`); nunca van en el repositorio ni en el frontend. Sin credenciales válidas la API no arranca con `Payments:Provider=MercadoPago`. |
 
 ## 5. Requisitos funcionales
 
@@ -171,10 +189,10 @@ El proyecto se construye por **porciones verticales**:
 ### 5.3 Reservas del cliente (porción 3)
 
 - **RF-RES-01 Consultar disponibilidad** — Elegir de uno a tres servicios y una fecha (calendario restringido a días hábiles no feriados) y ver las franjas disponibles.
-- **RF-RES-02 Reservar** — Confirmar la reserva; se muestran servicio(s), fecha, hora, duración total y precio total antes de confirmar.
-- **RF-RES-03 Mis reservas** — Listado de citas del cliente (fecha, hora, servicio, precio, estado, notas), con acciones de cancelar y reprogramar cuando corresponde, y enlace de contacto por WhatsApp.
-- **RF-RES-04 Cancelar** — Con confirmación; solo si se cumple la regla de 24 h.
-- **RF-RES-05 Reprogramar** — Elegir nueva fecha/hora disponible; se aplica el precio vigente.
+- **RF-RES-02 Reservar y pagar** — Confirmar la reserva; se muestran servicio(s), fecha, hora, duración total y precio total antes de confirmar. Al confirmar ("Pagar y reservar") se crea la retención de 15 minutos y se redirige al checkout del proveedor (con `Fake`, a la pantalla de resultado del frontend).
+- **RF-RES-03 Mis reservas** — Listado de citas del cliente (fecha, hora, servicio, precio, estado, notas), con estado de pago, referencia, acciones de pagar (si sigue `PendientePago` vigente), cancelar y reprogramar cuando corresponde, y enlace de contacto por WhatsApp.
+- **RF-RES-04 Cancelar** — Con confirmación y aviso de si corresponde devolución (≥ 24 h) o no (< 24 h); una cita `PendientePago` libera la retención sin cobro.
+- **RF-RES-05 Reprogramar** — Elegir nueva fecha/hora disponible; en citas pagadas se conservan servicio e importe cobrado.
 
 ### 5.4 Panel de administración (porción 4)
 
@@ -191,6 +209,14 @@ El proyecto se construye por **porciones verticales**:
 - **RF-CIERRE-03 Publicación y despliegue** — Un push a `main` con CI en verde publica las imágenes de `api` y `web` en GHCR (`latest` y `sha-<commit>`). El workflow de despliegue las instala por SSH en un servidor con Docker usando `docker-compose.demo.yml`, fija el tag del commit probado, escribe el `.env` en el servidor y comprueba `/api/health`. Si faltan secretos, no falla y deja un aviso.
 - **RF-CIERRE-04 Demo tipo producción** — La API corre en `Production` (sin OpenAPI/Scalar), solo `web` (nginx) publica puerto, `db` y `api` quedan en la red interna, con reinicio automático, healthcheck de SQL Server, SMTP opcional por variables de entorno, cabeceras de seguridad y proxy confiable para HTTPS.
 - **RF-CIERRE-05 Base limpia y documentación** — Existen scripts para reiniciar la demo con una base solo de semilla y documentación final: README, guía de despliegue y caso de estudio.
+
+### 5.6 Pagos en línea (porción 6)
+
+- **RF-PAG-01 Checkout** — "Pagar y reservar" redirige al `checkoutUrl` devuelto por la reserva (Mercado Pago Checkout Pro o simulación `Fake`); si el proveedor no está disponible la reserva no se guarda y se informa el error.
+- **RF-PAG-02 Resultado del pago** — Página `/pago/{referencia}` que muestra el estado de la orden, importe, vencimiento, citas y reembolsos, se actualiza al volver del checkout y hace polling mientras esté pendiente. Con `Fake` ofrece botones para simular aprobado, rechazado o pendiente.
+- **RF-PAG-03 Panel de reservas** — Muestra estado de pago, referencia, cobrado y reembolsado; permite cancelar citas `PendientePago` y `Programada` (con devolución automática según la regla).
+- **RF-PAG-04 Dashboard y reportes** — Nueva tarjeta "Cobrado (S/)" junto a "Ingresos (S/)"; el PDF y el Excel exportados incluyen "Cobrado (S/)".
+- **RF-PAG-05 Configuración** — Proveedor y credenciales se eligen por variables de entorno/`user-secrets`; existe plantilla `.env.example` con las variables de pagos.
 
 ## 6. Criterios de aceptación
 
@@ -266,12 +292,13 @@ Los criterios usan el formato Dado / Cuando / Entonces y se traducen en tests au
 **CA-RES-01 — Reserva simple**
 - Dado un cliente autenticado y una franja libre de lunes a viernes dentro del horario,
 - cuando reserva un servicio,
-- entonces se crea una cita `Programada` de 45 minutos con el precio vigente del servicio y la franja deja de ofrecerse como disponible.
+- entonces se crea una cita `PendientePago` de 45 minutos con el precio vigente del servicio, una orden de pago `Pendiente` con vencimiento a 15 minutos y la URL de checkout; la franja queda retenida como ocupada.
+- Y cuando se aprueba el pago, la orden pasa a `Aprobado` y la cita a `Programada`.
 
 **CA-RES-02 — Reserva múltiple**
 - Dado un cliente que elige tres servicios y una franja libre donde caben tres citas consecutivas,
 - cuando confirma la reserva,
-- entonces se crean tres citas independientes de 45 minutos, consecutivas, cada una con su propio `ServicePrice`, todas `Programada`.
+- entonces se crean tres citas independientes de 45 minutos, consecutivas, cada una con su propio `ServicePrice`, todas `PendientePago` y agrupadas en una sola orden de pago por la suma total.
 - Y si la tercera cita no cabe en el bloque, no se crea ninguna y la API responde `409`.
 - Y si intenta reservar más de tres servicios, la API rechaza la solicitud con `400` y no crea ninguna cita.
 
@@ -290,21 +317,24 @@ Los criterios usan el formato Dado / Cuando / Entonces y se traducen en tests au
 - Dada una cita `Programada` de un cliente que empieza dentro de 24 horas o más,
 - cuando el cliente la cancela,
 - entonces pasa a `Cancelada`, la franja vuelve a estar disponible y las demás citas de la reserva múltiple no cambian.
+- Y si la cita estaba pagada, se registra un reembolso automático por el importe de esa cita: la orden pasa a `Reembolsado` (o `ReembolsoParcial` si quedan otras citas pagadas).
 
 **CA-CAN-02 — Cancelación del cliente con menos de 24 h**
 - Dada una cita `Programada` de un cliente que empieza en menos de 24 horas,
-- cuando el cliente intenta cancelarla,
-- entonces la API responde `400`/`422` con un mensaje explicativo y la cita sigue `Programada`.
+- cuando el cliente la cancela,
+- entonces pasa a `Cancelada`, la franja se libera y **no** se devuelve dinero (la orden pagada sigue `Aprobado` con `RefundedAmount = 0`).
+- Y una cita `PendientePago` se puede cancelar siempre antes de empezar: cancela la orden pendiente completa, libera la franja y no genera devolución.
 
 **CA-CAN-03 — Cancelación del administrador**
-- Dada una cita `Programada` (en cualquier momento, incluso en menos de 24 horas),
+- Dada una cita `Programada` (en cualquier momento, incluso en menos de 24 horas) o `PendientePago`,
 - cuando el administrador la cancela,
-- entonces pasa a `Cancelada` y la franja se libera.
+- entonces pasa a `Cancelada`, la franja se libera y, si había pago aprobado, se reembolsa automáticamente lo cobrado.
 
 **CA-CAN-04 — Reprogramación**
 - Dada una cita `Programada` y una nueva franja libre,
 - cuando el cliente (con ≥ 24 h) o el administrador (sin restricción) la reprograma,
-- entonces la cita mantiene su estado `Programada`, cambia de fecha/hora y su precio se actualiza al precio vigente del servicio.
+- entonces la cita mantiene su estado `Programada` y cambia de fecha/hora.
+- Y si la cita está pagada, conserva el servicio y el importe cobrado; cambiar el servicio se rechaza con `400`. Si no tiene pago aprobado, su precio se actualiza al precio vigente del servicio.
 - Y si la nueva franja está ocupada o no es válida, la cita no cambia y la API responde `409`/`400`.
 
 **CA-CAN-05 — Estados finales**
@@ -337,6 +367,12 @@ Los criterios usan el formato Dado / Cuando / Entonces y se traducen en tests au
 - entonces "Ingresos (S/)" es exactamente la suma de `ServicePrice` de las citas `Atendida` del rango, sin incluir programadas ni canceladas.
 - Y al cambiar entre hoy, semana, mes y rango personalizado, los indicadores y la suma se recalculan para ese rango.
 
+**CA-IND-03 — Cobrado**
+- Dadas órdenes de pago en el rango (una reserva múltiple con una sola orden aprobada, una orden con reembolso parcial, una reembolsada por completo, una rechazada y citas antiguas sin orden),
+- cuando se consulta el dashboard,
+- entonces "Cobrado (S/)" suma una sola vez cada orden `Aprobado`/`ReembolsoParcial` por `Amount − RefundedAmount` (mínimo 0), sin contar reembolsadas por completo ni órdenes sin cobro, y "Ingresos (S/)" no cambia.
+- Y al reembolsarse una orden, "Cobrado (S/)" baja en el importe devuelto.
+
 **CA-IND-02 — Tasa de cancelación**
 - Dado un rango con 4 citas, 1 de ellas cancelada,
 - cuando se consulta el dashboard,
@@ -345,7 +381,7 @@ Los criterios usan el formato Dado / Cuando / Entonces y se traducen en tests au
 **CA-EXP-01 — Exportación PDF y Excel**
 - Dado un rango y filtros activos en el panel de reservas,
 - cuando el administrador exporta,
-- entonces descarga un PDF y un Excel con el resumen del rango y la misma lista de citas que ve en pantalla.
+- entonces descarga un PDF y un Excel con el resumen del rango (incluido "Cobrado (S/)" una sola vez por orden) y la misma lista de citas que ve en pantalla.
 
 **CA-WA-01 — Enlace de WhatsApp**
 - Dado un cliente con teléfono registrado,
@@ -374,6 +410,44 @@ Los criterios usan el formato Dado / Cuando / Entonces y se traducen en tests au
 - Y tras ejecutar los E2E, `scripts/reset-demo.ps1` / `scripts/reset-demo.sh` devuelven la base al estado solo de semilla.
 - Y `GET /` incluye `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` y `Permissions-Policy`; con `X-Forwarded-Proto: https` la cookie de refresh se emite `Secure`.
 
+### 6.6 Pagos en línea (porción 6)
+
+**CA-PAG-01 — Retención de 15 minutos**
+- Dada una reserva recién creada con el proveedor `Fake` (o Mercado Pago),
+- cuando transcurre el tiempo de retención sin pago aprobado,
+- entonces la franja vuelve a estar disponible para otro cliente; si el pago se aprueba antes de vencer, la cita queda `Programada` y la franja sigue ocupada.
+- Y un pago aprobado después de vencida la orden se reembolsa automáticamente en su totalidad (`PagoTardío`).
+
+**CA-PAG-02 — Simulación con Fake y restricciones**
+- Dado el proveedor activo `Fake`,
+- cuando el cliente (o el admin) simula `approved`, `rejected` o `pending`,
+- entonces la orden y sus citas cambian al estado correspondiente (aprobado → `Programada`; rechazado → `Cancelada` y franja libre; pendiente → sigue `Pendiente` con detalle `pending_review_manual`).
+- Y con `MercadoPago` activo el endpoint de simulación no está disponible.
+- Y con `Payments:Provider=Fake` en `Production` (sin habilitación explícita) la API no arranca.
+
+**CA-PAG-03 — Webhook firmado e idempotente**
+- Dado un pago aprobado en el proveedor y una orden local pendiente,
+- cuando llega `POST /api/payments/webhook?data.id=...&type=order`,
+- entonces con firma `x-signature` inválida responde `401` y no cambia nada; con firma HMAC-SHA256 válida consulta la orden real, la confirma (cita `Programada`), responde `200`; un reintento idéntico responde `200` sin duplicar cobros ni reembolsos; un tipo distinto de `order` u orden desconocida responde `200` sin efectos.
+
+**CA-PAG-04 — Reembolsos parciales y totales**
+- Dada una reserva múltiple pagada con una sola orden,
+- cuando el cliente cancela una cita con ≥ 24 h,
+- entonces se reembolsa solo el importe de esa cita, la orden queda `ReembolsoParcial` y la otra cita sigue `Programada`.
+- Y cuando el administrador cancela la cita restante, se reembolsa el saldo y la orden queda `Reembolsado` con `NetPaidAmount = 0` y un registro de reembolso por cada cita.
+- Y si el proveedor rechaza o no responde el reembolso, la cita no se cancela y la API responde `502`.
+
+**CA-PAG-05 — Estado de la orden y permisos**
+- Dado un cliente que creó una orden,
+- cuando consulta `GET /api/payments/{referencia}`,
+- entonces ve estado, importes, vencimiento, reembolsos y citas; la URL de checkout solo aparece mientras siga pendiente y vigente.
+- Y otro cliente recibe `404`; el administrador puede consultar cualquier orden; sin sesión responde `401`.
+
+**CA-PAG-06 — Configuración segura**
+- Dado `Payments:Provider=MercadoPago` sin Access Token o sin secreto de webhook,
+- cuando arranca la API,
+- entonces falla con un mensaje claro y no inicia con credenciales incompletas; los secretos solo se leen de configuración/variables de entorno.
+
 ## 7. Requisitos no funcionales
 
 | Área | Requisito |
@@ -395,7 +469,7 @@ Los criterios usan el formato Dado / Cuando / Entonces y se traducen en tests au
 - CRUD de categorías.
 - Varias sedes, agendas por profesional o recursos simultáneos.
 - Duración de cita configurable.
-- Pasarela de pagos, facturación electrónica o historias clínicas.
+- Facturación electrónica, historias clínicas, pagos en efectivo/pos en clínica o suscripciones.
 - Aplicación móvil nativa o multi-idioma (solo español, Perú).
 - Recuperación de contraseña por SMS o teléfono.
 
@@ -436,7 +510,7 @@ Los nombres, descripciones e imágenes provienen del monolito original; los prec
 
 - Un administrador demo (`admin@demo.com`, contraseña `Admin1234`) y un cliente demo (`cliente@demo.com`, contraseña `Cliente1234`), creados por la semilla con contraseñas de demostración publicadas en el README. La interfaz no muestra estas credenciales.
 - **14 clientes ficticios** con emails `@demo.com` (contraseña `Cliente1234`) y teléfonos ficticios, para que Clientes tenga 15 registros y pagine en dos páginas.
-- Alrededor de **140 citas de ejemplo** (143 en diciembre de 2026: 40 en el mes, 18 `Programada`, 100 `Atendida` y 25 `Cancelada`) repartidas en varios meses y en los tres estados, incluyendo servicios con distintos precios para que "Ingresos", los gráficos, el calendario, los filtros y la paginación sean representativos. Las citas `Atendida` pasadas suman ingresos; las futuras están `Programada`.
+- Alrededor de **140 citas de ejemplo** (143 en diciembre de 2026: 40 en el mes, 18 `Programada`, 100 `Atendida` y 25 `Cancelada`) repartidas en varios meses y en los tres estados, incluyendo servicios con distintos precios para que "Ingresos", "Cobrado", los gráficos, el calendario, los filtros y la paginación sean representativos. Las citas `Atendida` pasadas suman ingresos; las futuras están `Programada`. Cada cita semilla tiene su orden de pago `Demo` coherente: `Aprobado` para `Atendida`/`Programada` y `Reembolsado` (con su reembolso) para `Cancelada`.
 - La semilla es idempotente y no pisa datos existentes. Ejecutar los tests E2E añade datos de prueba; para la demo se reinicia con `scripts/reset-demo.ps1` / `scripts/reset-demo.sh`.
 - Ningún dato de cliente real.
 
@@ -460,6 +534,7 @@ Los nombres, descripciones e imágenes provienen del monolito original; los prec
 | 3 — Reservas del cliente | RN-AG-01 a 08, RN-RES-01 a 09, RN-EST-01 a 07, RN-WA-01/02/04, RN-SEED-03/05, RF-RES-01 a 05 | CA-RES-01 a 04, CA-CAN-01 a 05, CA-EST-01, CA-WA-01 |
 | 4 — Panel de administración | RN-ADM-01/02, RN-IND-01 a 04, RN-EXP-01/02, RN-WA-03, RN-SEED-03/04, RF-ADMIN-01 a 05 | CA-ADM-01/02, CA-IND-01/02, CA-EXP-01, CA-WA-01 |
 | 5 — Cierre, CI y demo | RF-CIERRE-01 a 05, NFR (diseño, rendimiento, seguridad, calidad, operación) | CA-CIERRE-01 a 03; suite E2E y pipeline de `.github/workflows/` |
+| 6 — Pagos en línea | RN-PAG-01 a 08, RN-SEED-06, RN-IND-05, RF-PAG-01 a 05 | CA-PAG-01 a 06, CA-IND-03, CA-CAN-01 a 04, CA-EXP-01 |
 
 ## 12. Glosario
 
@@ -471,4 +546,8 @@ Los nombres, descripciones e imágenes provienen del monolito original; los prec
 | **Reserva múltiple** | Conjunto de citas consecutivas creadas al reservar varios servicios a la vez; cada una es independiente. |
 | **`ServicePrice`** | Precio del servicio congelado en la cita al momento de reservar o reprogramar. |
 | **Ingresos (S/)** | Suma de `ServicePrice` de las citas `Atendida` dentro del rango consultado. |
+| **Cobrado (S/)** | Suma de los pagos aprobados del rango (órdenes `Aprobado`/`ReembolsoParcial`) menos lo reembolsado, contando cada orden una sola vez. |
+| **Retención** | Bloqueo temporal de 15 minutos de una franja mientras el cliente paga; la cita está `PendientePago`. |
+| **Orden de pago** | Registro local que agrupa las citas de una reserva y su cobro en el proveedor (`Pendiente`, `Aprobado`, `Rechazado`, `Expirado`, `Cancelado`, `ReembolsoParcial`, `Reembolsado`). |
+| **Reembolso** | Devolución del dinero al medio de pago original, total o parcial, registrada con su motivo (`CancelacionCliente`, `CancelacionAdmin`, `PagoTardío`). |
 | **Feriado** | Día no laborable a nivel nacional en Perú; la clínica no atiende citas ese día. |

@@ -70,6 +70,24 @@ Configúralos en **Settings → Secrets and variables → Actions** del reposito
 Si no defines `SMTP_HOST`, el correo de recuperación se escribe en el log del contenedor `api`
 (no se envía). Para una demo pública sin SMTP es aceptable; para un entorno real, configura SMTP.
 
+### Secretos y variables opcionales (pagos)
+
+Sin configurar nada, la pila de demo usa el proveedor simulado **Fake** (sin internet ni dinero
+real): sirve para que cualquiera pruebe la reserva, la retención de 15 minutos y la simulación de
+pago aprobado/rechazado. Para cobrar de verdad con **Mercado Pago** (Checkout Pro, API de Orders):
+
+| Nombre | Tipo | Uso |
+|---|---|---|
+| `PAYMENTS_PROVIDER` | Variable | `MercadoPago` para usar Mercado Pago; vacío o `Fake` en la demo local. |
+| `PAYMENTS_ALLOW_FAKE_IN_PRODUCTION` | Variable | `false` en un entorno real (el proveedor Fake está prohibido en `Production` salvo que se ponga `true` explícitamente para una demo local). |
+| `MERCADOPAGO_ACCESS_TOKEN` | Secreto | Access Token de la aplicación de Mercado Pago (en pruebas, credenciales de prueba `TEST-...`; en real, credenciales de producción). |
+| `MERCADOPAGO_WEBHOOK_SECRET` | Secreto | Clave secreta de la notificación webhook configurada en el panel de Mercado Pago (eventos de la API de Orders). |
+
+En el panel de Mercado Pago, el webhook debe apuntar a `APP_FRONTEND_URL/api/payments/webhook`
+con el tópico **Orders**. El flujo completo es: la web crea la reserva y redirige al checkout;
+Mercado Pago notifica al webhook, la API valida `x-signature` y confirma el estado real con
+`GET /v1/orders/{id}`. Nunca pongas credenciales reales en una demo pública con cuentas demo.
+
 ### Variables opcionales
 
 | Variable | Por defecto | Uso |
@@ -285,5 +303,7 @@ El job `e2e` de CI usa credenciales efímeras propias (`MSSQL_SA_PASSWORD`, `JWT
 - Rota `JWT_KEY` y `MSSQL_SA_PASSWORD` si sospechas que se filtraron; al cambiar la contraseña de
   SQL Server en un entorno con volumen existente, borra el volumen (`down -v`) o cambia la clave
   dentro de SQL Server antes de redesplegar.
-- Para un entorno real: configura SMTP, TLS, backups de la base, credenciales no demo y limita el
-  acceso al servidor.
+- Para un entorno real: configura SMTP, TLS, backups de la base, credenciales no demo, limita el
+  acceso al servidor y usa `PAYMENTS_PROVIDER=MercadoPago` con `PAYMENTS_ALLOW_FAKE_IN_PRODUCTION=false`
+  y las credenciales reales de Mercado Pago (el proveedor `Fake` está prohibido en `Production` salvo
+  habilitación explícita para una demo local).

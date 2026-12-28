@@ -68,6 +68,14 @@ services:
       ConnectionStrings__DefaultConnection: "Server=db,1433;Database=FisioMarca;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True"
       Jwt__Key: "${JWT_KEY:?Define JWT_KEY en el .env del servidor (mínimo 32 caracteres)}"
       App__FrontendUrl: "${APP_FRONTEND_URL:?Define APP_FRONTEND_URL con la URL pública de la web}"
+      # Pagos: la demo local usa el proveedor simulado Fake (sin internet ni dinero real).
+      # En un servidor público o clínica real define PAYMENTS_PROVIDER=MercadoPago,
+      # PAYMENTS_ALLOW_FAKE_IN_PRODUCTION=false y las credenciales de Mercado Pago en .env.
+      Payments__Provider: "${PAYMENTS_PROVIDER:-Fake}"
+      Payments__AllowFakeInProduction: "${PAYMENTS_ALLOW_FAKE_IN_PRODUCTION:-true}"
+      MERCADOPAGO_ACCESS_TOKEN: "${MERCADOPAGO_ACCESS_TOKEN:-}"
+      MERCADOPAGO_WEBHOOK_SECRET: "${MERCADOPAGO_WEBHOOK_SECRET:-}"
+      MERCADOPAGO_BASE_URL: "${MERCADOPAGO_BASE_URL:-https://api.mercadopago.com}"
       # SMTP opcional: si SMTP_HOST está vacío, el correo de recuperación se registra en el log.
       Smtp__Host: "${SMTP_HOST:-}"
       Smtp__Port: "${SMTP_PORT:-587}"

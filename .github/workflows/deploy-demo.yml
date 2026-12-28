@@ -9,9 +9,12 @@ name: Desplegar demo
 #
 # Secretos necesarios (Settings → Secrets and variables → Actions):
 #   DEMO_HOST, DEMO_USER, DEMO_SSH_KEY, MSSQL_SA_PASSWORD, JWT_KEY, APP_FRONTEND_URL
-#   (opcionales: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM_EMAIL, SMTP_FROM_NAME)
+#   (opcionales: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM_EMAIL, SMTP_FROM_NAME,
+#    MERCADOPAGO_ACCESS_TOKEN y MERCADOPAGO_WEBHOOK_SECRET para pagos reales con Mercado Pago)
 # Variables opcionales: DEMO_PATH (por defecto /opt/fisiomarca), DEMO_WEB_PORT (por defecto 80)
-# y DEMO_WEB_BIND (por defecto 0.0.0.0; usa 127.0.0.1 si hay un proxy TLS delante).
+# y DEMO_WEB_BIND (por defecto 0.0.0.0; usa 127.0.0.1 si hay un proxy TLS delante),
+# PAYMENTS_PROVIDER (Fake por defecto en la demo; MercadoPago en un entorno real) y
+# PAYMENTS_ALLOW_FAKE_IN_PRODUCTION (true por defecto en docker-compose.demo.yml; false en real).
 # Guía paso a paso: docs/deploy.md.
 
 on:
@@ -108,6 +111,10 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           SMTP_FROM_EMAIL: ${{ secrets.SMTP_FROM_EMAIL }}
           SMTP_FROM_NAME: ${{ secrets.SMTP_FROM_NAME }}
+          PAYMENTS_PROVIDER: ${{ vars.PAYMENTS_PROVIDER }}
+          PAYMENTS_ALLOW_FAKE_IN_PRODUCTION: ${{ vars.PAYMENTS_ALLOW_FAKE_IN_PRODUCTION }}
+          MERCADOPAGO_ACCESS_TOKEN: ${{ secrets.MERCADOPAGO_ACCESS_TOKEN }}
+          MERCADOPAGO_WEBHOOK_SECRET: ${{ secrets.MERCADOPAGO_WEBHOOK_SECRET }}
         run: |
           {
             printf 'MSSQL_SA_PASSWORD=%s\n' "$MSSQL_SA_PASSWORD"
@@ -115,7 +122,9 @@ jobs:
             printf 'APP_FRONTEND_URL=%s\n' "$APP_FRONTEND_URL"
             printf 'WEB_PORT=%s\n' "$WEB_PORT"
             printf 'WEB_BIND=%s\n' "$WEB_BIND"
-            for name in SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_FROM_EMAIL SMTP_FROM_NAME; do
+            for name in SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_FROM_EMAIL SMTP_FROM_NAME \
+                        PAYMENTS_PROVIDER PAYMENTS_ALLOW_FAKE_IN_PRODUCTION \
+                        MERCADOPAGO_ACCESS_TOKEN MERCADOPAGO_WEBHOOK_SECRET; do
               value="${!name}"
               if [ -n "$value" ]; then
                 printf '%s=%s\n' "$name" "$value"

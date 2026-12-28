@@ -60,6 +60,14 @@ services:
       Jwt__Key: "${JWT_KEY:?Copia .env.example a .env y define JWT_KEY (mínimo 32 caracteres)}"
       # URL pública del frontend para armar los enlaces de recuperación de contraseña.
       App__FrontendUrl: "${APP_FRONTEND_URL:-http://localhost:8080}"
+      # Pagos: en local/demo se usa el proveedor simulado Fake (sin internet). Para probar
+      # Mercado Pago cambia PAYMENTS_PROVIDER=MercadoPago y define las credenciales de prueba
+      # en .env (ver .env.example).
+      Payments__Provider: "${PAYMENTS_PROVIDER:-Fake}"
+      Payments__AllowFakeInProduction: "${PAYMENTS_ALLOW_FAKE_IN_PRODUCTION:-false}"
+      MERCADOPAGO_ACCESS_TOKEN: "${MERCADOPAGO_ACCESS_TOKEN:-}"
+      MERCADOPAGO_WEBHOOK_SECRET: "${MERCADOPAGO_WEBHOOK_SECRET:-}"
+      MERCADOPAGO_BASE_URL: "${MERCADOPAGO_BASE_URL:-https://api.mercadopago.com}"
       # SMTP opcional: si SMTP_HOST está vacío, el correo se registra en el log (modo desarrollo).
       Smtp__Host: "${SMTP_HOST:-}"
       Smtp__Port: "${SMTP_PORT:-587}"
