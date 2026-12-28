@@ -7,7 +7,7 @@ Aplicación de gestión para una clínica de fisioterapia (Lima, Perú): catálo
 
 > **Diseño:** el frontend React usa una identidad propia (v2): azul marino profundo, azul eléctrico, superficies claras, tipografía Manrope, botones píldora, tarjetas redondeadas y animaciones de scroll con tilt, parallax y spotlight. Ver [`docs/design.md`](docs/design.md).
 >
-> **Estado actual: Porción 5 (cierre) completada** — sitio público y catálogo, cuentas y seguridad, reservas del cliente, panel de administración completo y cierre: **CI en GitHub Actions**, **8 tests E2E con Playwright**, publicación de imágenes en GHCR, compose de demo tipo producción con despliegue por SSH, base de datos limpia reproducible, README, guía de despliegue y caso de estudio. Las funcionalidades se construyen por porciones verticales; ver el [roadmap](#roadmap).
+> **Estado actual: Porción 6 (pagos en línea) implementada** — sitio público y catálogo, cuentas y seguridad, reservas del cliente, panel de administración completo, cierre (CI, demo, despliegue) y **pagos en línea con Mercado Pago Checkout Pro (API de Orders)**: retención de 15 minutos, reembolsos automáticos, proveedor `Fake` para tests/demo sin internet, pantalla de resultado de pago y métrica **Cobrado (S/)**. La validación manual con credenciales de prueba de Mercado Pago y túnel público está documentada en [`docs/deploy.md`](docs/deploy.md). Las funcionalidades se construyen por porciones verticales; ver el [roadmap](#roadmap).
 >
 > **Demo:** el despliegue está automatizado en [`.github/workflows/deploy-demo.yml`](.github/workflows/deploy-demo.yml) y documentado en [`docs/deploy.md`](docs/deploy.md). Para tener una URL pública solo falta configurar los secretos del servidor elegido en GitHub (ver [Demo y despliegue](#demo-y-despliegue)).
 
@@ -24,8 +24,9 @@ Este repositorio recoge su **reimplementación y mejora**: la aplicación se sep
 | Base de datos | MySQL | SQL Server 2025 + EF Core 10 |
 | Cuentas y sesión | Sesión por cookie, contraseñas con SHA-256 sin sal, admin por email fijo | Identity + JWT de acceso de vida corta + refresh token en cookie `HttpOnly`, roles `Admin`/`Cliente` |
 | Agenda | Disponibilidad según la duración actual del servicio, sin protección ante reservas simultáneas | Cita fija de 45 min, franjas cada 30 min, feriados y control de concurrencia |
-| Panel | Indicadores y exportación a PDF | Indicadores + **Ingresos (S/)**, calendario, PDF y Excel |
-| Calidad | Sin tests ni CI | 154 tests .NET (unitarios, integración con SQL Server real con Testcontainers y arquitectura), 8 E2E con Playwright, auditoría `axe-core` y CI en GitHub Actions |
+| Pagos | Pago coordinado en el centro | **Pago obligatorio en línea** con Mercado Pago Checkout Pro (API de Orders), retención de 15 min, reembolsos automáticos y proveedor `Fake` para tests/demo; al reservar, la franja se paga antes de confirmar |
+| Panel | Indicadores y exportación a PDF | Indicadores + **Ingresos (S/)**, **Cobrado (S/)**, estado de pago, calendario, PDF y Excel |
+| Calidad | Sin tests ni CI | 187 tests .NET (unitarios, integración con SQL Server real con Testcontainers y arquitectura), 8 E2E con Playwright, auditoría `axe-core` y CI en GitHub Actions |
 | Ejecución | Local | Docker Compose de desarrollo y de demo tipo producción (`db`, `api`, `web`), imágenes en GHCR y despliegue por SSH |
 
 ## Arquitectura
@@ -124,9 +125,9 @@ Sin SMTP configurado, el enlace de recuperación se escribe en el log de la API 
   - Acceso por propiedad: si un cliente intenta cancelar o reprogramar una cita ajena, la API responde `404`.
 - **Frontend**
   - Carrito de servicios **sin cantidades** y con **máximo 3 servicios por cita** (agregar uno ya presente no lo duplica y un cuarto no se permite), persistido en `localStorage`, con contador en la navbar y páginas `/carrito` y `/checkout`.
-  - En `/checkout` se elige fecha y franja disponible real; el login/registro devuelve al checkout tras autenticarse. Al confirmar se muestran las citas creadas y el carrito se vacía.
+  - En `/checkout` se elige fecha y franja disponible real; el login/registro devuelve al checkout tras autenticarse. Al confirmar se crea la retención y se redirige al pago (porción 6).
   - `/mis-reservas` lista próximas sesiones e historial, con cancelación confirmada y reprogramación en línea (misma validación de disponibilidad).
-  - El pago en línea no se implementa en esta porción: el pago se coordina en el centro. Los enlaces de WhatsApp siguen siendo `wa.me` sin mensajes automáticos.
+  - Los enlaces de WhatsApp siguen siendo `wa.me` sin mensajes automáticos. El pago en línea obligatorio y los reembolsos se añadieron en la **porción 6** (ver más abajo).
 - **Tests**
   - Unitarios de reglas de agenda (`BookingRulesTests`) y del caso de uso (`AppointmentServiceTests`): reservas múltiples, conflictos, feriados, ventana de 24 h, estados finales, reprogramación con precio vigente y marcado como atendida.
   - Integración HTTP contra SQL Server real (`AppointmentEndpointsTests`): disponibilidad, reserva simple y múltiple, rechazos por fecha/feriado/cierre, concurrencia real de dos solicitudes, cancelación, reprogramación, cita ajena y permisos de admin.
@@ -154,6 +155,7 @@ Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` est
 - **Indicadores por rango** (RN-IND-01 a 04):
   - Citas totales, programadas, atendidas y canceladas; tasa de cancelación (con 0 citas es `0 %`).
   - **Ingresos (S/)**: suma de `ServicePrice` de las citas `Atendida` del rango; programadas y canceladas no suman.
+  - **Cobrado (S/)**: suma de los pagos aprobados del rango (`Aprobado`/`ReembolsoParcial`) menos lo reembolsado, contando cada orden de pago una sola vez.
   - Reservas por día (barras apiladas con **Chart.js / react-chartjs-2**), top 5 de servicios (barras horizontales con tooltip de citas, atendidas e ingresos) y próximas 24 horas con nombre y teléfono del cliente.
   - **FullCalendar** mensual/semanal/diario con eventos por estado; al hacer clic en una cita se abre un modal de detalle (cliente, teléfono, hora, estado, precio, notas, WhatsApp y acceso a las reservas del día) y al hacer clic en un día se abren sus reservas. Al cambiar de mes se cargan los eventos de ese mes.
 - **Frontend:** cabecera con “Gestionar servicios” y “Exportar PDF” del rango activo, selector **Hoy / Semana / Mes / Personalizado** en hora de Lima, KPIs con contadores animados, gráficas Chart.js con animación y clic para filtrar reservas, calendario FullCalendar, próximas 24 horas con enlace `wa.me`, indicador “Actualizado HH:mm” y estados de carga/error/vacío con skeletons.
@@ -167,9 +169,9 @@ Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` est
 
 ### Reservas (`/admin/reservas`)
 
-- **Endpoint:** `GET /api/admin/appointments?from=&to=&status=&search=&serviceId=&page=&pageSize=` (por defecto, mes actual en Lima; `page=1`, `pageSize=10`, máximo 50). Devuelve las citas de la página con cliente (nombre, correo, teléfono), servicio, precio, notas, permisos de acción (`canCancel`, `canReschedule`, `canAttend`) y metadatos de paginación (`page`, `pageSize`, `totalItems`, `totalPages`).
-- Filtros por rango de fechas, estado, servicio y búsqueda por cliente/correo/servicio. Cualquier cambio de filtro vuelve a la página 1; una página fuera de rango se ajusta a la última disponible.
-- Acciones por cita reutilizando las reglas ya existentes: **reprogramar** (selector de disponibilidad real con `excludeAppointmentId`), **cancelar** (con confirmación; admin exento de 24 h), **marcar como atendida** (solo si la hora de inicio ya pasó) y **Avisar por WhatsApp** (`wa.me`) solo si el cliente tiene teléfono.
+- **Endpoint:** `GET /api/admin/appointments?from=&to=&status=&search=&serviceId=&page=&pageSize=` (por defecto, mes actual en Lima; `page=1`, `pageSize=10`, máximo 50). Devuelve las citas de la página con cliente (nombre, correo, teléfono), servicio, precio, notas, estado de pago (`paymentReference`, `paymentStatus`, `refundedAmount`), permisos de acción (`canCancel`, `canReschedule`, `canAttend`) y metadatos de paginación (`page`, `pageSize`, `totalItems`, `totalPages`). Incluye las citas `PendientePago` (retenciones de 15 min).
+- Filtros por rango de fechas, estado (incluye `PendientePago`), servicio y búsqueda por cliente/correo/servicio. Cualquier cambio de filtro vuelve a la página 1; una página fuera de rango se ajusta a la última disponible.
+- Acciones por cita reutilizando las reglas ya existentes: **reprogramar** (selector de disponibilidad real con `excludeAppointmentId`), **cancelar** (con confirmación; admin exento de 24 h y con reembolso automático si había pago), **marcar como atendida** (solo si la hora de inicio ya pasó) y **Avisar por WhatsApp** (`wa.me`) solo si el cliente tiene teléfono.
 - Tabla en escritorio y tarjetas en móvil.
 
 ### Clientes (`/admin/clientes`)
@@ -179,12 +181,12 @@ Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` est
 
 ### Reportes (`/admin/reportes`) y Configuración (`/admin/configuracion`)
 
-- **Reportes:** centro de exportación con rango de fechas, vista previa del resumen (Ingresos, citas por estado, tasa de cancelación y top de servicios) y descarga de PDF/Excel del rango.
+- **Reportes:** centro de exportación con rango de fechas, vista previa del resumen (Ingresos, Cobrado, citas por estado, tasa de cancelación y top de servicios) y descarga de PDF/Excel del rango.
 - **Configuración:** perfil del administrador (nombre y teléfono) y cambio de contraseña con confirmación, dentro del panel.
 
 ### Exportaciones
 
-- **Endpoint:** `GET /api/admin/appointments/export?format=pdf|xlsx&from=&to=&status=&search=&serviceId=`. Respeta los filtros activos y **no se pagina**: incluye todas las citas filtradas (no solo la página visible) con el resumen del rango (Ingresos, totales, tasa de cancelación).
+- **Endpoint:** `GET /api/admin/appointments/export?format=pdf|xlsx&from=&to=&status=&search=&serviceId=`. Respeta los filtros activos y **no se pagina**: incluye todas las citas filtradas (no solo la página visible) con el resumen del rango (Ingresos, Cobrado, totales, tasa de cancelación).
 - **Excel** con ClosedXML y **PDF** con QuestPDF (fuente Lato incluida por QuestPDF); ambos incluyen cliente, servicio, estado, precio, fecha/hora en Lima y notas.
 
 ### Datos de ejemplo y pruebas
@@ -245,6 +247,56 @@ docker compose -f docker-compose.demo.yml up -d --build   # http://localhost:808
 Los tests E2E crean datos de prueba; ejecuta el reset después de correr Playwright contra la demo
 para dejarla solo con los datos semilla. La guía de despliegue incluye HTTPS con Caddy, el detalle
 de secretos/variables, verificación y solución de problemas.
+
+## Pagos en línea (porción 6)
+
+El pago es **obligatorio dentro de la aplicación** (ya no se coordina en el centro) y se procesa con
+**Mercado Pago Checkout Pro mediante la API de Orders** (`/v1/orders`).
+
+- **Al reservar** se crea una orden de pago y las citas quedan en estado `PendientePago`, reteniendo
+  la franja durante **15 minutos**. El cliente es redirigido al checkout; la web muestra el
+  resultado en `/pago/{referencia}`.
+- **Retención y vencimiento**: si el pago no se aprueba en 15 minutos, un worker en segundo plano
+  libera la franja y cancela las citas pendientes (si el pago llegara tarde y aprobado, se reembolsa
+  por completo).
+- **Reembolsos automáticos**:
+  - El cliente puede cancelar con **24 horas o más** de anticipación: se devuelve automáticamente el
+    importe de la cita (total o parcial si la reserva tiene varios servicios; se procesa por el
+    monto exacto de cada cita). Con **menos de 24 horas** puede cancelar, pero no hay devolución.
+  - El administrador puede cancelar en cualquier momento con devolución automática.
+  - **Reprogramar** una cita pagada conserva el servicio y el importe pagado; solo cambia fecha y
+    hora. Si no estaba pagada, se aplica el precio vigente.
+- **Métrica Cobrado (S/)**: en el dashboard y en los reportes se muestra el dinero realmente cobrado
+  en el rango: pagos `Aprobado` o `ReembolsoParcial` menos lo reembolsado, contando cada orden de
+  pago una sola vez. **Ingresos (S/)** se mantiene igual (suma de citas `Atendida`). Las
+  exportaciones PDF/Excel incluyen el nuevo indicador.
+- **Proveedores**:
+  - `Fake` (por defecto en desarrollo y en la demo local): no cobra dinero real; simula el checkout
+    con botones “Simular pago aprobado / rechazado / dejar pendiente” en `/pago/{referencia}`.
+  - `MercadoPago` (por defecto fuera de desarrollo): credenciales solo por `.env` o user-secrets
+    (`PAYMENTS_PROVIDER`, `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`,
+    `PAYMENTS_HOLD_MINUTES`, `PAYMENTS_ALLOW_FAKE_IN_PRODUCTION`). El proveedor `Fake` no se permite
+    en `Production` salvo `PAYMENTS_ALLOW_FAKE_IN_PRODUCTION=true` (solo demo local).
+- **Webhook**: `POST /api/payments/webhook` valida la firma `x-signature` (HMAC-SHA256 con el
+  secreto del webhook), consulta la orden real en Mercado Pago y actualiza el estado. Responde
+  `200`/`201` en menos de 22 s; Mercado Pago reintenta cada 15 minutos.
+- **Seed demo**: cada cita sembrada tiene una orden de pago coherente (`Aprobado`/`Reembolsado`),
+  que no llama a ningún proveedor.
+- **Endpoints**:
+  - `POST /api/appointments` (ahora devuelve también `payment` con `reference`, `checkoutUrl`,
+    `expiresAtUtc`, `amount`).
+  - `GET /api/payments/{reference}` (estado de la orden con citas y reembolsos; solo su dueño o un
+    administrador).
+  - `POST /api/payments/{reference}/simulate` (solo con el proveedor `Fake`; cuerpo
+    `{ "outcome": "approved" | "rejected" | "pending" }`).
+  - `POST /api/payments/webhook` (público, verificado por firma).
+- **Tests**: `PaymentServiceTests`, `MercadoPagoWebhookVerifierTests` (unitarios),
+  `PaymentEndpointsTests` (integración) y la adaptación de los E2E a la simulación de pago, la
+  cancelación con reembolso y la reprogramación conservando el importe pagado. Total: **187 tests
+  .NET** (133 unitarios + 54 de integración) y 8 E2E.
+- **Guía de validación manual con Mercado Pago (sandbox)**: ver [`docs/deploy.md`](docs/deploy.md),
+  sección de pagos. Usa las credenciales de prueba en `.env` (nunca en el chat ni en el repositorio),
+  un túnel público para el webhook y un cliente con correo `@testuser.com`.
 
 ## Requisitos
 
@@ -332,8 +384,11 @@ Con Docker en marcha, los tests de integración levantan automáticamente un con
 - `AdminAppointmentServiceTests` (unitarios): rango por defecto del mes en Lima, filtros, permisos de acción, paginación con ajuste de página y validación de `pageSize`, exportación sin paginar y resumen/formato de exportación.
 - `DashboardEndpointsTests` (integración): permisos (`401`/`403`/`200`), indicadores y revenue del rango, top de servicios, calendario, próximas 24 horas con datos del cliente y rangos inválidos.
 - `AdminPanelEndpointsTests` (integración): CRUD de servicios y su efecto en el catálogo público, validaciones, filtros y paginación de reservas, paginación de clientes, exportaciones PDF/Excel que incluyen todas las filas filtradas, permisos y métricas de clientes.
+- `PaymentServiceTests` (unitarios): creación de la orden con retención de 15 min, expiración de retenciones y liberación de franjas, pago aprobado/rechazado/pendiente, reembolso total y parcial, política de cancelación (≥ 24 h con devolución, < 24 h sin devolución, admin siempre reembolsa), reprogramación pagada vs. no pagada, webhook firmado y cálculo de **Cobrado**.
+- `MercadoPagoWebhookVerifierTests` (unitarios): firma `x-signature` válida/inválida, `data.id` en minúsculas, encabezados ausentes y formato del manifiesto.
+- `PaymentEndpointsTests` (integración): endpoints de estado y simulación (solo Fake y solo dueño/admin), webhook público, estados de pago en citas del cliente y del panel, y `collected` en dashboard y exportaciones.
 
-En total son **154 tests** (la mayoría de integración se ejecutan contra SQL Server 2025 real).
+En total son **187 tests** (133 unitarios y 54 de integración; la mayoría de integración se ejecutan contra SQL Server 2025 real).
 
 Para el frontend:
 
@@ -355,8 +410,9 @@ npm run test:e2e
 ```
 
 La suite tiene **8 tests**: 6 en Chromium de escritorio y 2 en móvil (390 × 844). Cubre la web
-pública, el flujo completo de reserva y cancelación/reprogramación, el panel de administración
-(dashboard, tema oscuro, reservas con paginación real, servicios, clientes, reportes y
+pública, el flujo completo de reserva con pago `Fake` simulado, cancelación con reembolso parcial y
+reprogramación conservando el importe pagado, el panel de administración (dashboard con Cobrado,
+tema oscuro, reservas con paginación real, estado de pago, servicios, clientes, reportes y
 configuración) y la experiencia móvil. Los tests comparten la misma base, por lo que se ejecutan
 en serie (`workers: 1`) y crean datos únicos con marcas de tiempo; no se ejecutan contra una demo
 que deba quedar limpia sin hacer un reset después.
@@ -385,3 +441,4 @@ en web pública y panel, temas claro y oscuro).
 - [x] **Porción 3** — reservas del cliente (carrito, disponibilidad, crear, cancelar y reprogramar).
 - [x] **Porción 4** — panel de administración con layout propio (sidebar): dashboard con indicadores e Ingresos (S/) y gráficas Chart.js, calendario, próximas 24 horas, gestión de servicios, gestión de reservas y exportaciones PDF/Excel.
 - [x] **Porción 5 (cierre)** — code splitting, 8 tests E2E con Playwright, CI en GitHub Actions, publicación en GHCR, compose de demo tipo producción con despliegue por SSH, reset de base limpia, README, guía de despliegue y caso de estudio.
+- [x] **Porción 6** — pagos en línea obligatorios con Mercado Pago Checkout Pro (API de Orders): retención de 15 min, vencimiento automático, reembolsos totales/parciales, webhook firmado, proveedor `Fake` para tests/demo, pantalla de resultado `/pago/{referencia}`, estado de pago en cliente y panel, y métrica **Cobrado (S/)** en dashboard, reportes y exportaciones.

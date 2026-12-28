@@ -207,6 +207,62 @@ La primera build usa el código local y etiqueta las imágenes como
 `ghcr.io/jonavillanuevar/fisiomarca-api:latest` y `-web:latest`. Para usar las imágenes publicadas:
 `docker compose -f docker-compose.demo.yml pull` y luego `up -d`.
 
+### Pagos con Mercado Pago en pruebas (sandbox)
+
+El flujo completo con Mercado Pago se valida en local con **credenciales de prueba** y un túnel
+público temporal para que Mercado Pago pueda llamar al webhook (no se expone ningún servidor).
+
+1. En el panel de Mercado Pago (**Tus integraciones → FisioMarca → Checkout Pro / API de Orders**)
+   copia el **Access Token de pruebas** (`TEST-...`) y la **clave secreta del webhook**. Escríbelos
+   solo en `.env` (nunca en el chat, en capturas ni en el repositorio).
+2. Levanta un túnel público hacia la web local (nginx reenvía `/api` a la API):
+
+   ```powershell
+   cloudflared tunnel --url http://localhost:8080   # o: ngrok http 8080
+   ```
+
+   Copia la URL HTTPS que te da el túnel (por ejemplo `https://algo.trycloudflare.com`).
+3. Edita `.env` y recrea la pila para que la API use esa URL y Mercado Pago:
+
+   ```dotenv
+   APP_FRONTEND_URL=https://algo.trycloudflare.com
+   PAYMENTS_PROVIDER=MercadoPago
+   PAYMENTS_ALLOW_FAKE_IN_PRODUCTION=false
+   MERCADOPAGO_ACCESS_TOKEN=TEST-...
+   MERCADOPAGO_WEBHOOK_SECRET=...
+   ```
+
+   ```powershell
+   docker compose -f docker-compose.yml up -d --force-recreate api web
+   ```
+4. En el panel de Mercado Pago, configura la URL de notificación
+   `https://algo.trycloudflare.com/api/payments/webhook` con el tópico **Orders** (la API de Orders
+   no usa `notification_url` dentro de la orden). La API valida `x-signature`, consulta
+   `GET /v1/orders/{id}` y actualiza la orden; responde `200`/`201` en menos de 22 s.
+5. En la web, crea un cliente con correo terminado en **`@testuser.com`** (por ejemplo
+   `cliente.pago@testuser.com`): el sandbox de Mercado Pago solo acepta compradores de prueba con
+   ese dominio. Inicia sesión en una ventana privada, reserva y paga en el checkout con las
+   **tarjetas de prueba** que muestra el panel (titular `APRO` aprueba, `OTHE` rechaza, `CONT` deja
+   pendiente; documento `123456789`, vencimiento `11/30`, CVV `123`).
+6. Comprueba los casos:
+   - **Aprobado** (`APRO`): vuelve a `/pago/{referencia}`, las citas pasan a `Programada` y el
+     dashboard suma el importe en **Cobrado (S/)**.
+   - **Rechazado** (`OTHE`): la orden queda `Rechazado`, la franja se libera y no hay cobro.
+   - **Pendiente** (`CONT`): la orden sigue `Pendiente`; el webhook (o la consulta periódica) la
+     confirma cuando Mercado Pago la procesa. Si no se aprueba en 15 minutos, la retención vence y
+     la franja se libera; un pago aprobado tardío se reembolsa automáticamente.
+   - **Cancelación del cliente con ≥ 24 h**: reembolso automático del importe de la cita (total o
+     parcial); revisa el estado en `/pago/{referencia}` y en el panel de Mercado Pago. Con < 24 h no
+     hay devolución. **Cancelación del admin**: siempre reembolsa.
+   - **Reprogramación de una cita pagada**: conserva servicio e importe pagado y solo cambia fecha y
+     hora.
+7. Al terminar, vuelve a `.env` (`APP_FRONTEND_URL=http://localhost:8080`,
+   `PAYMENTS_PROVIDER=Fake`, sin credenciales) y recrea la pila:
+   `docker compose -f docker-compose.yml up -d --force-recreate api web`. Las órdenes del proveedor
+   `Fake` viven en memoria: tras reiniciar la API, las reservas pendientes antiguas ya no se pueden
+   simular (puedes cancelarlas desde **Mis reservas** y crear una nueva); las citas semilla
+   (`Demo`) no se ven afectadas.
+
 ## 8. Base de datos limpia para la demo
 
 Los tests E2E crean un cliente, un servicio inactivo y citas; si ejecutas Playwright contra una
