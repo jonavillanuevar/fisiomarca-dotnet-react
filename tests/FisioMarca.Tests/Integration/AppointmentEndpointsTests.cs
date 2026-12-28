@@ -88,7 +88,8 @@ public class AppointmentEndpointsTests
         Assert.Equal(new DateTime(2027, 1, 12, 12, 0, 0, DateTimeKind.Utc), appointment.StartUtc);
         Assert.Equal(new DateTime(2027, 1, 12, 12, 45, 0, DateTimeKind.Utc), appointment.EndUtc);
         Assert.Equal("Primera sesión", appointment.Notes);
-        Assert.False(appointment.CanCancel);
+        // La retención pendiente se puede cancelar (libera la franja sin cobro), pero no reprogramar.
+        Assert.True(appointment.CanCancel);
         Assert.False(appointment.CanReschedule);
 
         var payment = Assert.IsType<PaymentCheckoutDto>(booking.Payment);
@@ -497,6 +498,12 @@ public class AppointmentEndpointsTests
         var adminNearTermId = await InsertAppointmentAsync(session.Auth.User.Id, serviceId, DateTime.UtcNow.AddHours(11), "Cercana admin");
         var pastId = await InsertAppointmentAsync(session.Auth.User.Id, serviceId, DateTime.UtcNow.AddHours(-2), "Pasada");
         var futureId = await InsertAppointmentAsync(session.Auth.User.Id, serviceId, DateTime.UtcNow.AddHours(3), "Futura");
+
+        // La lista debe ofrecer cancelar (sin devolución) pero no reprogramar con menos de 24 h.
+        var listedNearTerm = (await GetMyAppointmentsAsync(client, session.Auth.AccessToken))
+            .Single(item => item.Id == nearTermId);
+        Assert.True(listedNearTerm.CanCancel);
+        Assert.False(listedNearTerm.CanReschedule);
 
         // Con menos de 24 h el cliente puede cancelar, pero sin devolución (cita antigua sin orden de pago).
         var clientCancel = await client.SendAsync(Request(

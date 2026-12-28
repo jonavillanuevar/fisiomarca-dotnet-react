@@ -545,8 +545,11 @@ public sealed class AppointmentService
 
     private static AppointmentDto ToDto(Appointment appointment, DateTime nowUtc, bool isAdmin)
     {
-        var canModify = appointment.Status == AppointmentStatus.Programada &&
-                        (isAdmin || BookingRules.MeetsClientNotice(appointment.StartUtc, nowUtc));
+        // Cancelar siempre está disponible para citas activas (con menos de 24 h el cliente
+        // cancela sin devolución); reprogramar exige el aviso mínimo de 24 h.
+        var canCancel = appointment.Status is AppointmentStatus.Programada or AppointmentStatus.PendientePago;
+        var canReschedule = appointment.Status == AppointmentStatus.Programada &&
+                            (isAdmin || BookingRules.MeetsClientNotice(appointment.StartUtc, nowUtc));
         var order = appointment.PaymentOrder;
         var canPay = appointment.Status == AppointmentStatus.PendientePago &&
                      order is not null &&
@@ -565,8 +568,8 @@ public sealed class AppointmentService
             appointment.Status.ToString(),
             appointment.Notes,
             DateTime.SpecifyKind(appointment.CreatedAtUtc, DateTimeKind.Utc),
-            canModify,
-            canModify,
+            canCancel,
+            canReschedule,
             order?.Reference,
             order?.Status.ToString(),
             canPay ? order?.CheckoutUrl : null,
