@@ -150,7 +150,6 @@ public sealed class MercadoPagoPaymentGateway : IPaymentGateway
         var paidFromPayments = 0m;
         var refunded = 0m;
         string? approvedPaymentId = null;
-        string? anyPaymentId = null;
 
         if (root.TryGetProperty("transactions", out var transactions) &&
             transactions.ValueKind == JsonValueKind.Object)
@@ -166,11 +165,16 @@ public sealed class MercadoPagoPaymentGateway : IPaymentGateway
                         continue;
                     }
 
-                    anyPaymentId ??= paymentId;
-                    var paymentStatus = GetString(payment, "status");
-                    if (string.Equals(paymentStatus, "approved", StringComparison.OrdinalIgnoreCase))
+                    // En la API de Orders un cobro aprobado figura como status "processed"
+                    // (status_detail "accredited"), no como "approved". Los intentos fallidos
+                    // ("failed"/"rejected_by_issuer") no deben guardarse como pago de la orden:
+                    // el comprador puede reintentar con otra tarjeta sobre la misma orden.
+                    var paymentState = MapStatus(
+                        GetString(payment, "status"),
+                        GetString(payment, "status_detail"));
+                    if (paymentState == PaymentGatewayStatus.Approved)
                     {
-                        approvedPaymentId = paymentId;
+                        approvedPaymentId ??= paymentId;
                         paidFromPayments += GetDecimal(payment, "paid_amount")
                                             ?? GetDecimal(payment, "amount")
                                             ?? 0m;
@@ -210,7 +214,7 @@ public sealed class MercadoPagoPaymentGateway : IPaymentGateway
             status,
             paidAmount,
             refunded,
-            approvedPaymentId ?? anyPaymentId,
+            approvedPaymentId,
             detail);
     }
 

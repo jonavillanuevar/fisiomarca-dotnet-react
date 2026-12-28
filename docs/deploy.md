@@ -256,7 +256,11 @@ público temporal para que Mercado Pago pueda llamar al webhook (no se expone ni
 6. Comprueba los casos:
    - **Aprobado** (`APRO`): vuelve a `/pago/{referencia}`, las citas pasan a `Programada` y el
      dashboard suma el importe en **Cobrado (S/)**.
-   - **Rechazado** (`OTHE`): la orden queda `Rechazado`, la franja se libera y no hay cobro.
+   - **Intento rechazado** (`OTHE`): Mercado Pago muestra “Tu tarjeta rechazó el pago” y deja la
+     orden en `action_required` (`waiting_retry`) para reintentar con otra tarjeta desde el mismo
+     checkout (“Pagar con otro medio”) mientras siga vigente la retención. En FisioMarca la orden
+     sigue `Pendiente` con ese detalle y el botón “Pagar ahora con Mercado Pago” permite reintentar;
+     si no se aprueba en 15 minutos, vence y libera la franja sin cobro.
    - **Pendiente** (`CONT`): la orden sigue `Pendiente`; el webhook (o la consulta periódica) la
      confirma cuando Mercado Pago la procesa. Si no se aprueba en 15 minutos, la retención vence y
      la franja se libera; un pago aprobado tardío se reembolsa automáticamente.

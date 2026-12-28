@@ -413,7 +413,9 @@ public sealed class PaymentService
             order.StatusDetail = snapshot.StatusDetail;
         }
 
-        if (!string.IsNullOrWhiteSpace(snapshot.ProviderPaymentId) && string.IsNullOrWhiteSpace(order.ProviderPaymentId))
+        // El snapshot solo trae el id de un pago aprobado; si la orden se reintentó tras un
+        // intento fallido, reemplaza al id anterior para que los reembolsos apunten al cobro real.
+        if (!string.IsNullOrWhiteSpace(snapshot.ProviderPaymentId))
         {
             order.ProviderPaymentId = snapshot.ProviderPaymentId;
         }
