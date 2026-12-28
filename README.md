@@ -7,7 +7,7 @@ Aplicación de gestión para una clínica de fisioterapia (Lima, Perú): catálo
 
 > **Diseño:** el frontend React usa una identidad propia (v2): azul marino profundo, azul eléctrico, superficies claras, tipografía Manrope, botones píldora, tarjetas redondeadas y animaciones de scroll con tilt, parallax y spotlight. Ver [`docs/design.md`](docs/design.md).
 >
-> **Estado actual: Porción 6 (pagos en línea) implementada** — sitio público y catálogo, cuentas y seguridad, reservas del cliente, panel de administración completo, cierre (CI, demo, despliegue) y **pagos en línea con Mercado Pago Checkout Pro (API de Orders)**: retención de 15 minutos, reembolsos automáticos, proveedor `Fake` para tests/demo sin internet, pantalla de resultado de pago y métrica **Cobrado (S/)**. La validación manual con credenciales de prueba de Mercado Pago y túnel público está documentada en [`docs/deploy.md`](docs/deploy.md). Las funcionalidades se construyen por porciones verticales; ver el [roadmap](#roadmap).
+> **Estado actual: Porción 6 (pagos en línea) implementada** — sitio público y catálogo, cuentas y seguridad, reservas del cliente, panel de administración completo, cierre (CI, demo, despliegue) y **pagos en línea con Mercado Pago Checkout Pro (API de Orders)**: retención de 15 minutos, reembolsos automáticos, proveedor `Fake` para tests/demo sin internet, pantalla de resultado de pago y métrica **Cobrado (S/)**. La validación manual con el sandbox de Mercado Pago (pago aprobado, reintento tras rechazo, vencimiento de retención, reembolsos total y parcial, cancelación por la clínica y reprogramación) quedó comprobada y el procedimiento está documentado en [`docs/deploy.md`](docs/deploy.md). Las funcionalidades se construyen por porciones verticales; ver el [roadmap](#roadmap).
 >
 > **Demo:** el despliegue está automatizado en [`.github/workflows/deploy-demo.yml`](.github/workflows/deploy-demo.yml) y documentado en [`docs/deploy.md`](docs/deploy.md). Para tener una URL pública solo falta configurar los secretos del servidor elegido en GitHub (ver [Demo y despliegue](#demo-y-despliegue)).
 
@@ -26,7 +26,7 @@ Este repositorio recoge su **reimplementación y mejora**: la aplicación se sep
 | Agenda | Disponibilidad según la duración actual del servicio, sin protección ante reservas simultáneas | Cita fija de 45 min, franjas cada 30 min, feriados y control de concurrencia |
 | Pagos | Pago coordinado en el centro | **Pago obligatorio en línea** con Mercado Pago Checkout Pro (API de Orders), retención de 15 min, reembolsos automáticos y proveedor `Fake` para tests/demo; al reservar, la franja se paga antes de confirmar |
 | Panel | Indicadores y exportación a PDF | Indicadores + **Ingresos (S/)**, **Cobrado (S/)**, estado de pago, calendario, PDF y Excel |
-| Calidad | Sin tests ni CI | 187 tests .NET (unitarios, integración con SQL Server real con Testcontainers y arquitectura), 8 E2E con Playwright, auditoría `axe-core` y CI en GitHub Actions |
+| Calidad | Sin tests ni CI | 192 tests .NET (unitarios, integración con SQL Server real con Testcontainers y arquitectura), 8 E2E con Playwright, auditoría `axe-core` y CI en GitHub Actions |
 | Ejecución | Local | Docker Compose de desarrollo y de demo tipo producción (`db`, `api`, `web`), imágenes en GHCR y despliegue por SSH |
 
 ## Arquitectura
@@ -206,7 +206,7 @@ Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` est
   calendario, tema oscuro persistente, reservas/clientes/servicios, paginación real, exportación
   PDF/Excel, drawer móvil y ausencia de scroll horizontal.
 - **Integración continua** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): jobs de
-  backend (154 tests con Testcontainers), frontend (lint + build), E2E (levanta `db + api + web`,
+  backend (192 tests, con Testcontainers para la integración), frontend (lint + build), E2E (levanta `db + api + web`,
   ejecuta Playwright y publica reporte y logs) y publicación de imágenes en GHCR (`api` y `web`
   con tags `latest` y `sha-<commit>`) solo si todo pasa en `main`.
 - **Demo tipo producción**: [`docker-compose.demo.yml`](docker-compose.demo.yml) ejecuta la API en
@@ -290,10 +290,11 @@ El pago es **obligatorio dentro de la aplicación** (ya no se coordina en el cen
   - `POST /api/payments/{reference}/simulate` (solo con el proveedor `Fake`; cuerpo
     `{ "outcome": "approved" | "rejected" | "pending" }`).
   - `POST /api/payments/webhook` (público, verificado por firma).
-- **Tests**: `PaymentServiceTests`, `MercadoPagoWebhookVerifierTests` (unitarios),
-  `PaymentEndpointsTests` (integración) y la adaptación de los E2E a la simulación de pago, la
-  cancelación con reembolso y la reprogramación conservando el importe pagado. Total: **187 tests
-  .NET** (133 unitarios + 54 de integración) y 8 E2E.
+- **Tests**: `PaymentServiceTests`, `MercadoPagoWebhookVerifierTests`,
+  `MercadoPagoPaymentGatewayTests` (unitarios), `PaymentEndpointsTests` (integración) y la
+  adaptación de los E2E a la simulación de pago, la cancelación con reembolso y la reprogramación
+  conservando el importe pagado. Total: **192 tests .NET** (138 unitarios + 54 de integración) y
+  8 E2E.
 - **Guía de validación manual con Mercado Pago (sandbox)**: ver [`docs/deploy.md`](docs/deploy.md),
   sección de pagos. Usa las credenciales de prueba en `.env` (nunca en el chat ni en el repositorio),
   un túnel público para el webhook y un cliente con correo `@testuser.com`.
@@ -386,9 +387,10 @@ Con Docker en marcha, los tests de integración levantan automáticamente un con
 - `AdminPanelEndpointsTests` (integración): CRUD de servicios y su efecto en el catálogo público, validaciones, filtros y paginación de reservas, paginación de clientes, exportaciones PDF/Excel que incluyen todas las filas filtradas, permisos y métricas de clientes.
 - `PaymentServiceTests` (unitarios): creación de la orden con retención de 15 min, expiración de retenciones y liberación de franjas, pago aprobado/rechazado/pendiente, reembolso total y parcial, política de cancelación (≥ 24 h con devolución, < 24 h sin devolución, admin siempre reembolsa), reprogramación pagada vs. no pagada, webhook firmado y cálculo de **Cobrado**.
 - `MercadoPagoWebhookVerifierTests` (unitarios): firma `x-signature` válida/inválida, `data.id` en minúsculas, encabezados ausentes y formato del manifiesto.
+- `MercadoPagoPaymentGatewayTests` (unitarios): lectura de la orden de Mercado Pago (cobro `processed`/`accredited`, intento rechazado en `waiting_retry` sin guardar el pago fallido, reembolsos procesados ignorando los rechazados) y extracción del id real del reembolso.
 - `PaymentEndpointsTests` (integración): endpoints de estado y simulación (solo Fake y solo dueño/admin), webhook público, estados de pago en citas del cliente y del panel, y `collected` en dashboard y exportaciones.
 
-En total son **187 tests** (133 unitarios y 54 de integración; la mayoría de integración se ejecutan contra SQL Server 2025 real).
+En total son **192 tests** (138 unitarios y 54 de integración; la mayoría de integración se ejecutan contra SQL Server 2025 real).
 
 Para el frontend:
 
