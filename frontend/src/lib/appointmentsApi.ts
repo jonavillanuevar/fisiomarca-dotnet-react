@@ -3,7 +3,9 @@ import type {
   Availability,
   BookingResult,
   CreateAppointmentPayload,
+  PaymentStatusDetail,
   RescheduleAppointmentPayload,
+  SimulationOutcome,
 } from '../types/appointments'
 import { request } from './authApi'
 
@@ -71,6 +73,32 @@ export function rescheduleAppointment(
     body: payload,
     accessToken,
   })
+}
+
+/** Estado actual de una orden de pago (pantalla de resultado y panel). */
+export function getPaymentStatus(
+  accessToken: string,
+  reference: string,
+): Promise<PaymentStatusDetail> {
+  return request<PaymentStatusDetail>(`/api/payments/${encodeURIComponent(reference)}`, {
+    accessToken,
+  })
+}
+
+/** Solo con el proveedor Fake: aprueba, rechaza o deja pendiente una orden simulada. */
+export function simulatePayment(
+  accessToken: string,
+  reference: string,
+  outcome: SimulationOutcome,
+): Promise<PaymentStatusDetail> {
+  return request<PaymentStatusDetail>(
+    `/api/payments/${encodeURIComponent(reference)}/simulate`,
+    {
+      method: 'POST',
+      body: { outcome },
+      accessToken,
+    },
+  )
 }
 
 /** Solo administrador: marca como Atendida una cita Programada ya iniciada. */

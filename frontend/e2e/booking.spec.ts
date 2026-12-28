@@ -1,8 +1,29 @@
 import { expect, test } from '@playwright/test'
 import { DEMO_CLIENT, uniqueSuffix } from './helpers'
 
+/** Fecha yyyy-MM-dd en Lima, N días hábiles después de hoy (siempre con ≥ 24 h de anticipación). */
+function businessDateInput(daysAhead: number): string {
+  const limaToday = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Lima',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+  const [year, month, day] = limaToday.split('-').map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
+  let remaining = daysAhead
+
+  while (remaining > 0) {
+    date.setUTCDate(date.getUTCDate() + 1)
+    const weekday = date.getUTCDay()
+    if (weekday !== 0 && weekday !== 6) remaining -= 1
+  }
+
+  return date.toISOString().slice(0, 10)
+}
+
 test.describe('Reserva del cliente', () => {
-  test('carrito (2 servicios) → registro → checkout → mis reservas (cancelar y reprogramar)', async ({
+  test('carrito (2 servicios) → registro → checkout → pago Fake → mis reservas (cancelar con reembolso y reprogramar)', async ({
     page,
   }) => {
     const suffix = uniqueSuffix()
@@ -46,23 +67,40 @@ test.describe('Reserva del cliente', () => {
     await expect(page).toHaveURL(/\/checkout$/)
     await expect(page.getByRole('heading', { name: '2 servicios' })).toBeVisible()
 
-    // 4) Elegir la primera franja disponible y confirmar la reserva múltiple.
+    // 4) Elegir una franja con más de 24 h de anticipación y pagar (proveedor Fake).
+    const appointmentDate = businessDateInput(3)
+    const availabilityResponse = page.waitForResponse(
+      (candidate) =>
+        candidate.url().includes('/api/appointments/availability') &&
+        candidate.url().includes(`date=${appointmentDate}`) &&
+        candidate.ok(),
+    )
+    await page.locator('#checkout-date').fill(appointmentDate)
+    await availabilityResponse
+
     const slot = page.locator('main button[aria-pressed]:not([disabled])').first()
     await expect(slot).toBeVisible()
     await slot.click()
     await expect(page.locator('main button[aria-pressed="true"]')).toHaveCount(1)
     await page.locator('#checkout-notes').fill('Reserva creada por la prueba E2E')
 
-    await page.getByRole('button', { name: 'Confirmar reserva' }).click()
-    await expect(page.getByRole('heading', { name: '¡Reserva confirmada!' })).toBeVisible()
+    await page.getByRole('button', { name: 'Pagar y reservar' }).click()
+    await expect(page).toHaveURL(/\/pago\/[^/]+$/)
+
+    // 5) Pantalla de resultado: estado pendiente → simular pago aprobado con Fake.
+    await expect(page.getByRole('heading', { name: 'Pago pendiente' })).toBeVisible()
+    await expect(page.getByText('Importe total')).toBeVisible()
+    await expect(page.getByText('S/ 130').first()).toBeVisible()
+    await page.getByRole('button', { name: 'Simular pago aprobado' }).click()
+    await expect(page.getByRole('heading', { name: '¡Pago aprobado!' })).toBeVisible()
+
     const confirmed = page.locator('main li', { hasText: 'Cita #' })
     await expect(confirmed).toHaveCount(2)
     await expect(page.locator('main li', { hasText: 'Descarga muscular' })).toBeVisible()
     await expect(page.locator('main li', { hasText: 'Masaje relajante' })).toBeVisible()
     await expect(page.locator('main li', { hasText: 'Programada' })).toHaveCount(2)
-    await expect(page.getByText('S/ 130').first()).toBeVisible()
 
-    // 5) Mis reservas: aparecen las dos citas.
+    // 6) Mis reservas: aparecen las dos citas pagadas.
     await page.getByRole('link', { name: 'Ver mis reservas' }).click()
     await expect(page).toHaveURL(/\/mis-reservas$/)
 
@@ -70,17 +108,22 @@ test.describe('Reserva del cliente', () => {
     const rescheduledArticle = page.locator('article', { hasText: 'Masaje relajante' })
     await expect(canceledArticle).toBeVisible()
     await expect(rescheduledArticle).toBeVisible()
+    await expect(canceledArticle.getByText('Pagado', { exact: true })).toBeVisible()
 
-    // 6) Cancelar la primera cita (con confirmación).
+    // 7) Cancelar la primera cita con ≥ 24 h: devolución automática (reembolso parcial).
     await canceledArticle.getByRole('button', { name: 'Cancelar cita' }).click()
+    await expect(canceledArticle.getByText(/Se devolverá automáticamente/)).toBeVisible()
     await canceledArticle.getByRole('button', { name: 'Sí, cancelar' }).click()
-    await expect(
-      page.getByText('Cita cancelada. La franja quedó libre nuevamente.'),
-    ).toBeVisible()
+    await expect(page.getByText(/Se procesó la devolución automática/)).toBeVisible()
     await expect(canceledArticle.getByText('Cancelada', { exact: true })).toBeVisible()
+    await expect(canceledArticle.getByText('Reembolso parcial', { exact: true })).toBeVisible()
+    await expect(canceledArticle.getByText(/Reembolsado: S\//)).toBeVisible()
 
-    // 7) Reprogramar la segunda cita (la propia franja queda disponible al excluirse).
+    // 8) Reprogramar la segunda cita: se conserva el servicio y el importe pagado.
     await rescheduledArticle.getByRole('button', { name: 'Reprogramar' }).click()
+    await expect(
+      rescheduledArticle.getByText(/Se conserva el servicio y el importe pagado/),
+    ).toBeVisible()
     const rescheduleSlot = rescheduledArticle
       .locator('button[aria-pressed]:not([disabled])')
       .first()
@@ -88,17 +131,19 @@ test.describe('Reserva del cliente', () => {
     await rescheduleSlot.click()
     await rescheduledArticle.getByRole('button', { name: 'Guardar nueva fecha' }).click()
     await expect(
-      page.getByText('Cita reprogramada correctamente. Se aplicó el precio vigente del servicio.'),
+      page.getByText('Cita reprogramada correctamente. Se conserva el servicio y el importe pagado.'),
     ).toBeVisible()
     await expect(rescheduledArticle.getByText('Programada', { exact: true })).toBeVisible()
+    await expect(rescheduledArticle.getByText('Reembolso parcial', { exact: true })).toBeVisible()
 
-    // 8) La sesión y las citas persisten tras recargar (refresh token en cookie HttpOnly).
+    // 9) La sesión y las citas persisten tras recargar (refresh token en cookie HttpOnly).
     await page.reload()
     await expect(rescheduledArticle).toBeVisible()
     await expect(rescheduledArticle.getByText('Programada', { exact: true })).toBeVisible()
+    await expect(rescheduledArticle.getByText('Reembolso parcial', { exact: true })).toBeVisible()
     await expect(canceledArticle.getByText('Cancelada', { exact: true })).toBeVisible()
 
-    // 9) Un cliente no puede entrar al panel.
+    // 10) Un cliente no puede entrar al panel.
     await page.goto('/admin')
     await expect(page.getByRole('heading', { name: 'Acceso restringido' })).toBeVisible()
     await expect(page).toHaveURL(/\/admin$/)

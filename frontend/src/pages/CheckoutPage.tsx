@@ -3,12 +3,10 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
-  CheckCircle2,
-  Clock3,
   LoaderCircle,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { SlotPicker } from '../components/booking/SlotPicker'
 import { Reveal } from '../components/ui/Reveal'
 import { useAuth } from '../context/auth-context'
@@ -16,17 +14,30 @@ import { useCart } from '../context/cart-context'
 import { createAppointment, getAvailability } from '../lib/appointmentsApi'
 import {
   formatDateInputLong,
-  limaTime,
-  limaTimeRange,
   nextBusinessDateInput,
   todayLimaInput,
 } from '../lib/appointments'
 import { ApiError } from '../lib/authApi'
 import { formatSoles } from '../lib/format'
-import type { Availability, BookingResult } from '../types/appointments'
+import type { Availability } from '../types/appointments'
+
+/** Devuelve la ruta interna si la URL del checkout pertenece a esta misma web; si no, null. */
+function internalPath(url: string): string | null {
+  if (url.startsWith('/')) return url
+  try {
+    const parsed = new URL(url)
+    if (parsed.origin === window.location.origin) {
+      return `${parsed.pathname}${parsed.search}${parsed.hash}`
+    }
+  } catch {
+    // URL externa o mal formada: se trata como externa.
+  }
+  return null
+}
 
 export function CheckoutPage() {
   const { withAuth } = useAuth()
+  const navigate = useNavigate()
   const { items, count, total, clear } = useCart()
   const serviceIds = useMemo(() => items.map((item) => item.id), [items])
 
@@ -39,7 +50,6 @@ export function CheckoutPage() {
   const [notes, setNotes] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [bookingError, setBookingError] = useState<string | null>(null)
-  const [result, setResult] = useState<BookingResult | null>(null)
 
   useEffect(() => {
     if (serviceIds.length === 0) return
@@ -87,8 +97,20 @@ export function CheckoutPage() {
           notes: notes.trim() || null,
         }),
       )
-      setResult(booking)
+      const checkoutUrl = booking.payment?.checkoutUrl
+      if (!checkoutUrl) {
+        setBookingError('La reserva se creó, pero no se pudo iniciar el pago. Revisa "Mis reservas".')
+        setAttempt((value) => value + 1)
+        return
+      }
+
       clear()
+      const localPath = internalPath(checkoutUrl)
+      if (localPath) {
+        navigate(localPath)
+      } else {
+        window.location.assign(checkoutUrl)
+      }
     } catch (error) {
       setBookingError(
         error instanceof ApiError
@@ -119,7 +141,8 @@ export function CheckoutPage() {
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/70">
               Elige el día y la hora que mejor te acomoden. Crearemos una cita de 45 minutos por
-              cada servicio, de forma consecutiva.
+              cada servicio, de forma consecutiva, y reservaremos tu franja durante 15 minutos
+              mientras completas el pago en línea.
             </p>
           </Reveal>
         </div>
@@ -127,81 +150,7 @@ export function CheckoutPage() {
 
       <section className="relative z-10 pb-24 pt-10">
         <div className="v2-container">
-          {result ? (
-            <Reveal variant="scale">
-              <div className="mx-auto max-w-4xl overflow-hidden rounded-[2.2rem] border border-line bg-white shadow-[0_30px_70px_-40px_rgba(3,15,43,0.45)]">
-                <div className="v2-blue-pattern px-6 py-10 text-center text-white sm:px-10">
-                  <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-white text-electric shadow-[0_16px_30px_-16px_rgba(3,15,43,0.5)]">
-                    <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
-                  </span>
-                  <h2 className="mt-5 text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
-                    ¡Reserva confirmada!
-                  </h2>
-                  <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
-                    Te esperamos en FisioMarca, Los Olivos. Puedes revisar, cancelar o reprogramar
-                    tus citas desde “Mis reservas”.
-                  </p>
-                </div>
-
-                <div className="p-6 sm:p-8 lg:p-10">
-                  <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
-                    <div>
-                      <span className="v2-label mb-1">Fecha y hora</span>
-                      <p className="text-xl font-extrabold tracking-[-0.03em] text-ink">
-                        {formatDateInputLong(date)}
-                      </p>
-                      <p className="mt-1 flex items-center gap-2 text-sm font-semibold text-muted">
-                        <Clock3 className="h-4 w-4 text-electric" aria-hidden="true" />
-                        {limaTime(result.startUtc)} – {limaTime(result.endUtc)} ·{' '}
-                        {result.totalDurationMinutes} min
-                      </p>
-                    </div>
-                    <div className="text-left sm:text-right">
-                      <span className="v2-label mb-1">Total</span>
-                      <p className="text-3xl font-extrabold tracking-[-0.04em] text-ink">
-                        {formatSoles(result.totalPrice)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <ul className="mt-5 space-y-3">
-                    {result.appointments.map((appointment) => (
-                      <li
-                        key={appointment.id}
-                        className="flex flex-col justify-between gap-2 rounded-[1.4rem] bg-mist px-4 py-3.5 sm:flex-row sm:items-center sm:gap-4"
-                      >
-                        <div>
-                          <p className="font-extrabold text-ink">{appointment.serviceName}</p>
-                          <p className="mt-0.5 text-xs font-semibold text-muted">
-                            {limaTimeRange(appointment.startUtc, appointment.endUtc)} · Cita #
-                            {appointment.id}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
-                            {appointment.status}
-                          </span>
-                          <span className="font-extrabold text-ink">
-                            {formatSoles(appointment.servicePrice)}
-                          </span>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                    <Link to="/mis-reservas" className="v2-btn v2-btn-blue">
-                      Ver mis reservas
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                    <Link to="/" className="v2-btn v2-btn-outline-dark">
-                      Volver al inicio
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          ) : items.length === 0 ? (
+          {items.length === 0 ? (
             <Reveal variant="scale">
               <div className="mx-auto flex max-w-xl flex-col items-center rounded-[2.2rem] border border-line bg-white px-6 py-14 text-center shadow-[0_30px_70px_-40px_rgba(3,15,43,0.45)] sm:px-10">
                 <span className="grid h-16 w-16 place-items-center rounded-full bg-electric/10 text-electric">
@@ -279,8 +228,10 @@ export function CheckoutPage() {
                   </dl>
 
                   <p className="mt-5 rounded-[1.2rem] bg-mist px-4 py-3 text-xs leading-relaxed text-muted">
-                    El pago se coordina en el centro. No se realiza ningún cobro en línea en esta
-                    etapa.
+                    El pago es obligatorio en línea con Mercado Pago. Al confirmar reservamos tu
+                    franja durante 15 minutos; si el pago no se completa, la franja se libera.
+                    Puedes cancelar con 24 horas o más de anticipación y recibirás la devolución
+                    automática a tu medio de pago.
                   </p>
                 </aside>
               </Reveal>
@@ -409,11 +360,11 @@ export function CheckoutPage() {
                       {submitting ? (
                         <>
                           <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
-                          Confirmando…
+                          Creando reserva…
                         </>
                       ) : (
                         <>
-                          Confirmar reserva
+                          Pagar y reservar
                           <ArrowRight className="h-4 w-4" aria-hidden="true" />
                         </>
                       )}

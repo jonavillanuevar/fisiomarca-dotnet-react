@@ -21,6 +21,7 @@ import {
   CalendarX2,
   CheckCircle2,
   Clock3,
+  Coins,
   FileText,
   LoaderCircle,
   MessageCircle,
@@ -635,10 +636,11 @@ export function AdminHomePage() {
 
       {!data && loading ? (
         <div className="space-y-4">
-          <div className="grid gap-4 lg:grid-cols-12">
-            <div className="h-44 animate-pulse rounded-[1.8rem] bg-white/80 lg:col-span-5" />
-            <div className="h-44 animate-pulse rounded-[1.8rem] bg-white/80 lg:col-span-3" />
-            <div className="h-44 animate-pulse rounded-[1.8rem] bg-white/80 lg:col-span-4" />
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <div className="h-44 animate-pulse rounded-[1.8rem] bg-white/80" />
+            <div className="h-44 animate-pulse rounded-[1.8rem] bg-white/80" />
+            <div className="h-44 animate-pulse rounded-[1.8rem] bg-white/80" />
+            <div className="h-44 animate-pulse rounded-[1.8rem] bg-white/80" />
           </div>
           <div className="grid gap-6 lg:grid-cols-12">
             <div className="h-96 animate-pulse rounded-[1.8rem] bg-white/80 lg:col-span-7" />
@@ -651,10 +653,10 @@ export function AdminHomePage() {
           className={`space-y-6 transition-opacity duration-300 ${loading ? 'opacity-60' : 'opacity-100'}`}
         >
           {/* KPIs principales */}
-          <div className="grid gap-4 lg:grid-cols-12">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <motion.div
               {...cardMotion(0)}
-              className="relative overflow-hidden rounded-[1.8rem] bg-[linear-gradient(135deg,#061A4A_0%,#0B2D7A_60%,#1F5BFF_140%)] p-6 text-white shadow-[0_24px_55px_-30px_rgba(3,15,43,0.75)] sm:p-7 lg:col-span-5"
+              className="relative overflow-hidden rounded-[1.8rem] bg-[linear-gradient(135deg,#061A4A_0%,#0B2D7A_60%,#1F5BFF_140%)] p-6 text-white shadow-[0_24px_55px_-30px_rgba(3,15,43,0.75)]"
             >
               <div
                 aria-hidden="true"
@@ -670,7 +672,7 @@ export function AdminHomePage() {
                     <Wallet className="h-5 w-5" aria-hidden="true" />
                   </motion.span>
                 </div>
-                <p className="mt-5 text-4xl font-extrabold tracking-[-0.04em] sm:text-5xl">
+                <p className="mt-5 text-3xl font-extrabold tracking-[-0.04em] 2xl:text-4xl">
                   {formatCurrency(summary.revenue)}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-white/65">
@@ -681,8 +683,35 @@ export function AdminHomePage() {
             </motion.div>
 
             <motion.div
-              {...cardMotion(0.06)}
-              className="flex flex-col rounded-[1.8rem] border border-line bg-white p-6 shadow-[0_20px_45px_-35px_rgba(3,15,43,0.35)] lg:col-span-3"
+              {...cardMotion(0.04)}
+              className="relative overflow-hidden rounded-[1.8rem] bg-[linear-gradient(135deg,#064E3B_0%,#047857_60%,#10B981_140%)] p-6 text-white shadow-[0_24px_55px_-30px_rgba(6,78,59,0.75)]"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-emerald-300/30 blur-3xl"
+              />
+              <div className="relative">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="v2-eyebrow text-emerald-100">Cobrado (S/)</span>
+                  <motion.span
+                    whileHover={{ rotate: -8, scale: 1.08 }}
+                    className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-emerald-100"
+                  >
+                    <Coins className="h-5 w-5" aria-hidden="true" />
+                  </motion.span>
+                </div>
+                <p className="mt-5 text-3xl font-extrabold tracking-[-0.04em] 2xl:text-4xl">
+                  {formatCurrency(summary.collected)}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-white/70">
+                  Pagos aprobados del rango menos lo reembolsado. Cada reserva cuenta una sola vez.
+                </p>
+              </div>
+            </motion.div>
+
+            <motion.div
+              {...cardMotion(0.08)}
+              className="flex flex-col rounded-[1.8rem] border border-line bg-white p-6 shadow-[0_20px_45px_-35px_rgba(3,15,43,0.35)]"
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="v2-label mb-0">Citas totales</span>
@@ -702,7 +731,7 @@ export function AdminHomePage() {
 
             <motion.div
               {...cardMotion(0.12)}
-              className="flex flex-col rounded-[1.8rem] border border-line bg-white p-6 shadow-[0_20px_45px_-35px_rgba(3,15,43,0.35)] lg:col-span-4"
+              className="flex flex-col rounded-[1.8rem] border border-line bg-white p-6 shadow-[0_20px_45px_-35px_rgba(3,15,43,0.35)]"
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="v2-label mb-0">Tasa de cancelación</span>

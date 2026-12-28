@@ -26,6 +26,9 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage').then((module) => ({
 const MyAppointmentsPage = lazy(() =>
   import('./pages/MyAppointmentsPage').then((module) => ({ default: module.MyAppointmentsPage })),
 )
+const PaymentResultPage = lazy(() =>
+  import('./pages/PaymentResultPage').then((module) => ({ default: module.PaymentResultPage })),
+)
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })))
 
 const AdminLayout = lazy(() =>
@@ -68,6 +71,7 @@ function App() {
               <Route path="restablecer-password" element={<ResetPasswordPage />} />
               <Route element={<RequireAuth />}>
                 <Route path="checkout" element={<CheckoutPage />} />
+                <Route path="pago/:reference" element={<PaymentResultPage />} />
                 <Route path="mis-reservas" element={<MyAppointmentsPage />} />
                 <Route path="mi-cuenta" element={<ProfilePage />} />
               </Route>

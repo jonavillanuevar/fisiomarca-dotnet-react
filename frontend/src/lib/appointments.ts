@@ -93,3 +93,23 @@ export function limaTime(utc: string): string {
 export function limaTimeRange(startUtc: string, endUtc: string): string {
   return `${limaTime(startUtc)} – ${limaTime(endUtc)}`
 }
+
+/** Horas que faltan desde ahora hasta una fecha UTC ISO (negativo si ya pasó). */
+export function hoursUntil(utc: string): number {
+  return (parseUtc(utc).getTime() - Date.now()) / 3_600_000
+}
+
+/** "28 dic 2026, 11:52" en Lima a partir de un UTC ISO. */
+export function limaDateTime(utc: string): string {
+  return new Intl.DateTimeFormat('es-PE', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: LIMA_TIME_ZONE,
+  })
+    .format(parseUtc(utc))
+    .replace('.', '')
+}

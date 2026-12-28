@@ -1,3 +1,5 @@
+import type { PaymentStatus } from './appointments'
+
 export interface DashboardSummary {
   totalAppointments: number
   scheduled: number
@@ -5,6 +7,7 @@ export interface DashboardSummary {
   cancelled: number
   cancellationRate: number
   revenue: number
+  collected: number
 }
 
 export interface DashboardDay {
@@ -117,12 +120,15 @@ export interface AdminAppointment {
   servicePrice: number
   startUtc: string
   endUtc: string
-  status: 'Programada' | 'Atendida' | 'Cancelada'
+  status: 'PendientePago' | 'Programada' | 'Atendida' | 'Cancelada'
   notes: string | null
   createdAtUtc: string
   canCancel: boolean
   canReschedule: boolean
   canAttend: boolean
+  paymentReference: string | null
+  paymentStatus: PaymentStatus | null
+  refundedAmount: number
 }
 
 export interface AdminAppointmentList {

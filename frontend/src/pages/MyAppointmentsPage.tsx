@@ -5,6 +5,7 @@ import {
   CalendarX2,
   CheckCircle2,
   Clock3,
+  CreditCard,
   LoaderCircle,
   MessageCircle,
   RefreshCw,
@@ -23,17 +24,21 @@ import {
 } from '../lib/appointmentsApi'
 import {
   formatDateInputLong,
+  hoursUntil,
   limaDateInputFromUtc,
   limaDateParts,
+  limaDateTime,
   limaTimeRange,
   todayLimaInput,
 } from '../lib/appointments'
 import { ApiError } from '../lib/authApi'
 import { whatsAppUrl } from '../lib/constants'
 import { formatSoles } from '../lib/format'
+import { isPaidStatus, paymentStatusLabels, paymentStatusStyles } from '../lib/payments'
 import type { Appointment, Availability } from '../types/appointments'
 
 const statusStyles: Record<Appointment['status'], string> = {
+  PendientePago: 'bg-amber-50 text-amber-700',
   Programada: 'bg-electric/10 text-electric',
   Atendida: 'bg-emerald-50 text-emerald-700',
   Cancelada: 'bg-red-50 text-red-600',
@@ -137,13 +142,40 @@ export function MyAppointmentsPage() {
     setActionError(null)
     setActionSuccess(null)
 
+    const previous = appointments.find((appointment) => appointment.id === appointmentId)
     try {
       const updated = await withAuth((token) => cancelAppointment(token, appointmentId))
-      setAppointments((previous) =>
-        previous.map((appointment) => (appointment.id === updated.id ? updated : appointment)),
+      setAppointments((current) =>
+        current.map((appointment) => {
+          if (appointment.id === updated.id) return updated
+          // Las citas de una misma orden comparten estado de pago y reembolso.
+          if (updated.paymentReference && appointment.paymentReference === updated.paymentReference) {
+            return {
+              ...appointment,
+              paymentStatus: updated.paymentStatus,
+              refundedAmount: updated.refundedAmount,
+              checkoutUrl: updated.checkoutUrl,
+            }
+          }
+          return appointment
+        }),
       )
       setConfirmingCancelId(null)
-      setActionSuccess('Cita cancelada. La franja quedó libre nuevamente.')
+
+      const refundDelta = (updated.refundedAmount ?? 0) - (previous?.refundedAmount ?? 0)
+      if (previous?.status === 'PendientePago') {
+        setActionSuccess('Reserva pendiente cancelada. La franja quedó libre y no se realizó ningún cobro.')
+      } else if (refundDelta > 0) {
+        setActionSuccess(
+          `Cita cancelada. Se procesó la devolución automática de ${formatSoles(refundDelta)} a tu medio de pago.`,
+        )
+      } else if (previous && isPaidStatus(previous.paymentStatus)) {
+        setActionSuccess(
+          'Cita cancelada. Faltaban menos de 24 horas para el inicio, por lo que no corresponde devolución.',
+        )
+      } else {
+        setActionSuccess('Cita cancelada. La franja quedó libre nuevamente.')
+      }
     } catch (requestError) {
       setActionError(
         requestError instanceof ApiError
@@ -164,6 +196,7 @@ export function MyAppointmentsPage() {
     setActionError(null)
     setActionSuccess(null)
 
+    const previous = appointments.find((appointment) => appointment.id === appointmentId)
     try {
       const updated = await withAuth((token) =>
         rescheduleAppointment(token, appointmentId, {
@@ -171,11 +204,15 @@ export function MyAppointmentsPage() {
           startTime: rescheduleSelected,
         }),
       )
-      setAppointments((previous) =>
-        previous.map((appointment) => (appointment.id === updated.id ? updated : appointment)),
+      setAppointments((current) =>
+        current.map((appointment) => (appointment.id === updated.id ? updated : appointment)),
       )
       closeReschedule()
-      setActionSuccess('Cita reprogramada correctamente. Se aplicó el precio vigente del servicio.')
+      setActionSuccess(
+        isPaidStatus(previous?.paymentStatus)
+          ? 'Cita reprogramada correctamente. Se conserva el servicio y el importe pagado.'
+          : 'Cita reprogramada correctamente. Se aplicó el precio vigente del servicio.',
+      )
     } catch (requestError) {
       setRescheduleError(
         requestError instanceof ApiError
@@ -189,10 +226,16 @@ export function MyAppointmentsPage() {
   }
 
   const upcoming = appointments
-    .filter((appointment) => appointment.status === 'Programada')
+    .filter(
+      (appointment) =>
+        appointment.status === 'Programada' || appointment.status === 'PendientePago',
+    )
     .sort((a, b) => a.startUtc.localeCompare(b.startUtc))
   const history = appointments
-    .filter((appointment) => appointment.status !== 'Programada')
+    .filter(
+      (appointment) =>
+        appointment.status !== 'Programada' && appointment.status !== 'PendientePago',
+    )
     .sort((a, b) => b.startUtc.localeCompare(a.startUtc))
 
   const selectedRescheduleSlot =
@@ -246,10 +289,43 @@ export function MyAppointmentsPage() {
                   <span className="font-semibold text-ink">Nota:</span> {appointment.notes}
                 </p>
               )}
+              {(appointment.paymentReference || appointment.paymentStatus) && (
+                <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold text-muted">
+                  {appointment.paymentStatus && (
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.06em] ${paymentStatusStyles[appointment.paymentStatus]}`}
+                    >
+                      {paymentStatusLabels[appointment.paymentStatus]}
+                    </span>
+                  )}
+                  {appointment.paymentReference && (
+                    <span className="break-all">Ref. {appointment.paymentReference}</span>
+                  )}
+                  {appointment.status === 'PendientePago' && appointment.paymentExpiresAtUtc && (
+                    <span className="text-amber-700">
+                      Retención hasta {limaDateTime(appointment.paymentExpiresAtUtc)}
+                    </span>
+                  )}
+                  {(appointment.refundedAmount ?? 0) > 0 && (
+                    <span className="text-sky-700">
+                      Reembolsado: {formatSoles(appointment.refundedAmount ?? 0)}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row lg:flex-col lg:items-end">
+            {appointment.status === 'PendientePago' && appointment.paymentReference && (
+              <Link
+                to={`/pago/${encodeURIComponent(appointment.paymentReference)}`}
+                className="v2-btn v2-btn-blue v2-btn-sm"
+              >
+                <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
+                Completar pago
+              </Link>
+            )}
             {appointment.canReschedule && !isRescheduling && (
               <button
                 type="button"
@@ -277,16 +353,30 @@ export function MyAppointmentsPage() {
             )}
             {appointment.status === 'Programada' && !canModify && (
               <p className="max-w-[15rem] text-xs leading-relaxed text-muted lg:text-right">
-                Cancelar o reprogramar está disponible hasta 24 horas antes de la cita.
+                Reprogramar está disponible hasta 24 horas antes. Si cancelas con menos de 24
+                horas, no corresponde devolución.
               </p>
             )}
+            {appointment.status === 'Programada' &&
+              appointment.canCancel &&
+              !appointment.canReschedule && (
+                <p className="max-w-[15rem] text-xs leading-relaxed text-muted lg:text-right">
+                  Cancelar con menos de 24 horas no genera devolución.
+                </p>
+              )}
           </div>
         </div>
 
         {isConfirmingCancel && (
           <div className="mt-5 flex flex-col gap-3 rounded-[1.4rem] border border-red-200 bg-red-50 p-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm font-semibold text-red-800">
-              ¿Cancelar esta cita? La franja quedará libre y esta acción no se puede deshacer.
+              {appointment.status === 'PendientePago'
+                ? '¿Cancelar esta reserva pendiente? Se cancelará la orden de pago y la franja quedará libre. No se realizará ningún cobro.'
+                : isPaidStatus(appointment.paymentStatus) && hoursUntil(appointment.startUtc) >= 24
+                  ? `¿Cancelar esta cita? Se devolverá automáticamente ${formatSoles(appointment.servicePrice)} a tu medio de pago original y la franja quedará libre. Esta acción no se puede deshacer.`
+                  : isPaidStatus(appointment.paymentStatus)
+                    ? '¿Cancelar esta cita? Faltan menos de 24 horas para el inicio: la franja quedará libre, pero no se devolverá el dinero. Esta acción no se puede deshacer.'
+                    : '¿Cancelar esta cita? La franja quedará libre y esta acción no se puede deshacer.'}
             </p>
             <div className="flex shrink-0 gap-2">
               <button
@@ -316,8 +406,9 @@ export function MyAppointmentsPage() {
                   Reprogramar cita
                 </h4>
                 <p className="mt-1 text-xs leading-relaxed text-muted">
-                  Elige una nueva fecha y hora disponible. Se mantiene el servicio y se aplica su
-                  precio vigente.
+                  {isPaidStatus(appointment.paymentStatus)
+                    ? 'Elige una nueva fecha y hora disponible. Se conserva el servicio y el importe pagado; solo cambia la fecha y hora.'
+                    : 'Elige una nueva fecha y hora disponible. Se mantiene el servicio y se aplica su precio vigente.'}
                 </p>
               </div>
               <button
@@ -448,8 +539,10 @@ export function MyAppointmentsPage() {
               Tus próximas sesiones.
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/70">
-              Revisa tus citas, cancela o reprograma con al menos 24 horas de anticipación. Cada
-              servicio de una reserva múltiple se gestiona por separado.
+              Revisa y completa tus pagos pendientes, cancela o reprograma. Si cancelas con 24
+              horas o más de anticipación recibes la devolución automática; con menos de 24 horas
+              no corresponde devolución. Cada servicio de una reserva múltiple se gestiona por
+              separado.
             </p>
             <div className="mt-7 flex flex-wrap gap-2.5">
               <Link to="/servicios" className="v2-btn v2-btn-white v2-btn-sm">

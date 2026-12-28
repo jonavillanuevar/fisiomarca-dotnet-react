@@ -18,6 +18,7 @@ test.describe('Panel de administración', () => {
     // Dashboard: KPIs, gráficas Chart.js y FullCalendar cargados.
     await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
     await expect(page.getByText('Ingresos (S/)').first()).toBeVisible()
+    await expect(page.getByText('Cobrado (S/)').first()).toBeVisible()
     await expect(page.locator('main canvas')).toHaveCount(2)
     await expect(page.locator('.fc').first()).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Próximas 24 horas' })).toBeVisible()

@@ -156,8 +156,8 @@ export function CartPage() {
                   </Link>
 
                   <p className="mt-4 text-xs leading-relaxed text-white/55">
-                    El pago se coordina en el centro. No se realiza ningún cobro en línea en esta
-                    etapa.
+                    El pago se realiza en línea al confirmar la reserva. La franja queda
+                    reservada 15 minutos mientras completas el pago.
                   </p>
                 </aside>
               </Reveal>

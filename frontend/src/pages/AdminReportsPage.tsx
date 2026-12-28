@@ -4,6 +4,7 @@ import {
   CalendarX2,
   CheckCircle2,
   Clock3,
+  Coins,
   FileSpreadsheet,
   FileText,
   LoaderCircle,
@@ -272,8 +273,8 @@ export function AdminReportsPage() {
             )}
           </div>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            <div className="rounded-[1.5rem] bg-[linear-gradient(135deg,#061A4A_0%,#1F5BFF_140%)] p-5 text-white sm:col-span-2 lg:col-span-1">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="rounded-[1.5rem] bg-[linear-gradient(135deg,#061A4A_0%,#1F5BFF_140%)] p-5 text-white">
               <div className="flex items-center justify-between gap-2">
                 <span className="v2-eyebrow text-electric-soft">Ingresos (S/)</span>
                 <Wallet className="h-4 w-4 text-electric-soft" aria-hidden="true" />
@@ -282,6 +283,16 @@ export function AdminReportsPage() {
                 {formatCurrency(summary.revenue)}
               </p>
               <p className="mt-1 text-xs text-white/65">Solo citas atendidas del rango.</p>
+            </div>
+            <div className="rounded-[1.5rem] bg-[linear-gradient(135deg,#064E3B_0%,#10B981_140%)] p-5 text-white">
+              <div className="flex items-center justify-between gap-2">
+                <span className="v2-eyebrow text-emerald-100">Cobrado (S/)</span>
+                <Coins className="h-4 w-4 text-emerald-100" aria-hidden="true" />
+              </div>
+              <p className="mt-3 text-3xl font-extrabold tracking-[-0.04em]">
+                {formatCurrency(summary.collected)}
+              </p>
+              <p className="mt-1 text-xs text-white/70">Pagos aprobados menos reembolsos.</p>
             </div>
             {[
               { label: 'Citas totales', value: summary.totalAppointments, icon: CalendarDays, tone: 'text-electric bg-electric/10' },

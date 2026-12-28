@@ -40,12 +40,14 @@ import { monthRangeLima } from '../lib/adminDates'
 import { ApiError } from '../lib/authApi'
 import { whatsAppUrlForPhone } from '../lib/constants'
 import { formatSoles } from '../lib/format'
+import { isPaidStatus, paymentStatusLabels, paymentStatusStyles } from '../lib/payments'
 import type { AdminAppointment, AdminAppointmentList, AdminServiceItem } from '../types/admin'
 import type { Availability as AppointmentAvailability } from '../types/appointments'
 
 const PAGE_SIZE = 10
 
 const statusStyles: Record<AdminAppointment['status'], string> = {
+  PendientePago: 'bg-amber-50 text-amber-700',
   Programada: 'admin-status-programada bg-electric/10 text-electric',
   Atendida: 'bg-emerald-50 text-emerald-700',
   Cancelada: 'bg-red-50 text-red-700',
@@ -208,10 +210,20 @@ export function AdminReservationsPage() {
     setCancellingId(appointmentId)
     setError(null)
     setSuccess(null)
+    const previous = appointments.find((appointment) => appointment.id === appointmentId)
     try {
-      await withAuth((token) => cancelAppointment(token, appointmentId))
+      const updated = await withAuth((token) => cancelAppointment(token, appointmentId))
       setConfirmingCancelId(null)
-      setSuccess('Cita cancelada. La franja quedó libre nuevamente.')
+      const refundDelta = (updated.refundedAmount ?? 0) - (previous?.refundedAmount ?? 0)
+      if (previous?.status === 'PendientePago') {
+        setSuccess('Reserva pendiente cancelada. La franja quedó libre y no hubo cobro.')
+      } else if (refundDelta > 0) {
+        setSuccess(
+          `Cita cancelada. Se reembolsaron automáticamente ${formatSoles(refundDelta)} al cliente.`,
+        )
+      } else {
+        setSuccess('Cita cancelada. La franja quedó libre nuevamente.')
+      }
       reload()
     } catch (requestError) {
       setError(
@@ -264,6 +276,7 @@ export function AdminReservationsPage() {
 
   async function handleReschedule() {
     if (!rescheduleTarget || !rescheduleSelected) return
+    const wasPaid = isPaidStatus(rescheduleTarget.paymentStatus)
     setRescheduleSaving(true)
     setRescheduleError(null)
     try {
@@ -275,7 +288,11 @@ export function AdminReservationsPage() {
       )
       setRescheduleTarget(null)
       setRescheduleSelected(null)
-      setSuccess('Cita reprogramada correctamente. Se aplicó el precio vigente del servicio.')
+      setSuccess(
+        wasPaid
+          ? 'Cita reprogramada correctamente. Se conserva el servicio y el importe pagado.'
+          : 'Cita reprogramada correctamente. Se aplicó el precio vigente del servicio.',
+      )
       reload()
     } catch (requestError) {
       setRescheduleError(
@@ -315,7 +332,9 @@ export function AdminReservationsPage() {
     if (confirmingCancelId === appointment.id) {
       return (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold text-red-700">¿Cancelar cita?</span>
+          <span className="text-xs font-bold text-red-700">
+            {appointment.status === 'PendientePago' ? '¿Cancelar reserva pendiente?' : '¿Cancelar cita?'}
+          </span>
           <button
             type="button"
             disabled={cancellingId === appointment.id}
@@ -408,8 +427,9 @@ export function AdminReservationsPage() {
           Reservas
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Visualiza, filtra y gestiona todas las reservas registradas. Puedes reprogramar,
-          cancelar, marcar como atendida o avisar por WhatsApp.
+          Visualiza, filtra y gestiona todas las reservas registradas, incluidas las que están
+          pendientes de pago. Puedes reprogramar, cancelar (con devolución automática si había
+          pago), marcar como atendida o avisar por WhatsApp.
         </p>
       </header>
 
@@ -462,6 +482,7 @@ export function AdminReservationsPage() {
                   className="v2-input"
                 >
                   <option value="">Todos</option>
+                  <option value="PendientePago">Pendiente de pago</option>
                   <option value="Programada">Programada</option>
                   <option value="Atendida">Atendida</option>
                   <option value="Cancelada">Cancelada</option>
@@ -651,6 +672,25 @@ export function AdminReservationsPage() {
                             >
                               {appointment.status}
                             </span>
+                            {(appointment.paymentStatus || appointment.paymentReference) && (
+                              <div className="mt-2 space-y-1 text-xs font-semibold text-muted">
+                                {appointment.paymentStatus && (
+                                  <span
+                                    className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.06em] ${paymentStatusStyles[appointment.paymentStatus]}`}
+                                  >
+                                    {paymentStatusLabels[appointment.paymentStatus]}
+                                  </span>
+                                )}
+                                {appointment.paymentReference && (
+                                  <p className="break-all">Ref. {appointment.paymentReference}</p>
+                                )}
+                                {appointment.refundedAmount > 0 && (
+                                  <p className="text-sky-700">
+                                    Reembolsado: {formatSoles(appointment.refundedAmount)}
+                                  </p>
+                                )}
+                              </div>
+                            )}
                           </td>
                           <td className="px-5 py-4 text-right font-extrabold text-ink">
                             {formatSoles(appointment.servicePrice)}
@@ -707,6 +747,25 @@ export function AdminReservationsPage() {
                           “{appointment.notes}”
                         </p>
                       )}
+                      {(appointment.paymentStatus || appointment.paymentReference) && (
+                        <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-line pt-2 text-xs font-semibold text-muted">
+                          {appointment.paymentStatus && (
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.06em] ${paymentStatusStyles[appointment.paymentStatus]}`}
+                            >
+                              {paymentStatusLabels[appointment.paymentStatus]}
+                            </span>
+                          )}
+                          {appointment.paymentReference && (
+                            <span className="break-all">Ref. {appointment.paymentReference}</span>
+                          )}
+                          {appointment.refundedAmount > 0 && (
+                            <span className="text-sky-700">
+                              Reembolsado: {formatSoles(appointment.refundedAmount)}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div className="mt-4">{renderActions(appointment)}</div>
@@ -751,8 +810,10 @@ export function AdminReservationsPage() {
                   {rescheduleTarget.serviceName}
                 </h2>
                 <p className="mt-1 text-sm text-muted">
-                  {rescheduleTarget.clientName} · cita #{rescheduleTarget.id}. Se aplica el precio
-                  vigente del servicio.
+                  {rescheduleTarget.clientName} · cita #{rescheduleTarget.id}.{' '}
+                  {isPaidStatus(rescheduleTarget.paymentStatus)
+                    ? 'Se conserva el servicio y el importe pagado; solo cambia la fecha y hora.'
+                    : 'Se aplica el precio vigente del servicio.'}
                 </p>
               </div>
               <button
