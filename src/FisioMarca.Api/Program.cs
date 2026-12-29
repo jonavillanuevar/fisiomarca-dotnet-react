@@ -67,6 +67,13 @@ await using (var scope = app.Services.CreateAsyncScope())
         services.GetRequiredService<TimeProvider>());
 }
 
+// La web React se publica dentro de wwwroot al publicar la API (por ejemplo en MonsterASP).
+// En Docker la sirve nginx y en desarrollo Vite, así que wwwroot no existe y este bloque se omite.
+var spaIndexPath = app.Environment.WebRootPath is { Length: > 0 } webRoot
+    ? Path.Combine(webRoot, "index.html")
+    : null;
+var servesSpa = spaIndexPath is not null && File.Exists(spaIndexPath);
+
 // Detrás de nginx (Docker Compose) las cabeceras X-Forwarded-* se habilitan con
 // ASPNETCORE_FORWARDEDHEADERS_ENABLED=true (ver docker-compose.yml y docker-compose.demo.yml).
 // Así Request.IsHttps refleja el HTTPS original y la cookie de refresh se marca Secure.
@@ -78,11 +85,71 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
+if (servesSpa)
+{
+    // Mismas cabeceras de seguridad que nginx (frontend/nginx.conf) cuando la SPA la sirve la API.
+    app.Use(async (context, next) =>
+    {
+        context.Response.OnStarting(() =>
+        {
+            var headers = context.Response.Headers;
+            headers["X-Content-Type-Options"] = "nosniff";
+            headers["X-Frame-Options"] = "DENY";
+            headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+            headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()";
+            headers["Content-Security-Policy"] =
+                "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
+                "img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; " +
+                "frame-src https://www.google.com; frame-ancestors 'none'; base-uri 'self'; " +
+                "form-action 'self'; object-src 'none'";
+            return Task.CompletedTask;
+        });
+        await next();
+    });
+
+    app.UseDefaultFiles();
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        OnPrepareResponse = context =>
+        {
+            // Los assets de Vite llevan un hash en el nombre: caché de un año.
+            // index.html se revalida siempre para que una nueva publicación se vea al instante.
+            if (context.Context.Request.Path.StartsWithSegments("/assets"))
+            {
+                context.Context.Response.Headers.CacheControl = "public,max-age=31536000,immutable";
+            }
+            else if (context.File.Name.Equals("index.html", StringComparison.OrdinalIgnoreCase))
+            {
+                context.Context.Response.Headers.CacheControl = "no-cache";
+            }
+        }
+    });
+}
+
 app.UseCors("Frontend");
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+if (servesSpa)
+{
+    // Fallback de la SPA: cualquier ruta que no sea un archivo ni /api devuelve index.html
+    // para que React Router resuelva /servicios, /contacto, /admin, etc.
+    // Las rutas /api desconocidas siguen respondiendo 404.
+    app.MapFallback(async context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        context.Response.ContentType = "text/html; charset=utf-8";
+        context.Response.Headers.CacheControl = "no-cache";
+        await context.Response.SendFileAsync(spaIndexPath!);
+    });
+}
 
 app.Run();
 

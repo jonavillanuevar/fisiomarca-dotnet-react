@@ -21,9 +21,11 @@ COPY src/FisioMarca.Api/FisioMarca.Api.csproj src/FisioMarca.Api/
 RUN dotnet restore src/FisioMarca.Api/FisioMarca.Api.csproj
 
 # Ahora el código fuente y la publicación en modo Release.
+# SkipFrontendBuild=true: en Docker la web React la sirve el contenedor `web` (nginx),
+# así que la imagen de la API no necesita Node ni incluir la SPA en wwwroot.
 COPY src/ src/
 RUN dotnet publish src/FisioMarca.Api/FisioMarca.Api.csproj \
-    -c Release -o /app/publish --no-restore /p:UseAppHost=false
+    -c Release -o /app/publish --no-restore /p:UseAppHost=false /p:SkipFrontendBuild=true
 
 # ---------- Etapa 2: imagen final ----------
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final

@@ -21,4 +21,29 @@
     <ProjectReference Include="..\FisioMarca.Infrastructure\FisioMarca.Infrastructure.csproj" />
   </ItemGroup>
 
+  <!--
+    Al publicar la API (Visual Studio o `dotnet publish`) se compila la web React y se copia
+    dentro de wwwroot para que la propia API la sirva. Es lo que usa MonsterASP, donde no hay
+    nginx ni Node. En Docker la web la sirve nginx: el Dockerfile define SkipFrontendBuild=true.
+    Requiere Node.js y npm en la máquina que publica.
+  -->
+  <PropertyGroup>
+    <FrontendDir>$(MSBuildProjectDirectory)/../../frontend</FrontendDir>
+  </PropertyGroup>
+
+  <Target Name="BuildFrontendForPublish"
+          AfterTargets="ComputeFilesToPublish"
+          Condition="'$(SkipFrontendBuild)' != 'true' AND '$(DesignTimeBuild)' != 'true'">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(FrontendDir)" />
+    <Exec Command="npm run build" WorkingDirectory="$(FrontendDir)" />
+    <ItemGroup>
+      <FrontendDist Include="$(FrontendDir)/dist/**/*" />
+      <ResolvedFileToPublish Include="@(FrontendDist->'%(FullPath)')">
+        <RelativePath>wwwroot/%(RecursiveDir)%(Filename)%(Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
 </Project>

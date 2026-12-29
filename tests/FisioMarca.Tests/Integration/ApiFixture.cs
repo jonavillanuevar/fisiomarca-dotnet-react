@@ -48,10 +48,12 @@ public sealed class ApiFixture : IAsyncLifetime
     /// La configuración se expone también como variables de entorno durante la construcción del
     /// host porque Program lee algunas claves (cadena de conexión, JWT) al registrar servicios,
     /// antes de que WebApplicationFactory aplique ConfigureAppConfiguration.
+    /// `webRoot` permite simular la carpeta wwwroot publicada (para probar cómo sirve la SPA la API).
     /// </summary>
     public WebApplicationFactory<Program> CreateFactory(
         IDictionary<string, string?>? overrides = null,
-        string environment = "Development")
+        string environment = "Development",
+        string? webRoot = null)
     {
         var settings = new Dictionary<string, string?>
         {
@@ -83,6 +85,10 @@ public sealed class ApiFixture : IAsyncLifetime
             var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             {
                 builder.UseEnvironment(environment);
+                if (webRoot is not null)
+                {
+                    builder.UseWebRoot(webRoot);
+                }
 
                 builder.ConfigureAppConfiguration((_, configuration) =>
                 {

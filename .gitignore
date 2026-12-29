@@ -8,6 +8,13 @@ obj/
 *.sln.docstates
 *.log
 
+# Web React compilada dentro de la API (se genera al publicar, no se versiona)
+src/FisioMarca.Api/wwwroot/
+
+# Perfiles de publicación (pueden contener datos del servidor)
+*.pubxml
+*.publishSettings
+
 # Frontend (Node)
 node_modules/
 dist/
