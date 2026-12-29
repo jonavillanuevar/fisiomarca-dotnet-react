@@ -15,6 +15,15 @@ test.describe('Experiencia móvil (390 × 844)', () => {
     await page.getByRole('button', { name: 'Abrir menú' }).click()
     const menu = page.locator('#menu-movil')
     await expect(menu).toBeVisible()
+    await menu.getByRole('link', { name: 'Contacto', exact: true }).click()
+    await expect(page).toHaveURL(/\/contacto$/)
+    await expect(menu).toBeHidden()
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Conversemos sobre')
+    await expect(page.locator('#contact-name')).toBeVisible()
+    await expectNoHorizontalOverflow(page)
+
+    await page.getByRole('button', { name: 'Abrir menú' }).click()
+    await expect(menu).toBeVisible()
     await menu.getByRole('link', { name: 'Servicios', exact: true }).click()
     await expect(page).toHaveURL(/\/servicios$/)
     await expect(menu).toBeHidden()
@@ -24,6 +33,7 @@ test.describe('Experiencia móvil (390 × 844)', () => {
 
     await page.goto('/nosotros')
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Cuidamos tu movimiento')
+    await expect(page.getByRole('heading', { name: 'Nuestra sede en Los Olivos.' })).toBeVisible()
     await expectNoHorizontalOverflow(page)
   })
 

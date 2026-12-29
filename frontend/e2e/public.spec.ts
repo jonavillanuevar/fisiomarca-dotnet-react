@@ -1,15 +1,31 @@
 import { expect, test } from '@playwright/test'
 
 test.describe('Web pública', () => {
-  test('portada, catálogo con filtros, nosotros y 404', async ({ page }) => {
+  test('portada, catálogo con filtros, nosotros con sede única, contacto y 404', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Recupera tu movimiento')
 
-    await page
-      .getByRole('navigation', { name: 'Navegación principal' })
-      .getByRole('link', { name: 'Servicios', exact: true })
-      .first()
-      .click()
+    const mainNav = page.getByRole('navigation', { name: 'Navegación principal' })
+
+    // La portada ya no incluye la sección de contacto (es una página propia).
+    await expect(page.locator('#contacto')).toHaveCount(0)
+    await expect(mainNav.getByRole('link', { name: 'Contacto', exact: true })).toHaveAttribute(
+      'href',
+      '/contacto',
+    )
+    await expect(
+      page.getByRole('contentinfo').getByRole('link', { name: 'Contacto', exact: true }),
+    ).toHaveAttribute('href', '/contacto')
+
+    // Contacto: página propia con formulario que valida nombre y teléfono antes de abrir WhatsApp.
+    await mainNav.getByRole('link', { name: 'Contacto', exact: true }).click()
+    await expect(page).toHaveURL(/\/contacto$/)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Conversemos sobre')
+    await expect(page.locator('#contact-name')).toBeVisible()
+    await page.getByRole('button', { name: 'Enviar por WhatsApp' }).click()
+    await expect(page.getByText('Ingresa tu nombre y un teléfono de contacto')).toBeVisible()
+
+    await mainNav.getByRole('link', { name: 'Servicios', exact: true }).click()
     await expect(page).toHaveURL(/\/servicios$/)
 
     const cards = page.locator('main article')
@@ -54,6 +70,15 @@ test.describe('Web pública', () => {
 
     await page.goto('/nosotros')
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Cuidamos tu movimiento')
+
+    // Nosotros muestra una sola sede (Los Olivos), sin el listado de distritos de la web antigua.
+    await expect(page.getByRole('heading', { name: 'Nuestra sede en Los Olivos.' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Cómo llegar' })).toHaveAttribute(
+      'href',
+      /google\.com\/maps/,
+    )
+    await expect(page.getByText('Miraflores')).toHaveCount(0)
+    await expect(page.getByText('Nuestras sedes')).toHaveCount(0)
 
     await page.goto('/ruta-que-no-existe')
     await expect(page.getByText('404').first()).toBeVisible()
