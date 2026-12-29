@@ -47,7 +47,7 @@ El proyecto se construye por **porciones verticales**:
 | WhatsApp | Solo enlaces `wa.me`. Sin Twilio, sin notificaciones ni recordatorios automáticos. |
 | Indicadores | Los del monolito original más **Ingresos (S/)**: suma de `ServicePrice` de las citas `Atendida` del rango, y **Cobrado (S/)**: pagos aprobados del rango menos lo reembolsado. |
 | Exportaciones | PDF (igual que en el monolito original: resumen + detalle) y Excel con ClosedXML. |
-| Páginas públicas | Inicio, Servicios y Nosotros, reutilizando textos e imágenes optimizadas del monolito original. |
+| Páginas públicas | Inicio, Servicios, Nosotros y Contacto, reutilizando textos e imágenes optimizadas del monolito original. |
 | Datos de ejemplo | Servicios reales del monolito original con precios coherentes, clientes y citas ficticias repartidas en meses y estados. Cuentas demo documentadas en el README (no se muestran en la interfaz). |
 
 ## 4. Reglas de negocio
@@ -173,9 +173,10 @@ El proyecto se construye por **porciones verticales**:
 
 - **RF-PUB-01 Inicio** — Portada con propuesta de valor, beneficios, servicios destacados, categorías, pasos de atención, historias de recuperación y llamada a la acción. El botón "Reservar cita" lleva al flujo de reserva (en la porción 1, al catálogo).
 - **RF-PUB-02 Servicios** — Catálogo con búsqueda por texto (con retardo de 350 ms), filtro por categoría y precio máximo (deslizador de S/ 50 a S/ 100 en pasos de S/ 5; 100 equivale a "sin filtro" y el filtro se aplica al soltar el deslizador o pulsar "Aplicar"). Los filtros se reflejan en la URL para compartir enlaces. Muestra estados de carga, error con reintento y resultado vacío con opción de limpiar filtros.
-- **RF-PUB-03 Nosotros** — Contenido institucional del monolito original (quiénes somos, valores, visión, misión, enfoque, instalaciones y ubicación) con imágenes optimizadas.
-- **RF-PUB-04 Navegación y pie** — Menú con Inicio, Servicios, Nosotros y CTA "Reservar cita"; menú móvil accesible; pie con contacto, WhatsApp, redes sociales, navegación y ubicación. Página 404 para rutas desconocidas.
-- **RF-PUB-05 API pública** — `GET /api/health`, `GET /api/categories` y `GET /api/services?search=&categoryId=&maxPrice=`. Documentación OpenAPI/Scalar solo en desarrollo.
+- **RF-PUB-03 Nosotros** — Contenido institucional del monolito original (quiénes somos, valores, visión, misión y enfoque) con imágenes optimizadas, y una sección de **nuestra sede única en Los Olivos** (dirección, horario, enlace "Cómo llegar" y carrusel de instalaciones). No se listan otras sedes.
+- **RF-PUB-04 Contacto** — Página propia (`/contacto`) con teléfono, WhatsApp, ubicación, horario, mapa y formulario que arma un mensaje de WhatsApp (no guarda datos en la web). La portada no repite la sección de contacto.
+- **RF-PUB-05 Navegación y pie** — Menú con Inicio, Nosotros, Servicios, Contacto y CTA "Reservar cita"; menú móvil accesible; pie con contacto, WhatsApp, redes sociales, navegación y ubicación. Página 404 para rutas desconocidas.
+- **RF-PUB-06 API pública** — `GET /api/health`, `GET /api/categories` y `GET /api/services?search=&categoryId=&maxPrice=`. Documentación OpenAPI/Scalar solo en desarrollo.
 
 ### 5.2 Cuentas y seguridad (porción 2)
 
@@ -529,7 +530,7 @@ Los nombres, descripciones e imágenes provienen del monolito original; los prec
 
 | Porción | Reglas / requisitos | Criterios de aceptación |
 |---|---|---|
-| 1 — Sitio público y catálogo | RN-CAT-01 a 07, RN-SEED-01/02, RF-PUB-01 a 05 | CA-CAT-01 a 06 |
+| 1 — Sitio público y catálogo | RN-CAT-01 a 07, RN-SEED-01/02, RF-PUB-01 a 06 | CA-CAT-01 a 06 |
 | 2 — Cuentas y seguridad | RN-SEG-01 a 11, RF-CUENTA-01 a 06 | CA-SEG-01 a 05 |
 | 3 — Reservas del cliente | RN-AG-01 a 08, RN-RES-01 a 09, RN-EST-01 a 07, RN-WA-01/02/04, RN-SEED-03/05, RF-RES-01 a 05 | CA-RES-01 a 04, CA-CAN-01 a 05, CA-EST-01, CA-WA-01 |
 | 4 — Panel de administración | RN-ADM-01/02, RN-IND-01 a 04, RN-EXP-01/02, RN-WA-03, RN-SEED-03/04, RF-ADMIN-01 a 05 | CA-ADM-01/02, CA-IND-01/02, CA-EXP-01, CA-WA-01 |

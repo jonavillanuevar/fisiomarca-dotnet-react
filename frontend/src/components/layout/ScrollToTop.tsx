@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
-/** Al cambiar de ruta vuelve arriba; si hay hash (#contacto), desplaza hasta esa sección. */
+/** Al cambiar de ruta vuelve arriba; si la URL trae un hash (#seccion), desplaza hasta esa sección. */
 export function ScrollToTop() {
   const { pathname, hash } = useLocation()
 

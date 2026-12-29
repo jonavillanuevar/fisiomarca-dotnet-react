@@ -19,6 +19,7 @@ const publicLinks = [
   { to: '/', label: 'Inicio', end: true },
   { to: '/nosotros', label: 'Nosotros', end: false },
   { to: '/servicios', label: 'Servicios', end: false },
+  { to: '/contacto', label: 'Contacto', end: false },
 ]
 
 export function Navbar() {
@@ -78,12 +79,6 @@ export function Navbar() {
                 {link.label}
               </NavLink>
             ))}
-            <Link
-              to="/#contacto"
-              className="rounded-full px-3.5 py-2 text-[0.82rem] font-semibold text-white/70 transition-colors hover:text-white"
-            >
-              Contacto
-            </Link>
           </div>
 
           <div className="hidden items-center gap-2 lg:flex">
@@ -211,13 +206,6 @@ export function Navbar() {
                   {link.label}
                 </NavLink>
               ))}
-              <Link
-                to="/#contacto"
-                onClick={closeMenu}
-                className="rounded-2xl px-4 py-3 text-base font-bold text-white/70 transition hover:bg-white/[0.06] hover:text-white"
-              >
-                Contacto
-              </Link>
               <Link
                 to="/carrito"
                 onClick={closeMenu}

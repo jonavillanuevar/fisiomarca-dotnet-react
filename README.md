@@ -51,7 +51,7 @@ web (nginx + React)  ──/api──▶  api (.NET 10)  ──▶  db (SQL Serv
 
 ## Qué incluye la porción 1
 
-- **Web pública (React)**: Inicio, Servicios (búsqueda por texto, filtro por categoría y precio máximo, filtros reflejados en la URL) y Nosotros, con diseño responsive, animaciones sutiles y enlaces de WhatsApp.
+- **Web pública (React)**: Inicio, Servicios (búsqueda por texto, filtro por categoría y precio máximo, filtros reflejados en la URL), Nosotros (con una sola sede en Los Olivos) y Contacto (formulario que abre WhatsApp), con diseño responsive, animaciones sutiles y enlaces de WhatsApp.
 - **API REST**: `GET /api/health`, `GET /api/categories` y `GET /api/services?search=&categoryId=&maxPrice=`.
 - **Datos semilla** (idempotentes): 5 categorías y 14 servicios con imágenes optimizadas a WebP.
 - **Base de datos**: SQL Server 2025 con EF Core 10; la API aplica migraciones y semilla al arrancar.

@@ -73,7 +73,7 @@ export function Footer() {
               <li><Link to="/" className="transition hover:text-white">Inicio</Link></li>
               <li><Link to="/nosotros" className="transition hover:text-white">Nosotros</Link></li>
               <li><Link to="/servicios" className="transition hover:text-white">Servicios</Link></li>
-              <li><Link to="/#contacto" className="transition hover:text-white">Contacto</Link></li>
+              <li><Link to="/contacto" className="transition hover:text-white">Contacto</Link></li>
               <li><Link to="/carrito" className="transition hover:text-white">Carrito</Link></li>
               {isAuthenticated && user ? (
                 user.role === 'Admin' ? (

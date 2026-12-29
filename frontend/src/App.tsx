@@ -12,6 +12,7 @@ import { HomePage } from './pages/HomePage'
 // (incluido todo el panel con Chart.js y FullCalendar) se descargan bajo demanda.
 const ServicesPage = lazy(() => import('./pages/ServicesPage').then((module) => ({ default: module.ServicesPage })))
 const AboutPage = lazy(() => import('./pages/AboutPage').then((module) => ({ default: module.AboutPage })))
+const ContactPage = lazy(() => import('./pages/ContactPage').then((module) => ({ default: module.ContactPage })))
 const CartPage = lazy(() => import('./pages/CartPage').then((module) => ({ default: module.CartPage })))
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage').then((module) => ({ default: module.CheckoutPage })))
 const LoginPage = lazy(() => import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })))
@@ -64,6 +65,7 @@ function App() {
               <Route index element={<HomePage />} />
               <Route path="servicios" element={<ServicesPage />} />
               <Route path="nosotros" element={<AboutPage />} />
+              <Route path="contacto" element={<ContactPage />} />
               <Route path="carrito" element={<CartPage />} />
               <Route path="login" element={<LoginPage />} />
               <Route path="registro" element={<RegisterPage />} />

@@ -1,8 +1,9 @@
-import { ArrowUpRight, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowUpRight, CheckCircle2, ChevronLeft, ChevronRight, Clock3, MapPin } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ParallaxImage } from '../components/ui/ParallaxImage'
 import { Reveal } from '../components/ui/Reveal'
+import { CLINIC } from '../lib/constants'
 import { handleSpotlightMove } from '../lib/spotlight'
 
 const values = [
@@ -29,8 +30,6 @@ const commitments = [
   'Acompañamiento en cada etapa',
   'Atención humana y profesional',
 ]
-
-const sedes = ['Ventanilla', 'Miraflores', 'Surco', 'Los Olivos', 'San Miguel', 'Callao - Minka']
 
 const sedeImages = [
   { src: '/images/sedes/recepcion.webp', alt: 'Recepción de FisioMarca' },
@@ -179,7 +178,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* Nuestras sedes */}
+      {/* Nuestra sede */}
       <section className="relative overflow-hidden bg-navy py-24 text-white lg:py-28">
         <div
           aria-hidden="true"
@@ -190,24 +189,34 @@ export function AboutPage() {
             <Reveal className="lg:col-span-5">
               <span className="v2-eyebrow text-electric-soft">
                 <span className="h-1.5 w-1.5 rounded-full bg-electric-soft" aria-hidden="true" />
-                Cobertura
+                Nuestra sede
               </span>
-              <h2 className="v2-section-title mt-5">Nuestras sedes.</h2>
+              <h2 className="v2-section-title mt-5">Nuestra sede en Los Olivos.</h2>
               <p className="mt-5 max-w-md text-base leading-relaxed text-white/70">
-                Estamos cerca de ti. Conoce nuestras sedes y el espacio pensado para tu recuperación.
+                Te esperamos en nuestra sede de Los Olivos, Lima: un espacio pensado para tu
+                recuperación, con atención personalizada en cada sesión.
               </p>
 
-              <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                {sedes.map((sede) => (
-                  <div
-                    key={sede}
-                    className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3.5 text-sm font-bold text-white/90 transition duration-300 hover:-translate-y-0.5 hover:border-electric-soft/40 hover:bg-white/[0.09]"
-                  >
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-electric-soft shadow-[0_0_0_5px_rgba(111,155,255,0.15)]" aria-hidden="true" />
-                    {sede}
-                  </div>
-                ))}
+              <div className="mt-8 grid gap-3">
+                <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3.5 text-sm font-bold text-white/90 transition duration-300 hover:-translate-y-0.5 hover:border-electric-soft/40 hover:bg-white/[0.09]">
+                  <MapPin className="h-4 w-4 shrink-0 text-electric-soft" aria-hidden="true" />
+                  {CLINIC.address}
+                </div>
+                <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3.5 text-sm font-bold text-white/90 transition duration-300 hover:-translate-y-0.5 hover:border-electric-soft/40 hover:bg-white/[0.09]">
+                  <Clock3 className="h-4 w-4 shrink-0 text-electric-soft" aria-hidden="true" />
+                  {CLINIC.schedule}
+                </div>
               </div>
+
+              <a
+                href={CLINIC.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="v2-btn v2-btn-white mt-6"
+              >
+                Cómo llegar
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
             </Reveal>
 
             <Reveal delay={0.1} variant="tilt" className="lg:col-span-7">
@@ -219,11 +228,14 @@ export function AboutPage() {
                   className="v2-fade-up aspect-[4/3] w-full object-cover lg:aspect-[16/11]"
                 />
                 <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy-deep/55 via-transparent to-transparent" />
+                <span className="v2-chip absolute left-5 top-5 z-[2] bg-white/95 text-navy">
+                  Nuestras instalaciones
+                </span>
 
                 <button
                   type="button"
                   onClick={prevSede}
-                  aria-label="Imagen anterior de sede"
+                  aria-label="Imagen anterior de las instalaciones"
                   className="absolute left-4 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-navy-deep/60 text-white backdrop-blur transition hover:bg-white hover:text-navy"
                 >
                   <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -231,7 +243,7 @@ export function AboutPage() {
                 <button
                   type="button"
                   onClick={nextSede}
-                  aria-label="Imagen siguiente de sede"
+                  aria-label="Imagen siguiente de las instalaciones"
                   className="absolute right-4 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-navy-deep/60 text-white backdrop-blur transition hover:bg-white hover:text-navy"
                 >
                   <ChevronRight className="h-5 w-5" aria-hidden="true" />
@@ -274,7 +286,7 @@ export function AboutPage() {
                   Ver servicios
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                <Link to="/#contacto" className="v2-btn v2-btn-outline-light">
+                <Link to="/contacto" className="v2-btn v2-btn-outline-light">
                   Contáctanos
                 </Link>
               </div>
