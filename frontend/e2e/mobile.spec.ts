@@ -48,7 +48,7 @@ test.describe('Experiencia móvil (390 × 844)', () => {
     await expect(page.locator('main article')).toHaveCount(10)
     await expectNoHorizontalOverflow(page)
 
-    await pagination.getByRole('button', { name: 'Página 2' }).click()
+    await pagination.getByRole('button', { name: 'Página 2', exact: true }).click()
     await expect(pagination).toContainText(/Mostrando 11–20 de \d+ citas/)
     await expect(page.locator('main article')).toHaveCount(10)
     await expectNoHorizontalOverflow(page)

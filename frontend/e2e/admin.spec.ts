@@ -38,7 +38,7 @@ test.describe('Panel de administración', () => {
     await expect(pagination(page)).toContainText(/Mostrando 1–10 de \d+ citas/)
     await expect(page.locator('main table tbody tr')).toHaveCount(10)
 
-    await pagination(page).getByRole('button', { name: 'Página 2' }).click()
+    await pagination(page).getByRole('button', { name: 'Página 2', exact: true }).click()
     await expect(pagination(page)).toContainText(/Mostrando 11–20 de \d+ citas/)
     await expect(pagination(page).locator('[aria-current="page"]')).toHaveText('2')
     await expect(page.locator('main table tbody tr')).toHaveCount(10)
