@@ -1,4 +1,4 @@
-import { ArrowUpRight, MessageCircle, Phone } from 'lucide-react'
+import { MessageCircle, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/auth-context'
 import { CLINIC, whatsAppUrl, WHATSAPP_GENERAL_MESSAGE } from '../../lib/constants'
@@ -23,10 +23,6 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-5">
             <Logo />
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/60">
-              Fisioterapia y rehabilitación integral en Los Olivos, Lima. Recuperamos movimiento,
-              aliviamos el dolor y te acompañamos en cada etapa.
-            </p>
             <div className="mt-5 flex gap-2.5">
               {socialLinks.map(({ href, label, Icon }) => (
                 <a
@@ -91,10 +87,6 @@ export function Footer() {
                 </>
               )}
             </ul>
-            <Link to="/servicios" className="v2-btn v2-btn-outline-light v2-btn-sm mt-5">
-              Reservar cita
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
           </div>
         </div>
 

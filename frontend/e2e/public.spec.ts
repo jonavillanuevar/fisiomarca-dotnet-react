@@ -13,9 +13,14 @@ test.describe('Web pública', () => {
       'href',
       '/contacto',
     )
-    await expect(
-      page.getByRole('contentinfo').getByRole('link', { name: 'Contacto', exact: true }),
-    ).toHaveAttribute('href', '/contacto')
+    const footer = page.getByRole('contentinfo')
+    await expect(footer.getByRole('link', { name: 'Contacto', exact: true })).toHaveAttribute(
+      'href',
+      '/contacto',
+    )
+    // Pie minimalista: solo logo, redes y enlaces; sin descripción ni botón repetido de reserva.
+    await expect(footer.getByRole('link', { name: 'Instagram' })).toBeVisible()
+    await expect(footer.getByRole('link', { name: 'Reservar cita' })).toHaveCount(0)
 
     // Contacto: página propia con formulario que valida nombre y teléfono antes de abrir WhatsApp.
     await mainNav.getByRole('link', { name: 'Contacto', exact: true }).click()
