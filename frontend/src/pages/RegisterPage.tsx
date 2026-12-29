@@ -99,7 +99,7 @@ export function RegisterPage() {
       <span className="v2-eyebrow text-electric">Registro de cliente</span>
       <h2 className="mt-3 text-3xl font-extrabold tracking-[-0.04em] text-ink">Crea tu cuenta</h2>
       <p className="mt-2 text-sm leading-relaxed text-muted">
-        Completa tus datos. Al terminar entrarás directamente a tu cuenta.
+        Completa tus datos. Al terminar entrarás directamente a la web para reservar tu cita.
       </p>
 
       {formError && (

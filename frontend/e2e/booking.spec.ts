@@ -149,12 +149,17 @@ test.describe('Reserva del cliente', () => {
     await expect(page).toHaveURL(/\/admin$/)
   })
 
-  test('la cuenta demo de cliente inicia sesión y entra a su cuenta', async ({ page }) => {
+  test('la cuenta demo de cliente inicia sesión y va al inicio', async ({ page }) => {
     await page.goto('/login')
     await page.getByLabel('Correo electrónico').fill(DEMO_CLIENT.email)
     await page.getByLabel('Contraseña', { exact: true }).fill(DEMO_CLIENT.password)
     await page.getByRole('button', { name: 'Ingresar' }).click()
-    await expect(page).toHaveURL(/\/mi-cuenta$/)
+
+    // Tras iniciar sesión, el cliente llega al inicio (no a su ficha personal).
+    await expect(page).toHaveURL(/\/$/)
+
+    // La ficha personal sigue accesible desde "Mi cuenta".
+    await page.goto('/mi-cuenta')
     await expect(page.getByRole('heading', { name: 'Datos personales' })).toBeVisible()
     await expect(page.locator('#profile-email')).toHaveValue(DEMO_CLIENT.email)
   })

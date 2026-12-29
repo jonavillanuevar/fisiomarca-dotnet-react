@@ -53,7 +53,7 @@ export function clearAuthFlash() {
 
 /** A dónde entra cada rol después de iniciar sesión o registrarse. */
 export function homePathForRole(role: UserRole): string {
-  return role === 'Admin' ? '/admin' : '/mi-cuenta'
+  return role === 'Admin' ? '/admin' : '/'
 }
 
 export function roleLabel(role: UserRole): string {
