@@ -6,6 +6,21 @@ test.describe('Web pública', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Recupera tu movimiento')
 
     const mainNav = page.getByRole('navigation', { name: 'Navegación principal' })
+    const hero = page.locator('main section').first()
+
+    // En la portada "Reservar cita" aparece una sola vez (en el hero), no repetido en la barra superior.
+    await expect(hero.getByRole('link', { name: 'Reservar cita' })).toHaveCount(1)
+    await expect(mainNav.getByRole('link', { name: 'Reservar cita' })).toHaveCount(0)
+    // La duración se menciona una sola vez en el hero: en la franja inferior, no en la descripción.
+    await expect(hero.getByText('sesiones de 45 minutos')).toHaveCount(1)
+
+    // El botón flotante de WhatsApp sigue visible al hacer scroll hasta abajo.
+    const whatsapp = page.getByRole('link', { name: 'Escribir a FisioMarca por WhatsApp' })
+    await expect(whatsapp).toHaveAttribute('href', /wa\.me\/51923153028/)
+    await expect(whatsapp.locator('svg')).toBeVisible()
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await expect(whatsapp).toBeInViewport()
+    await page.evaluate(() => window.scrollTo(0, 0))
 
     // La portada ya no incluye la sección de contacto (es una página propia).
     await expect(page.locator('#contacto')).toHaveCount(0)
@@ -35,6 +50,9 @@ test.describe('Web pública', () => {
     await mainNav.getByRole('link', { name: 'Contacto', exact: true }).click()
     await expect(page).toHaveURL(/\/contacto$/)
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Conversemos sobre')
+    // En las demás páginas públicas el acceso "Reservar cita" sí sigue en la barra superior.
+    await expect(mainNav.getByRole('link', { name: 'Reservar cita' })).toBeVisible()
+    await expect(whatsapp).toBeVisible()
     await expect(page.locator('#contact-name')).toBeVisible()
     await page.getByRole('button', { name: 'Enviar por WhatsApp' }).click()
     await expect(page.getByText('Ingresa tu nombre y un teléfono de contacto')).toBeVisible()

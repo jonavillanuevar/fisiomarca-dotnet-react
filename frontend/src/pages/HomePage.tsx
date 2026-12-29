@@ -6,7 +6,6 @@ import {
   Clock3,
   LoaderCircle,
   MapPin,
-  MessageCircle,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { CountUp } from '../components/ui/CountUp'
@@ -14,7 +13,7 @@ import { ParallaxImage } from '../components/ui/ParallaxImage'
 import { Reveal } from '../components/ui/Reveal'
 import { MAX_CART_ITEMS, useCart } from '../context/cart-context'
 import { getCategories, getServices } from '../lib/api'
-import { CLINIC, whatsAppUrl } from '../lib/constants'
+import { CLINIC } from '../lib/constants'
 import { formatSoles } from '../lib/format'
 import { handleSpotlightMove } from '../lib/spotlight'
 import { useApi } from '../lib/useApi'
@@ -88,8 +87,8 @@ export function HomePage() {
 
               <Reveal delay={0.12}>
                 <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
-                  Evaluamos tu caso, diseñamos un plan a tu medida y te acompañamos con terapias
-                  seguras y sesiones de 45 minutos en Los Olivos.
+                  Evaluamos tu caso, diseñamos un plan de tratamiento a tu medida y te acompañamos
+                  con terapias seguras y basadas en evidencia.
                 </p>
               </Reveal>
             </div>
@@ -640,17 +639,6 @@ export function HomePage() {
           </Reveal>
         </div>
       </section>
-
-      {/* Botón flotante de WhatsApp, como el chat del video */}
-      <a
-        href={whatsAppUrl('Hola FisioMarca, quiero información sobre sus servicios.')}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Escribir a FisioMarca por WhatsApp"
-        className="fixed bottom-5 right-5 z-40 grid h-12 w-12 place-items-center rounded-full bg-electric text-white shadow-[0_18px_40px_-12px_rgba(31,91,255,0.8)] transition hover:-translate-y-0.5 hover:bg-electric-dark"
-      >
-        <MessageCircle className="h-5 w-5" aria-hidden="true" />
-      </a>
     </div>
   )
 }

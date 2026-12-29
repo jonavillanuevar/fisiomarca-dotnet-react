@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/auth-context'
 import { useCart } from '../../context/cart-context'
 import { Logo } from './Logo'
@@ -28,7 +28,11 @@ export function Navbar() {
   const { status, user, logout } = useAuth()
   const { count } = useCart()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const isAuthenticated = status === 'authenticated' && user !== null
+  // En la portada el hero ya tiene "Reservar cita": no se repite en la barra superior.
+  // En el resto de páginas públicas se mantiene el acceso rápido.
+  const showBookingCta = pathname !== '/'
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 18)
@@ -138,10 +142,12 @@ export function Navbar() {
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
                 </button>
-                <Link to="/servicios" className="v2-btn v2-btn-white v2-btn-sm">
-                  Reservar cita
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
+                {showBookingCta && (
+                  <Link to="/servicios" className="v2-btn v2-btn-white v2-btn-sm">
+                    Reservar cita
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                )}
               </>
             ) : (
               <>
@@ -152,10 +158,12 @@ export function Navbar() {
                   <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                   Iniciar sesión
                 </Link>
-                <Link to="/servicios" className="v2-btn v2-btn-white v2-btn-sm">
-                  Reservar cita
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
+                {showBookingCta && (
+                  <Link to="/servicios" className="v2-btn v2-btn-white v2-btn-sm">
+                    Reservar cita
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                )}
               </>
             )}
           </div>
@@ -252,10 +260,12 @@ export function Navbar() {
                     </span>
                     <span className="truncate text-xs font-semibold text-white/60">{user.fullName}</span>
                   </Link>
-                  <Link to="/servicios" onClick={closeMenu} className="v2-btn v2-btn-blue w-full">
-                    Reservar cita
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
+                  {showBookingCta && (
+                    <Link to="/servicios" onClick={closeMenu} className="v2-btn v2-btn-blue w-full">
+                      Reservar cita
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  )}
                   <button
                     type="button"
                     onClick={handleLogout}
@@ -267,10 +277,12 @@ export function Navbar() {
                 </div>
               ) : (
                 <div className="flex flex-col gap-2.5">
-                  <Link to="/servicios" onClick={closeMenu} className="v2-btn v2-btn-white w-full">
-                    Reservar cita
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
+                  {showBookingCta && (
+                    <Link to="/servicios" onClick={closeMenu} className="v2-btn v2-btn-white w-full">
+                      Reservar cita
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  )}
                   <Link to="/login" onClick={closeMenu} className="v2-btn v2-btn-outline-light w-full">
                     <LogIn className="h-4 w-4" aria-hidden="true" />
                     Iniciar sesión

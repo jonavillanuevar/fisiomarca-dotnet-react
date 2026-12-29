@@ -95,7 +95,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
+        {/* En escritorio se reserva espacio a la derecha para que el botón flotante de WhatsApp no tape el crédito. */}
+        <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between sm:pr-14">
           <p>© {currentYear} FisioMarca. Todos los derechos reservados.</p>
           <a
             href="https://github.com/jonavillanuevar/fisiomarca-dotnet-react"
