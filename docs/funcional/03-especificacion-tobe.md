@@ -401,7 +401,7 @@ Los criterios usan el formato Dado / Cuando / Entonces y se traducen en tests au
 **CA-CIERRE-02 — Pipeline de CI**
 - Dado un push a `main`,
 - cuando se ejecuta `.github/workflows/ci.yml`,
-- entonces pasan los jobs `backend` (154 tests con Testcontainers), `frontend` (lint + build) y `e2e` (pila Docker Compose + 8 tests Playwright), y solo entonces `publish` sube las imágenes a GHCR con `latest` y `sha-<commit>`.
+- entonces pasan los jobs `backend` (194 tests con Testcontainers), `frontend` (lint + build) y `e2e` (pila Docker Compose + 8 tests Playwright), y solo entonces `publish` sube las imágenes a GHCR con `latest` y `sha-<commit>`.
 - Y el job `e2e` publica el reporte de Playwright y los logs, y apaga la pila con `down -v` aunque falle.
 
 **CA-CIERRE-03 — Demo reproducible y limpia**
@@ -458,7 +458,7 @@ Los criterios usan el formato Dado / Cuando / Entonces y se traducen en tests au
 | Accesibilidad | HTML semántico, textos alternativos, foco visible, contraste WCAG AA en web pública y panel (temas claro y oscuro), `aria-*` en menús, filtros, paginación y gráficas, respeto a `prefers-reduced-motion`. Auditoría `axe-core` sin violaciones. |
 | Rendimiento | Imágenes en WebP con `loading="lazy"` (excepto la del hero), fuentes locales con `@fontsource`, carga diferida por rutas (chunk inicial ~453 kB / 146,8 kB gzip), gzip y caché inmutable de assets con hash en nginx. |
 | Seguridad | Secretos solo en `.env` o user-secrets; validación de entrada en todos los endpoints; CORS limitado al origen del frontend; sin stack traces en producción; OpenAPI/Scalar solo en Development; CSP y cabeceras de seguridad en nginx; cookie de refresh `Secure` en HTTPS. |
-| Calidad | Cada porción incluye tests unitarios, de integración y de arquitectura (154 en total); 8 tests E2E con Playwright (escritorio y móvil); `dotnet test`, `npm run lint` y `npm run build` deben pasar en CI. |
+| Calidad | Cada porción incluye tests unitarios, de integración y de arquitectura (194 en total); 8 tests E2E con Playwright (escritorio y móvil); `dotnet test`, `npm run lint` y `npm run build` deben pasar en CI. |
 | Operación | `docker compose up --build` levanta db + api + web en desarrollo; `docker-compose.demo.yml` hace lo propio en modo producción con solo `web` publicado. Imágenes en GHCR y despliegue por SSH automatizado. La API aplica migraciones y semilla al arrancar. |
 
 ## 8. Fuera de alcance

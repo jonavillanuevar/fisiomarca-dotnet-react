@@ -4,12 +4,16 @@ Esta guía explica cómo funciona la integración continua, cómo se publican la
 despliega la demo en un servidor propio con Docker Compose. El objetivo es tener una URL pública
 con la base de datos limpia (solo datos semilla) y actualizada en cada push a `main`.
 
+> ¿Buscas publicar gratis sin servidor propio ni Docker? Usa el plan gratuito de MonsterASP:
+> [`deploy-monsterasp.md`](deploy-monsterasp.md). En ese modo la propia API sirve la web React
+> desde `wwwroot` al publicar desde Visual Studio.
+
 ```
 push a main / pull request
         │
         ▼
 ┌──────────────────────────── CI (GitHub Actions) ───────────────────────────┐
-│ backend   .NET 10 · 154 tests (integración con SQL Server vía Testcontainers) │
+│ backend   .NET 10 · 194 tests (integración con SQL Server vía Testcontainers) │
 │ frontend  oxlint + build de Vite                                            │
 │ e2e       docker compose up + Playwright (8 tests: escritorio y móvil)      │
 │ publish   solo push a main: imágenes api y web → GHCR (latest + sha-<commit>)│

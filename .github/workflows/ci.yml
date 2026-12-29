@@ -1,7 +1,7 @@
 name: CI
 
 # Pipeline de integración continua y publicación:
-#   backend   → compila y ejecuta los 154 tests de .NET (los de integración usan Testcontainers).
+#   backend   → compila y ejecuta los 194 tests de .NET (los de integración usan Testcontainers).
 #   frontend  → lint (oxlint) y build de producción (tsc + Vite).
 #   e2e       → levanta db + api + web con Docker Compose y ejecuta Playwright (escritorio y móvil).
 #   publish   → solo en push a main (o manual): publica las imágenes en GHCR si los tres jobs pasan.

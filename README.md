@@ -26,7 +26,7 @@ Este repositorio recoge su **reimplementación y mejora**: la aplicación se sep
 | Agenda | Disponibilidad según la duración actual del servicio, sin protección ante reservas simultáneas | Cita fija de 45 min, franjas cada 30 min, feriados y control de concurrencia |
 | Pagos | Pago coordinado en el centro | **Pago obligatorio en línea** con Mercado Pago Checkout Pro (API de Orders), retención de 15 min, reembolsos automáticos y proveedor `Fake` para tests/demo; al reservar, la franja se paga antes de confirmar |
 | Panel | Indicadores y exportación a PDF | Indicadores + **Ingresos (S/)**, **Cobrado (S/)**, estado de pago, calendario, PDF y Excel |
-| Calidad | Sin tests ni CI | 192 tests .NET (unitarios, integración con SQL Server real con Testcontainers y arquitectura), 8 E2E con Playwright, auditoría `axe-core` y CI en GitHub Actions |
+| Calidad | Sin tests ni CI | 194 tests .NET (unitarios, integración con SQL Server real con Testcontainers y arquitectura), 8 E2E con Playwright, auditoría `axe-core` y CI en GitHub Actions |
 | Ejecución | Local | Docker Compose de desarrollo y de demo tipo producción (`db`, `api`, `web`), imágenes en GHCR y despliegue por SSH |
 
 ## Arquitectura
@@ -206,7 +206,7 @@ Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` est
   calendario, tema oscuro persistente, reservas/clientes/servicios, paginación real, exportación
   PDF/Excel, drawer móvil y ausencia de scroll horizontal.
 - **Integración continua** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): jobs de
-  backend (192 tests, con Testcontainers para la integración), frontend (lint + build), E2E (levanta `db + api + web`,
+  backend (194 tests, con Testcontainers para la integración), frontend (lint + build), E2E (levanta `db + api + web`,
   ejecuta Playwright y publica reporte y logs) y publicación de imágenes en GHCR (`api` y `web`
   con tags `latest` y `sha-<commit>`) solo si todo pasa en `main`.
 - **Demo tipo producción**: [`docker-compose.demo.yml`](docker-compose.demo.yml) ejecuta la API en
@@ -247,6 +247,14 @@ docker compose -f docker-compose.demo.yml up -d --build   # http://localhost:808
 Los tests E2E crean datos de prueba; ejecuta el reset después de correr Playwright contra la demo
 para dejarla solo con los datos semilla. La guía de despliegue incluye HTTPS con Caddy, el detalle
 de secretos/variables, verificación y solución de problemas.
+
+#### Publicar en MonsterASP (plan gratis, sin Docker)
+
+Si prefieres un hosting gratuito sin servidor propio, sigue
+[`docs/deploy-monsterasp.md`](docs/deploy-monsterasp.md): al publicar desde Visual Studio, la API
+compila React y la sirve ella misma desde `wwwroot` (incluye rutas como `/servicios` o `/contacto`),
+aplica las migraciones y siembra la base al arrancar. En el plan Free de MonsterASP se usa el
+proveedor de pagos `Fake` para la demo.
 
 ## Pagos en línea (porción 6)
 
@@ -293,7 +301,7 @@ El pago es **obligatorio dentro de la aplicación** (ya no se coordina en el cen
 - **Tests**: `PaymentServiceTests`, `MercadoPagoWebhookVerifierTests`,
   `MercadoPagoPaymentGatewayTests` (unitarios), `PaymentEndpointsTests` (integración) y la
   adaptación de los E2E a la simulación de pago, la cancelación con reembolso y la reprogramación
-  conservando el importe pagado. Total: **192 tests .NET** (138 unitarios + 54 de integración) y
+  conservando el importe pagado. Total: **194 tests .NET** (138 unitarios + 56 de integración) y
   8 E2E.
 - **Guía de validación manual con Mercado Pago (sandbox)**: ver [`docs/deploy.md`](docs/deploy.md),
   sección de pagos. Usa las credenciales de prueba en `.env` (nunca en el chat ni en el repositorio),
@@ -390,7 +398,7 @@ Con Docker en marcha, los tests de integración levantan automáticamente un con
 - `MercadoPagoPaymentGatewayTests` (unitarios): lectura de la orden de Mercado Pago (cobro `processed`/`accredited`, intento rechazado en `waiting_retry` sin guardar el pago fallido, reembolsos procesados ignorando los rechazados) y extracción del id real del reembolso.
 - `PaymentEndpointsTests` (integración): endpoints de estado y simulación (solo Fake y solo dueño/admin), webhook público, estados de pago en citas del cliente y del panel, y `collected` en dashboard y exportaciones.
 
-En total son **192 tests** (138 unitarios y 54 de integración; la mayoría de integración se ejecutan contra SQL Server 2025 real).
+En total son **194 tests** (138 unitarios y 56 de integración; la mayoría de integración se ejecutan contra SQL Server 2025 real).
 
 Para el frontend:
 
