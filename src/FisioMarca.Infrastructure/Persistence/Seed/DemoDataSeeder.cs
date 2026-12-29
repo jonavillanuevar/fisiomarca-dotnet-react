@@ -31,7 +31,54 @@ public static class DemoDataSeeder
         ("renata.vargas@demo.com", "Renata Vargas Cárdenas", "935678904"),
         ("gabriel.sanchez@demo.com", "Gabriel Sánchez Peña", "926789015"),
         ("daniela.ortiz@demo.com", "Daniela Ortiz Campos", "917890126"),
-        ("nicolas.herrera@demo.com", "Nicolás Herrera Lozano", "908901237")
+        ("nicolas.herrera@demo.com", "Nicolás Herrera Lozano", "908901237"),
+        ("karla.quispe@demo.com", "Karla Quispe Salazar", "987650011"),
+        ("jose.martinez@demo.com", "José Martínez Cárdenas", "976501122"),
+        ("ana.torres@demo.com", "Ana Torres Espinoza", "965012233"),
+        ("luis.gutierrez@demo.com", "Luis Gutiérrez Salinas", "954023344"),
+        ("patricia.nunez@demo.com", "Patricia Núñez Villalobos", "943034455"),
+        ("fernando.rios@demo.com", "Fernando Ríos Alarcón", "932045566"),
+        ("cynthia.sotomayor@demo.com", "Cynthia Sotomayor Ponce", "921056677"),
+        ("raul.espinoza@demo.com", "Raúl Espinoza Benites", "910067788"),
+        ("milagros.palacios@demo.com", "Milagros Palacios Ríos", "901078899"),
+        ("kevin.caceres@demo.com", "Kevin Cáceres Zárate", "998812300"),
+        ("brayan.tello@demo.com", "Brayan Tello Ampuero", "987723411"),
+        ("jackeline.mamani@demo.com", "Jackeline Mamani Coila", "976634522"),
+        ("estefany.bautista@demo.com", "Estefany Bautista Sotelo", "965545633"),
+        ("aldo.zapata@demo.com", "Aldo Zapata Arana", "954456744"),
+        ("fabiola.delacruz@demo.com", "Fabiola De la Cruz Ríos", "943367855"),
+        ("junior.huarcaya@demo.com", "Junior Huarcaya Bravo", "932278966"),
+        ("yesenia.poma@demo.com", "Yesenia Poma Herrera", "921190077"),
+        ("enzo.cotrina@demo.com", "Enzo Cotrina Ferreyros", "910101188")
+    ];
+
+    /// <summary>Notas clínicas breves para que las citas semilla parezcan reales.</summary>
+    private static readonly string[] DemoNotes =
+    [
+        "Sesión de control",
+        "Primera evaluación",
+        "Seguimiento del tratamiento",
+        "Recuperación progresiva",
+        "Dolor persistente en la zona tratada",
+        "Alta prevista en esta sesión"
+    ];
+
+    /// <summary>
+    /// Demanda ponderada de servicios (pareto): cervicalgia, lumbalgia, masaje descontracturante
+    /// y descarga muscular concentran la demanda; los servicios menos frecuentes aparecen poco.
+    /// Los índices corresponden al orden de siembra de los servicios activos.
+    /// </summary>
+    private static readonly (int Index, int Weight)[] ServiceDemand =
+    [
+        (2, 5),  // Cervicalgia
+        (3, 5),  // Lumbalgia
+        (8, 4),  // Masaje descontracturante
+        (9, 4),  // Descarga muscular
+        (4, 2),  // Desgarros musculares
+        (5, 2),  // Lesiones de ligamentos
+        (7, 2),  // Vendaje neuromuscular
+        (11, 2), // Masaje relajante
+        (0, 1), (1, 1), (6, 1), (10, 1), (12, 1), (13, 1)
     ];
 
     public static async Task SeedAsync(
@@ -79,7 +126,7 @@ public static class DemoDataSeeder
         var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
         var todayLima = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(nowUtc, timeZone));
 
-        var pastStart = todayLima.AddMonths(-4);
+        var pastStart = todayLima.AddMonths(-6);
         var futureEnd = todayLima.AddDays(10);
 
         var occupied = (await dbContext.Appointments
@@ -97,7 +144,18 @@ public static class DemoDataSeeder
         var created = new List<Appointment>();
         var sequence = 0;
 
-        // Citas pasadas: Atendida en su mayoría y algunas Cancelada, repartidas en 4 meses.
+        // Rotación de servicios según la demanda ponderada (solo índices existentes).
+        var serviceRotation = new List<int>();
+        foreach (var (index, weight) in ServiceDemand)
+        {
+            if (index < services.Count)
+            {
+                serviceRotation.AddRange(Enumerable.Repeat(index, weight));
+            }
+        }
+
+        // Citas pasadas: 6 meses con ritmo semanal realista (lunes a viernes, viernes más cargado)
+        // y un ligero aumento en el último mes para que la curva muestre crecimiento.
         for (var date = pastStart; date < todayLima; date = date.AddDays(1))
         {
             if (!IsBusinessDay(date, holidays))
@@ -106,23 +164,36 @@ public static class DemoDataSeeder
             }
 
             var dayIndex = date.DayNumber - pastStart.DayNumber;
-            var count = dayIndex % 4; // 0 a 3 citas por día
+            var monthsBack = (todayLima.Year - date.Year) * 12 + todayLima.Month - date.Month;
+            var count = date.DayOfWeek switch
+            {
+                DayOfWeek.Monday or DayOfWeek.Wednesday => 3,
+                DayOfWeek.Tuesday or DayOfWeek.Thursday => 2,
+                DayOfWeek.Friday => 4,
+                _ => 0
+            };
+            if (monthsBack <= 1)
+            {
+                count += 1;
+            }
+
             for (var i = 0; i < count; i++)
             {
                 var time = candidateTimes[(dayIndex * 5 + i * 5) % candidateTimes.Count];
-                AddIfFree(date, time, timeZone, nowUtc, occupied, services, clients, sequence, created);
+                AddIfFree(date, time, timeZone, nowUtc, occupied, services, serviceRotation, clients, sequence, created);
                 sequence++;
             }
         }
 
-        // Hoy (si es día hábil): citas ya pasadas como Atendida y futuras como Programada.
+        // Hoy (si es día hábil): 2 citas de la mañana y 2 de la tarde; las pasadas quedan
+        // Atendida y las futuras Programada.
         if (IsBusinessDay(todayLima, holidays))
         {
-            var todayIndex = todayLima.DayNumber;
-            for (var i = 0; i < candidateTimes.Count; i += 2)
+            var todaySlots = new[] { 2, 7, 11, 14 };
+            foreach (var slot in todaySlots)
             {
-                var time = candidateTimes[(i + todayIndex) % candidateTimes.Count];
-                AddIfFree(todayLima, time, timeZone, nowUtc, occupied, services, clients, sequence, created);
+                var time = candidateTimes[slot % candidateTimes.Count];
+                AddIfFree(todayLima, time, timeZone, nowUtc, occupied, services, serviceRotation, clients, sequence, created);
                 sequence++;
             }
         }
@@ -139,8 +210,8 @@ public static class DemoDataSeeder
             var count = 3 + dayIndex % 2; // 3 o 4 citas por día (más de 10 Programada para paginar)
             for (var i = 0; i < count; i++)
             {
-                var time = candidateTimes[(dayIndex * 7 + i * 6) % candidateTimes.Count];
-                AddIfFree(date, time, timeZone, nowUtc, occupied, services, clients, sequence, created);
+                var time = candidateTimes[(dayIndex * 7 + i * 5) % candidateTimes.Count];
+                AddIfFree(date, time, timeZone, nowUtc, occupied, services, serviceRotation, clients, sequence, created);
                 sequence++;
             }
         }
@@ -161,6 +232,7 @@ public static class DemoDataSeeder
         DateTime nowUtc,
         List<(DateTime StartUtc, DateTime EndUtc)> occupied,
         IReadOnlyList<Service> services,
+        IReadOnlyList<int> serviceRotation,
         IReadOnlyList<AppUser> clients,
         int sequence,
         List<Appointment> created)
@@ -173,13 +245,14 @@ public static class DemoDataSeeder
             return;
         }
 
+        // Pasadas: 1 de cada 6 cancelada (~15 % de tasa de cancelación realista); el resto Atendida.
         var status = startUtc > nowUtc
             ? AppointmentStatus.Programada
-            : sequence % 5 == 0
+            : sequence % 6 == 0
                 ? AppointmentStatus.Cancelada
                 : AppointmentStatus.Atendida;
 
-        var service = services[sequence % services.Count];
+        var service = services[serviceRotation[sequence % serviceRotation.Count]];
         var client = clients[sequence % clients.Count];
         var createdAtUtc = DateTime.SpecifyKind(startUtc.AddDays(-2), DateTimeKind.Utc);
         var reference = $"DEMO-{sequence:D4}-{startUtc:yyyyMMddHHmm}";
@@ -224,7 +297,7 @@ public static class DemoDataSeeder
             StartUtc = startUtc,
             EndUtc = endUtc,
             Status = status,
-            Notes = sequence % 3 == 0 ? "Cita de ejemplo" : null,
+            Notes = sequence % 4 == 0 ? DemoNotes[(sequence / 4) % DemoNotes.Length] : null,
             CreatedAtUtc = createdAtUtc,
             PaymentOrder = order
         });

@@ -107,7 +107,7 @@ Invoke-RestMethod "http://localhost:5080/api/services?search=masaje&maxPrice=70"
 | Administrador | `admin@demo.com` | `Admin1234` |
 | Cliente | `cliente@demo.com` | `Cliente1234` |
 
-Son públicas por diseño para probar la demo, están documentadas aquí y se crean en la semilla al arrancar la API; la interfaz no las muestra. No reutilices estas contraseñas en un entorno real. La semilla también crea 14 clientes ficticios `@demo.com` (contraseña `Cliente1234`) con citas de ejemplo para alimentar el dashboard, el calendario, los filtros y la paginación.
+Son públicas por diseño para probar la demo, están documentadas aquí y se crean en la semilla al arrancar la API; la interfaz no las muestra. No reutilices estas contraseñas en un entorno real. La semilla también crea 32 clientes ficticios `@demo.com` (contraseña `Cliente1234`) con citas de ejemplo para alimentar el dashboard, el calendario, los filtros y la paginación.
 
 ### Correo de recuperación en desarrollo
 
@@ -191,7 +191,7 @@ Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` est
 
 ### Datos de ejemplo y pruebas
 
-- La semilla crea 14 clientes ficticios `@demo.com` con contraseña `Cliente1234` y alrededor de 140 citas de ejemplo repartidas en los últimos 4 meses (Atendida y Cancelada) y en los próximos días hábiles (Programada), sin pisar datos existentes.
+- La semilla crea 32 clientes ficticios `@demo.com` con contraseña `Cliente1234` y alrededor de 405 citas de ejemplo repartidas en los últimos 6 meses (Atendida y Cancelada, con más carga los lunes, miércoles y viernes) y en los próximos días hábiles (Programada), sin pisar datos existentes. La demanda se concentra en cervicalgia, lumbalgia, masaje descontracturante y descarga muscular, y la tasa de cancelación ronda el 16 %, como en una clínica real.
 - Tests: `DashboardServiceTests`, `AdminCatalogServiceTests`, `AdminAppointmentServiceTests` (unitarios) y `DashboardEndpointsTests`, `AdminPanelEndpointsTests` (integración: permisos, CRUD de servicios, filtros de reservas y exportaciones PDF/Excel).
 
 ## Cierre (porción 5)
