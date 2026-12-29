@@ -13,6 +13,13 @@ test.describe('Web pública', () => {
     await expect(mainNav.getByRole('link', { name: 'Reservar cita' })).toHaveCount(0)
     // La duración se menciona una sola vez en el hero: en la franja inferior, no en la descripción.
     await expect(hero.getByText('sesiones de 45 minutos')).toHaveCount(1)
+    // Los Olivos se menciona una sola vez en el hero (chip superior), no debajo de los botones.
+    await expect(hero.getByText('Los Olivos')).toHaveCount(1)
+    // El titular de Servicios no debe recortar los descendentes de letras como la "g" de "lugar".
+    const servicesHeading = page.getByRole('heading', { name: /en un solo lugar/i })
+    expect(
+      await servicesHeading.evaluate((el) => getComputedStyle(el.parentElement as HTMLElement).clipPath),
+    ).toBe('none')
 
     // El botón flotante de WhatsApp sigue visible al hacer scroll hasta abajo.
     const whatsapp = page.getByRole('link', { name: 'Escribir a FisioMarca por WhatsApp' })

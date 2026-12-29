@@ -20,12 +20,19 @@ const hiddenByVariant: Record<RevealVariant, Record<string, number | string>> = 
   clip: { opacity: 0, clipPath: 'inset(0 100% 0 0)' },
 }
 
+// `visible` no lleva clipPath: si se aplicara a todos los bloques, el borde de la caja
+// recortaría los descendentes de las letras (g, p, q, y) de los títulos. Solo la variante
+// `clip` usa ese recorte, que es parte de su animación.
 const visible = {
   opacity: 1,
   y: 0,
   x: 0,
   scale: 1,
   rotateX: 0,
+}
+
+const visibleWithClip = {
+  ...visible,
   clipPath: 'inset(0 0% 0 0)',
 }
 
@@ -54,7 +61,7 @@ export function Reveal({
           : undefined
       }
       initial={initial}
-      whileInView={visible}
+      whileInView={variant === 'clip' ? visibleWithClip : visible}
       // `once: false` hace que la animación se repita cada vez que la tarjeta
       // vuelve a entrar al viewport, tanto al bajar como al subir.
       viewport={{ once: false, amount, margin: '0px 0px -60px 0px' }}

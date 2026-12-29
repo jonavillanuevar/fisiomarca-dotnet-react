@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Clock3,
   LoaderCircle,
-  MapPin,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { CountUp } from '../components/ui/CountUp'
@@ -13,7 +12,6 @@ import { ParallaxImage } from '../components/ui/ParallaxImage'
 import { Reveal } from '../components/ui/Reveal'
 import { MAX_CART_ITEMS, useCart } from '../context/cart-context'
 import { getCategories, getServices } from '../lib/api'
-import { CLINIC } from '../lib/constants'
 import { formatSoles } from '../lib/format'
 import { handleSpotlightMove } from '../lib/spotlight'
 import { useApi } from '../lib/useApi'
@@ -108,10 +106,6 @@ export function HomePage() {
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </div>
-                <p className="mt-4 flex items-center gap-2 text-xs font-semibold text-white/65 lg:justify-end">
-                  <MapPin className="h-3.5 w-3.5 text-electric-soft" aria-hidden="true" />
-                  {CLINIC.address}
-                </p>
               </Reveal>
             </div>
           </div>

@@ -153,9 +153,9 @@ export function Navbar() {
               <>
                 <Link
                   to="/login"
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[0.82rem] font-semibold text-white/75 transition hover:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-2 text-[0.82rem] font-semibold text-white backdrop-blur-sm transition hover:border-white/45 hover:bg-white/15"
                 >
-                  <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                  <LogIn className="h-3.5 w-3.5 text-electric-soft" aria-hidden="true" />
                   Iniciar sesión
                 </Link>
                 {showBookingCta && (
