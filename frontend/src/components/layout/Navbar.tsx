@@ -82,19 +82,20 @@ export function Navbar() {
           </div>
 
           <div className="hidden items-center gap-2 lg:flex">
-            <Link
-              to="/carrito"
-              aria-label={`Carrito de servicios (${count})`}
-              className="relative inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-2 text-[0.8rem] font-semibold text-white transition hover:border-white/35 hover:bg-white/10"
-            >
-              <ShoppingBag className="h-4 w-4 text-electric-soft" aria-hidden="true" />
-              Carrito
-              {count > 0 && (
+            {/* El carrito solo aparece cuando hay servicios guardados. */}
+            {count > 0 && (
+              <Link
+                to="/carrito"
+                aria-label={`Carrito de servicios (${count})`}
+                className="relative inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-2 text-[0.8rem] font-semibold text-white transition hover:border-white/35 hover:bg-white/10"
+              >
+                <ShoppingBag className="h-4 w-4 text-electric-soft" aria-hidden="true" />
+                Carrito
                 <span className="grid h-5 min-w-5 place-items-center rounded-full bg-electric px-1.5 text-[11px] font-extrabold text-white">
                   {count}
                 </span>
-              )}
-            </Link>
+              </Link>
+            )}
 
             {isAuthenticated && user ? (
               <>
@@ -160,18 +161,18 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center gap-2 lg:hidden">
-            <Link
-              to="/carrito"
-              aria-label={`Carrito de servicios (${count})`}
-              className="relative grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-white/[0.06] text-white transition hover:bg-white/15"
-            >
-              <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
-              {count > 0 && (
+            {count > 0 && (
+              <Link
+                to="/carrito"
+                aria-label={`Carrito de servicios (${count})`}
+                className="relative grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-white/[0.06] text-white transition hover:bg-white/15"
+              >
+                <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
                 <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-electric px-1.5 text-[10px] font-extrabold text-white">
                   {count}
                 </span>
-              )}
-            </Link>
+              </Link>
+            )}
             <button
               type="button"
               onClick={() => setOpen((value) => !value)}
@@ -206,19 +207,21 @@ export function Navbar() {
                   {link.label}
                 </NavLink>
               ))}
-              <Link
-                to="/carrito"
-                onClick={closeMenu}
-                className="flex items-center justify-between rounded-2xl px-4 py-3 text-base font-bold text-white/70 transition hover:bg-white/[0.06] hover:text-white"
-              >
-                <span className="flex items-center gap-2.5">
-                  <ShoppingBag className="h-4 w-4 text-electric-soft" aria-hidden="true" />
-                  Carrito
-                </span>
-                <span className="grid h-6 min-w-6 place-items-center rounded-full bg-electric px-1.5 text-xs font-extrabold text-white">
-                  {count}
-                </span>
-              </Link>
+              {count > 0 && (
+                <Link
+                  to="/carrito"
+                  onClick={closeMenu}
+                  className="flex items-center justify-between rounded-2xl px-4 py-3 text-base font-bold text-white/70 transition hover:bg-white/[0.06] hover:text-white"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <ShoppingBag className="h-4 w-4 text-electric-soft" aria-hidden="true" />
+                    Carrito
+                  </span>
+                  <span className="grid h-6 min-w-6 place-items-center rounded-full bg-electric px-1.5 text-xs font-extrabold text-white">
+                    {count}
+                  </span>
+                </Link>
+              )}
             </div>
 
             <div className="mt-4 border-t border-white/10 pt-4">

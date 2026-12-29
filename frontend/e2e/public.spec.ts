@@ -21,6 +21,14 @@ test.describe('Web pública', () => {
     // Pie minimalista: solo logo, redes y enlaces; sin descripción ni botón repetido de reserva.
     await expect(footer.getByRole('link', { name: 'Instagram' })).toBeVisible()
     await expect(footer.getByRole('link', { name: 'Reservar cita' })).toHaveCount(0)
+    await expect(footer.getByText('Fisioterapia y rehabilitación · Los Olivos')).toHaveCount(0)
+    // Crédito del desarrollador con enlace al repositorio.
+    await expect(
+      footer.getByRole('link', { name: 'Desarrollado por Jonathan Villanueva' }),
+    ).toHaveAttribute('href', 'https://github.com/jonavillanuevar/fisiomarca-dotnet-react')
+
+    // Sin servicios guardados, el carrito no aparece en el menú.
+    await expect(page.getByRole('link', { name: /Carrito de servicios/ })).toHaveCount(0)
 
     // Contacto: página propia con formulario que valida nombre y teléfono antes de abrir WhatsApp.
     await mainNav.getByRole('link', { name: 'Contacto', exact: true }).click()

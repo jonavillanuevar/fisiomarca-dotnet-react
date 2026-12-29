@@ -1,4 +1,4 @@
-import { MessageCircle, Phone } from 'lucide-react'
+import { ArrowUpRight, MessageCircle, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/auth-context'
 import { CLINIC, whatsAppUrl, WHATSAPP_GENERAL_MESSAGE } from '../../lib/constants'
@@ -92,7 +92,15 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <p>© {currentYear} FisioMarca. Todos los derechos reservados.</p>
-          <p>Fisioterapia y rehabilitación · Los Olivos, Lima.</p>
+          <a
+            href="https://github.com/jonavillanuevar/fisiomarca-dotnet-react"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 font-semibold transition hover:text-white"
+          >
+            Desarrollado por Jonathan Villanueva
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
         </div>
       </div>
     </footer>

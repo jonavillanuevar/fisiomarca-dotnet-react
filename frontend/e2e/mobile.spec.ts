@@ -12,6 +12,9 @@ test.describe('Experiencia móvil (390 × 844)', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Recupera tu movimiento')
     await expectNoHorizontalOverflow(page)
 
+    // Con el carrito vacío no hay acceso a Carrito en el menú móvil.
+    await expect(page.getByRole('link', { name: /Carrito de servicios/ })).toHaveCount(0)
+
     await page.getByRole('button', { name: 'Abrir menú' }).click()
     const menu = page.locator('#menu-movil')
     await expect(menu).toBeVisible()
@@ -30,6 +33,10 @@ test.describe('Experiencia móvil (390 × 844)', () => {
 
     await expect(page.locator('main article')).toHaveCount(14)
     await expectNoHorizontalOverflow(page)
+
+    // Al agregar un servicio, el carrito aparece en la barra superior.
+    await page.getByRole('button', { name: 'Agregar Descarga muscular al carrito' }).click()
+    await expect(page.getByRole('link', { name: 'Carrito de servicios (1)' })).toBeVisible()
 
     await page.goto('/nosotros')
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Cuidamos tu movimiento')

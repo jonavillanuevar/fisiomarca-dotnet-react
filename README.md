@@ -124,7 +124,7 @@ Sin SMTP configurado, el enlace de recuperación se escribe en el log de la API 
   - Estados: `Programada → Atendida` (solo admin, cuando la hora de inicio ya pasó) o `Programada → Cancelada`. `Atendida` y `Cancelada` son finales e irreversibles. El cliente cancela o reprograma con **≥ 24 h** de anticipación; el admin está exento y puede marcar como atendida.
   - Acceso por propiedad: si un cliente intenta cancelar o reprogramar una cita ajena, la API responde `404`.
 - **Frontend**
-  - Carrito de servicios **sin cantidades** y con **máximo 3 servicios por cita** (agregar uno ya presente no lo duplica y un cuarto no se permite), persistido en `localStorage`, con contador en la navbar y páginas `/carrito` y `/checkout`.
+  - Carrito de servicios **sin cantidades** y con **máximo 3 servicios por cita** (agregar uno ya presente no lo duplica y un cuarto no se permite), persistido en `localStorage`, con contador en la navbar (el acceso solo aparece cuando hay servicios guardados) y páginas `/carrito` y `/checkout`.
   - En `/checkout` se elige fecha y franja disponible real; el login/registro devuelve al checkout tras autenticarse. Al confirmar se crea la retención y se redirige al pago (porción 6).
   - `/mis-reservas` lista próximas sesiones e historial, con cancelación confirmada y reprogramación en línea (misma validación de disponibilidad).
   - Los enlaces de WhatsApp siguen siendo `wa.me` sin mensajes automáticos. El pago en línea obligatorio y los reembolsos se añadieron en la **porción 6** (ver más abajo).

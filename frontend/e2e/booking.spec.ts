@@ -34,6 +34,9 @@ test.describe('Reserva del cliente', () => {
     await page.goto('/servicios?q=masaje')
     const cards = page.locator('main article')
     await expect(cards).toHaveCount(5)
+
+    // Con el carrito vacío el acceso no aparece en el menú; aparece al agregar el primer servicio.
+    await expect(page.getByRole('link', { name: /Carrito de servicios/ })).toHaveCount(0)
     await page.getByRole('button', { name: 'Agregar Descarga muscular al carrito' }).click()
     await page.getByRole('button', { name: 'Agregar Masaje relajante al carrito' }).click()
     await expect(
