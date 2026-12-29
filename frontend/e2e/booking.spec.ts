@@ -46,6 +46,10 @@ test.describe('Reserva del cliente', () => {
       page.getByRole('button', { name: 'Masaje relajante ya está en el carrito' }),
     ).toBeVisible()
     await expect(page.getByRole('link', { name: 'Carrito de servicios (2)' }).first()).toBeVisible()
+    // Con servicios guardados, el carrito también aparece en la navegación del pie.
+    await expect(
+      page.getByRole('contentinfo').getByRole('link', { name: 'Carrito', exact: true }),
+    ).toBeVisible()
 
     // 2) Carrito: 2 servicios, 90 min, total S/ 130.
     await page.goto('/carrito')

@@ -27,8 +27,9 @@ test.describe('Web pública', () => {
       footer.getByRole('link', { name: 'Desarrollado por Jonathan Villanueva' }),
     ).toHaveAttribute('href', 'https://github.com/jonavillanuevar/fisiomarca-dotnet-react')
 
-    // Sin servicios guardados, el carrito no aparece en el menú.
+    // Sin servicios guardados, el carrito no aparece ni en el menú ni en el pie.
     await expect(page.getByRole('link', { name: /Carrito de servicios/ })).toHaveCount(0)
+    await expect(footer.getByRole('link', { name: 'Carrito', exact: true })).toHaveCount(0)
 
     // Contacto: página propia con formulario que valida nombre y teléfono antes de abrir WhatsApp.
     await mainNav.getByRole('link', { name: 'Contacto', exact: true }).click()

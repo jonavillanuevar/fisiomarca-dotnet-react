@@ -1,6 +1,7 @@
 import { ArrowUpRight, MessageCircle, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/auth-context'
+import { useCart } from '../../context/cart-context'
 import { CLINIC, whatsAppUrl, WHATSAPP_GENERAL_MESSAGE } from '../../lib/constants'
 import { Logo } from './Logo'
 import { FacebookIcon, InstagramIcon, TikTokIcon } from '../ui/SocialIcons'
@@ -15,6 +16,7 @@ const currentYear = new Date().getFullYear()
 
 export function Footer() {
   const { status, user } = useAuth()
+  const { count } = useCart()
   const isAuthenticated = status === 'authenticated' && user !== null
 
   return (
@@ -70,7 +72,10 @@ export function Footer() {
               <li><Link to="/nosotros" className="transition hover:text-white">Nosotros</Link></li>
               <li><Link to="/servicios" className="transition hover:text-white">Servicios</Link></li>
               <li><Link to="/contacto" className="transition hover:text-white">Contacto</Link></li>
-              <li><Link to="/carrito" className="transition hover:text-white">Carrito</Link></li>
+              {/* Igual que en la barra superior: el carrito solo aparece si hay servicios guardados. */}
+              {count > 0 && (
+                <li><Link to="/carrito" className="transition hover:text-white">Carrito</Link></li>
+              )}
               {isAuthenticated && user ? (
                 user.role === 'Admin' ? (
                   <li><Link to="/admin" className="transition hover:text-white">Dashboard</Link></li>
