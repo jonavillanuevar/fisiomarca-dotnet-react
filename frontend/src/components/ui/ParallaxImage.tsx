@@ -8,7 +8,6 @@ interface ParallaxImageProps {
   imgClassName?: string
   /** Recorrido vertical en % mientras la tarjeta cruza el viewport (máx. recomendado: 10). */
   distance?: number
-  priority?: boolean
 }
 
 /**
@@ -21,7 +20,6 @@ export function ParallaxImage({
   className = '',
   imgClassName = '',
   distance = 9,
-  priority = false,
 }: ParallaxImageProps) {
   const ref = useRef<HTMLDivElement>(null)
   const reduceMotion = useReducedMotion()
@@ -36,7 +34,9 @@ export function ParallaxImage({
       <motion.img
         src={src}
         alt={alt}
-        loading={priority ? 'eager' : 'lazy'}
+        // Las imágenes son WebP ligeros (~25 KB): se cargan de inmediato para evitar
+        // tarjetas en blanco al llegar rápido al final del catálogo con carga diferida.
+        loading="eager"
         decoding="async"
         style={reduceMotion ? undefined : { y, scale: 1.24 }}
         className={`absolute inset-0 h-full w-full object-cover ${imgClassName}`}

@@ -275,7 +275,6 @@ export function AdminServicesPage() {
                                 <img
                                   src={service.imageUrl}
                                   alt={service.name}
-                                  loading="lazy"
                                   decoding="async"
                                   className={`h-full w-full object-cover ${service.isActive ? '' : 'grayscale'}`}
                                 />
@@ -362,7 +361,6 @@ export function AdminServicesPage() {
                       <img
                         src={service.imageUrl}
                         alt={service.name}
-                        loading="lazy"
                         decoding="async"
                         className={`h-full w-full object-cover ${service.isActive ? '' : 'grayscale'}`}
                       />

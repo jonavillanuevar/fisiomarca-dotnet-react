@@ -44,6 +44,18 @@ test.describe('Web pública', () => {
     const cards = page.locator('main article')
     await expect(cards).toHaveCount(14)
 
+    // Todas las tarjetas (incluidas las últimas del catálogo) muestran su imagen sin quedarse en blanco.
+    await expect
+      .poll(async () =>
+        page.locator('main article img').evaluateAll((imgs) =>
+          imgs.filter((img) => {
+            const image = img as HTMLImageElement
+            return !image.complete || image.naturalWidth === 0
+          }).length,
+        ),
+      )
+      .toBe(0)
+
     // Búsqueda con retardo: URL + 5 resultados (CA-CAT-03 / CA-CAT-06).
     await page.locator('#buscar-servicio').fill('masaje')
     await expect(page).toHaveURL(/[?&]q=masaje/)
