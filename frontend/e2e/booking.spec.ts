@@ -1,26 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { DEMO_CLIENT, uniqueSuffix } from './helpers'
-
-/** Fecha yyyy-MM-dd en Lima, N días hábiles después de hoy (siempre con ≥ 24 h de anticipación). */
-function businessDateInput(daysAhead: number): string {
-  const limaToday = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/Lima',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date())
-  const [year, month, day] = limaToday.split('-').map(Number)
-  const date = new Date(Date.UTC(year, month - 1, day))
-  let remaining = daysAhead
-
-  while (remaining > 0) {
-    date.setUTCDate(date.getUTCDate() + 1)
-    const weekday = date.getUTCDay()
-    if (weekday !== 0 && weekday !== 6) remaining -= 1
-  }
-
-  return date.toISOString().slice(0, 10)
-}
+import { DEMO_CLIENT, fillDateWithAvailableSlot, uniqueSuffix } from './helpers'
 
 test.describe('Reserva del cliente', () => {
   test('carrito (2 servicios) → registro → checkout → pago Fake → mis reservas (cancelar con reembolso y reprogramar)', async ({
@@ -74,16 +53,8 @@ test.describe('Reserva del cliente', () => {
     await expect(page).toHaveURL(/\/checkout$/)
     await expect(page.getByRole('heading', { name: '2 servicios' })).toBeVisible()
 
-    // 4) Elegir una franja con más de 24 h de anticipación y pagar (proveedor Fake).
-    const appointmentDate = businessDateInput(3)
-    const availabilityResponse = page.waitForResponse(
-      (candidate) =>
-        candidate.url().includes('/api/appointments/availability') &&
-        candidate.url().includes(`date=${appointmentDate}`) &&
-        candidate.ok(),
-    )
-    await page.locator('#checkout-date').fill(appointmentDate)
-    await availabilityResponse
+    // 4) Elegir una franja con más de 24 h de anticipación (saltando feriados) y pagar (proveedor Fake).
+    await fillDateWithAvailableSlot(page, page.locator('#checkout-date'))
 
     const slot = page.locator('main button[aria-pressed]:not([disabled])').first()
     await expect(slot).toBeVisible()
@@ -131,6 +102,8 @@ test.describe('Reserva del cliente', () => {
     await expect(
       rescheduledArticle.getByText(/Se conserva el servicio y el importe pagado/),
     ).toBeVisible()
+    // Se elige otro día hábil con horarios disponibles (el día original y los feriados se descartan).
+    await fillDateWithAvailableSlot(page, rescheduledArticle.locator('input[type="date"]'), 4)
     const rescheduleSlot = rescheduledArticle
       .locator('button[aria-pressed]:not([disabled])')
       .first()

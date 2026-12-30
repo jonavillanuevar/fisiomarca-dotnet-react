@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 export const DEMO_ADMIN = { email: 'admin@demo.com', password: 'Admin1234' } as const
 export const DEMO_CLIENT = { email: 'cliente@demo.com', password: 'Cliente1234' } as const
@@ -49,6 +49,56 @@ export async function widenReservationRange(page: Page): Promise<void> {
   await page.locator('#reservations-from').fill(from)
   await page.locator('#reservations-to').fill(to)
   await response
+}
+
+/** Fecha yyyy-MM-dd en Lima, N días hábiles después de hoy (siempre con ≥ 24 h de anticipación). */
+export function businessDateInput(daysAhead: number): string {
+  const limaToday = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Lima',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+  const [year, month, day] = limaToday.split('-').map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
+  let remaining = daysAhead
+
+  while (remaining > 0) {
+    date.setUTCDate(date.getUTCDate() + 1)
+    const weekday = date.getUTCDay()
+    if (weekday !== 0 && weekday !== 6) remaining -= 1
+  }
+
+  return date.toISOString().slice(0, 10)
+}
+
+/**
+ * Rellena un input de fecha y espera la disponibilidad de la API. Si el día no tiene
+ * horarios (feriado nacional, fin de semana o agenda llena), prueba el siguiente día hábil.
+ */
+export async function fillDateWithAvailableSlot(
+  page: Page,
+  input: Locator,
+  startDaysAhead = 3,
+): Promise<void> {
+  for (let daysAhead = startDaysAhead; daysAhead <= startDaysAhead + 10; daysAhead += 1) {
+    const date = businessDateInput(daysAhead)
+    const response = page.waitForResponse(
+      (candidate) =>
+        candidate.url().includes('/api/appointments/availability') &&
+        candidate.url().includes(`date=${date}`) &&
+        candidate.ok(),
+    )
+    await input.fill(date)
+    const availability = (await (await response).json()) as {
+      isOpen?: boolean
+      slots?: Array<{ available?: boolean }>
+    }
+    if (availability.isOpen && availability.slots?.some((slot) => slot.available)) {
+      return
+    }
+  }
+  throw new Error('No se encontró un día con horarios disponibles para la prueba E2E.')
 }
 
 /** Navega dentro del panel usando el sidebar/drawer visible. */
