@@ -1,9 +1,10 @@
 # Publicar en MonsterASP (plan gratis) — FisioMarca
 
 Guía para poner la demo en línea en [MonsterASP](https://www.monsterasp.net/) sin Docker ni SSH.
+La demo publicada de este repositorio está en **https://fisiomarca.flyasp.net**.
 El plan **Free** incluye 1 sitio web **.NET 10**, 1 base de datos **SQL Server 2025** (1 GB) y un
-subdominio gratuito (`*.runasp.net` o `*.tryasp.net`). HTTPS con Let's Encrypt se activa gratis
-pidiéndolo por ticket de soporte.
+subdominio gratuito (`*.runasp.net`, `*.tryasp.net` o `*.flyasp.net`). HTTPS con Let's Encrypt se
+activa gratis pidiéndolo por ticket de soporte y conviene activar la redirección a HTTPS en el panel.
 
 En este modo la **API publica sirve también la web React**: al publicar se compila el frontend y se
 copia dentro de `wwwroot`. No hace falta Node ni nginx en el servidor.

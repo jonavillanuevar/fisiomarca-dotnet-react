@@ -9,7 +9,7 @@ Aplicación de gestión para una clínica de fisioterapia (Lima, Perú): catálo
 >
 > **Estado actual: Porción 6 (pagos en línea) implementada** — sitio público y catálogo, cuentas y seguridad, reservas del cliente, panel de administración completo, cierre (CI, demo, despliegue) y **pagos en línea con Mercado Pago Checkout Pro (API de Orders)**: retención de 15 minutos, reembolsos automáticos, proveedor `Fake` para tests/demo sin internet, pantalla de resultado de pago y métrica **Cobrado (S/)**. La validación manual con el sandbox de Mercado Pago (pago aprobado, reintento tras rechazo, vencimiento de retención, reembolsos total y parcial, cancelación por la clínica y reprogramación) quedó comprobada y el procedimiento está documentado en [`docs/deploy.md`](docs/deploy.md). Las funcionalidades se construyen por porciones verticales; ver el [roadmap](#roadmap).
 >
-> **Demo:** el despliegue está automatizado en [`.github/workflows/deploy-demo.yml`](.github/workflows/deploy-demo.yml) y documentado en [`docs/deploy.md`](docs/deploy.md). Para tener una URL pública solo falta configurar los secretos del servidor elegido en GitHub (ver [Demo y despliegue](#demo-y-despliegue)).
+> **Demo en línea:** [https://fisiomarca.flyasp.net](https://fisiomarca.flyasp.net) — publicada en MonsterASP (plan gratis, .NET 10 + SQL Server 2025, HTTPS y pagos con proveedor `Fake`). Los pasos de publicación y actualización manual están en [`docs/deploy-monsterasp.md`](docs/deploy-monsterasp.md); el despliegue alternativo con Docker/SSH está automatizado en [`.github/workflows/deploy-demo.yml`](.github/workflows/deploy-demo.yml) y documentado en [`docs/deploy.md`](docs/deploy.md) (ver [Demo y despliegue](#demo-y-despliegue)).
 
 ## Origen del proyecto
 
@@ -248,13 +248,17 @@ Los tests E2E crean datos de prueba; ejecuta el reset después de correr Playwri
 para dejarla solo con los datos semilla. La guía de despliegue incluye HTTPS con Caddy, el detalle
 de secretos/variables, verificación y solución de problemas.
 
-#### Publicar en MonsterASP (plan gratis, sin Docker)
+#### Demo publicada en MonsterASP (plan gratis, sin Docker)
 
-Si prefieres un hosting gratuito sin servidor propio, sigue
-[`docs/deploy-monsterasp.md`](docs/deploy-monsterasp.md): al publicar desde Visual Studio, la API
-compila React y la sirve ella misma desde `wwwroot` (incluye rutas como `/servicios` o `/contacto`),
-aplica las migraciones y siembra la base al arrancar. En el plan Free de MonsterASP se usa el
-proveedor de pagos `Fake` para la demo.
+La demo pública corre en **MonsterASP** (plan Free, sin Docker): [https://fisiomarca.flyasp.net](https://fisiomarca.flyasp.net).
+La guía paso a paso está en [`docs/deploy-monsterasp.md`](docs/deploy-monsterasp.md): al publicar
+desde Visual Studio, la API compila React y la sirve ella misma desde `wwwroot` (incluye rutas como
+`/servicios` o `/contacto`), aplica las migraciones y siembra la base al arrancar. En el plan Free se
+usa el proveedor de pagos `Fake` y HTTPS se activa por ticket de soporte.
+
+Para actualizar la demo se publica de nuevo desde Visual Studio (el push a `main` no despliega
+automáticamente en MonsterASP); la base de datos no se borra al republicar, y los cambios de
+variables de entorno se aplican con **Restart application**.
 
 ## Pagos en línea (porción 6)
 
