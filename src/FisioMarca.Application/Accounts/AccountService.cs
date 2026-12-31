@@ -74,7 +74,7 @@ public sealed class AccountService
 
         if (!AccountRules.IsValidPassword(command.Password))
         {
-            return AccountResult<AuthSession>.Fail(AccountError.Validation, AccountRules.PasswordRequirementMessage);
+            return AccountResult<AuthSession>.Fail(AccountError.Validation, PasswordValidationMessage(command.Password));
         }
 
         if (!string.Equals(command.Password, command.ConfirmPassword, StringComparison.Ordinal))
@@ -128,6 +128,11 @@ public sealed class AccountService
 
         if (stored is null || !stored.IsActive(now))
         {
+            if (stored is not null)
+            {
+                await RevokeStolenSessionsAsync(stored, now, cancellationToken);
+            }
+
             return AccountResult<AuthSession>.Fail(
                 AccountError.Unauthorized,
                 "La sesión ha vencido. Inicia sesión nuevamente.");
@@ -200,7 +205,7 @@ public sealed class AccountService
 
         if (!AccountRules.IsValidPassword(command.NewPassword))
         {
-            return AccountResult.Fail(AccountError.Validation, AccountRules.PasswordRequirementMessage);
+            return AccountResult.Fail(AccountError.Validation, PasswordValidationMessage(command.NewPassword));
         }
 
         if (!string.Equals(command.NewPassword, command.ConfirmPassword, StringComparison.Ordinal))
@@ -287,7 +292,7 @@ public sealed class AccountService
 
         if (!AccountRules.IsValidPassword(command.NewPassword))
         {
-            return AccountResult.Fail(AccountError.Validation, AccountRules.PasswordRequirementMessage);
+            return AccountResult.Fail(AccountError.Validation, PasswordValidationMessage(command.NewPassword));
         }
 
         if (!string.Equals(command.NewPassword, command.ConfirmPassword, StringComparison.Ordinal))
@@ -315,6 +320,27 @@ public sealed class AccountService
             cancellationToken);
 
         return AccountResult.Ok();
+    }
+
+    /// <summary>
+    /// Un refresh token revocado hace tiempo que vuelve a usarse indica que alguien más tiene una
+    /// copia (p. ej. se lo robaron al dueño y este ya renovó la sesión): se cierran todas las
+    /// sesiones activas del usuario. Las renovaciones casi simultáneas no se penalizan
+    /// (margen `RefreshReuseGracePeriod`).
+    /// </summary>
+    private async Task RevokeStolenSessionsAsync(RefreshToken stored, DateTime utcNow, CancellationToken cancellationToken)
+    {
+        if (stored.RevokedAtUtc is { } revokedAt && utcNow - revokedAt > _authOptions.RefreshReuseGracePeriod)
+        {
+            await _refreshTokens.RevokeAllActiveAsync(stored.UserId, utcNow, cancellationToken);
+        }
+    }
+
+    private static string PasswordValidationMessage(string? password)
+    {
+        return password is { Length: > AccountRules.PasswordMaxLength }
+            ? AccountRules.PasswordTooLongMessage
+            : AccountRules.PasswordRequirementMessage;
     }
 
     private async Task<AuthSession> IssueSessionAsync(AccountUser user, CancellationToken cancellationToken)

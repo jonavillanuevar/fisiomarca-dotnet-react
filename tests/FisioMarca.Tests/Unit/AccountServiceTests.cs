@@ -161,6 +161,32 @@ public class AccountServiceTests
     }
 
     [Fact]
+    public async Task RefreshAsync_ReusingARotatedTokenAfterTheGracePeriod_ClosesEverySession()
+    {
+        var context = CreateContext();
+        context.Store.SeedUser(
+            new AccountUser("u1", "Cliente Demo", "cliente@demo.com", null, AppRoles.Cliente),
+            "Cliente1234");
+        var login = await context.Service.LoginAsync(new LoginCommand("cliente@demo.com", "Cliente1234"));
+        var stolen = login.Value!.RefreshToken;
+
+        // El dueño cierra sesión en su navegador y vuelve a entrar; el ladrón conserva la cookie vieja.
+        await context.Service.LogoutAsync(stolen);
+        context.Clock.Advance(TimeSpan.FromSeconds(31));
+        var current = (await context.Service.LoginAsync(new LoginCommand("cliente@demo.com", "Cliente1234"))).Value!;
+
+        // Reutilizar el token viejo más allá del margen se trata como robo: se cierra todo.
+        var reuse = await context.Service.RefreshAsync(stolen);
+        Assert.False(reuse.Succeeded);
+        Assert.Equal(AccountError.Unauthorized, reuse.ErrorType);
+
+        var afterReuse = await context.Service.RefreshAsync(current.RefreshToken);
+        Assert.False(afterReuse.Succeeded);
+        Assert.Equal(AccountError.Unauthorized, afterReuse.ErrorType);
+        Assert.All(context.Tokens.Tokens, token => Assert.NotNull(token.RevokedAtUtc));
+    }
+
+    [Fact]
     public async Task RefreshAsync_ExpiredOrUnknownToken_ReturnsUnauthorized()
     {
         var context = CreateContext();

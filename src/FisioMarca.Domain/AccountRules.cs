@@ -8,16 +8,21 @@ namespace FisioMarca.Domain;
 public static class AccountRules
 {
     public const int PasswordMinLength = 8;
+    public const int PasswordMaxLength = 128;
     public const int FullNameMaxLength = 150;
     public const int PhoneMaxLength = 30;
 
     public const string PasswordRequirementMessage =
         "La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un dígito.";
 
+    public const string PasswordTooLongMessage =
+        "La contraseña no puede tener más de 128 caracteres.";
+
     public static bool IsValidPassword(string? password)
     {
         return !string.IsNullOrEmpty(password)
             && password.Length >= PasswordMinLength
+            && password.Length <= PasswordMaxLength
             && password.Any(char.IsUpper)
             && password.Any(char.IsLower)
             && password.Any(char.IsDigit);

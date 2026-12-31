@@ -22,6 +22,7 @@ public class AccountRulesTests
     [InlineData("sinmayuscula1")]
     [InlineData("SINMINUSCULA1")]
     [InlineData("SinDigitos")]
+    [InlineData("A1" + "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz")]
     public void IsValidPassword_WithInvalidPassword_ReturnsFalse(string? password)
     {
         Assert.False(AccountRules.IsValidPassword(password));
