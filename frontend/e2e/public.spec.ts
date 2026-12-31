@@ -134,6 +134,18 @@ test.describe('Web pública', () => {
     await page.goto('/ruta-que-no-existe')
     await expect(page.getByText('404').first()).toBeVisible()
     await expect(page.getByRole('link', { name: 'Volver al inicio' })).toBeVisible()
+
+    // Archivos para buscadores: se sirven como archivos reales (no como fallback de la SPA).
+    const robots = await page.request.get('/robots.txt')
+    expect(robots.ok()).toBeTruthy()
+    expect(await robots.text()).toContain('Sitemap: https://fisiomarca.flyasp.net/sitemap.xml')
+
+    const sitemap = await page.request.get('/sitemap.xml')
+    expect(sitemap.ok()).toBeTruthy()
+    const sitemapXml = await sitemap.text()
+    for (const path of ['/', '/servicios', '/nosotros', '/contacto']) {
+      expect(sitemapXml).toContain(`<loc>https://fisiomarca.flyasp.net${path}</loc>`)
+    }
   })
 
   test('login valida campos vacíos y muestra error con credenciales inválidas', async ({ page }) => {

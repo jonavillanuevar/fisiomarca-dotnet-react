@@ -132,6 +132,12 @@ arrancar. Si Visual Studio muestra la sección **Database / Entity Framework Mig
   `admin@demo.com` / `Admin1234` (administrador). Prueba una reserva con el pago **Fake** o, si
   activaste Mercado Pago en modo prueba, con un cliente registrado con correo `@testuser.com` y una
   tarjeta de prueba (ver sección 3.1).
+- **Buscadores**: `https://tu-sitio.runasp.net/robots.txt` y `/sitemap.xml` deben abrirse como
+  archivos de texto (no como la web). El `sitemap.xml` del repositorio lista las páginas públicas de
+  `fisiomarca.flyasp.net`; si publicas en otro dominio, cambia las direcciones en
+  `frontend/public/robots.txt` y `frontend/public/sitemap.xml`. Aparecer en Google tarda días o
+  semanas; puedes avisar a Google desde [Search Console](https://search.google.com/search-console)
+  (verifica la propiedad con la etiqueta HTML que te indique).
 - **HTTPS**: en el plan Free se activa gratis pidiéndolo por ticket de soporte desde el panel. Cuando
   esté activo, abre siempre con `https://`; la cookie de sesión se marca `Secure` automáticamente.
 

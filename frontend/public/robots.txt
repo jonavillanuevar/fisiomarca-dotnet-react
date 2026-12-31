@@ -1,0 +1,16 @@
+# Indica a los buscadores qué pueden indexar. Las páginas de cuenta, pago y administración
+# son privadas (requieren sesión) y no deben aparecer en Google.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /registro
+Disallow: /recuperar-password
+Disallow: /restablecer-password
+Disallow: /mi-cuenta
+Disallow: /mis-reservas
+Disallow: /checkout
+Disallow: /pago/
+Disallow: /carrito
+
+Sitemap: https://fisiomarca.flyasp.net/sitemap.xml
