@@ -491,6 +491,56 @@ public class AccountEndpointsTests
         Assert.Contains("Demasiados intentos", await blocked.Content.ReadAsStringAsync());
     }
 
+    [Fact]
+    public async Task AuthEndpoints_AreRateLimitedPerIp_WhenTheConfiguredLimitIsExceeded()
+    {
+        using var factory = _fixture.CreateFactory(new Dictionary<string, string?>
+        {
+            ["App:RateLimit:AccountPerMinute"] = "3",
+            ["App:RateLimit:LoginPerMinute"] = "3"
+        });
+        using var client = CreateClient(factory);
+
+        // Registro, recuperación y restablecimiento comparten el mismo tope por IP.
+        for (var attempt = 1; attempt <= 3; attempt++)
+        {
+            var accepted = await client.SendAsync(Request(
+                HttpMethod.Post,
+                "/api/auth/forgot-password",
+                new { email = UniqueEmail("limite") }));
+            Assert.Equal(HttpStatusCode.Accepted, accepted.StatusCode);
+        }
+
+        var limitedAccount = await client.SendAsync(Request(
+            HttpMethod.Post,
+            "/api/auth/forgot-password",
+            new { email = UniqueEmail("limite") }));
+        Assert.Equal(HttpStatusCode.TooManyRequests, limitedAccount.StatusCode);
+        Assert.True(limitedAccount.Headers.TryGetValues("Retry-After", out var accountRetryAfter));
+        Assert.True(int.Parse(Assert.Single(accountRetryAfter)) > 0);
+        Assert.Contains("Demasiadas solicitudes", await limitedAccount.Content.ReadAsStringAsync());
+
+        // El login tiene su propio contador, independiente del de cuentas.
+        for (var attempt = 1; attempt <= 3; attempt++)
+        {
+            var failed = await client.SendAsync(Request(
+                HttpMethod.Post,
+                "/api/auth/login",
+                new { email = UniqueEmail("limite-login"), password = "WrongPassword1" }));
+            Assert.Equal(HttpStatusCode.Unauthorized, failed.StatusCode);
+        }
+
+        var limitedLogin = await client.SendAsync(Request(
+            HttpMethod.Post,
+            "/api/auth/login",
+            new { email = UniqueEmail("limite-login"), password = "WrongPassword1" }));
+        Assert.Equal(HttpStatusCode.TooManyRequests, limitedLogin.StatusCode);
+
+        // El resto de la API no se ve afectado por estos límites.
+        var services = await client.GetAsync("/api/services");
+        Assert.Equal(HttpStatusCode.OK, services.StatusCode);
+    }
+
     private HttpClient CreateClient(WebApplicationFactory<Program>? factory = null)
     {
         var target = factory ?? _fixture.Factory;

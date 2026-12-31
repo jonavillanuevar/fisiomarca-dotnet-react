@@ -9,8 +9,11 @@ using FisioMarca.Infrastructure.Identity;
 using FisioMarca.Infrastructure.Persistence;
 using FisioMarca.Infrastructure.Persistence.Seed;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using System.Globalization;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,6 +39,36 @@ builder.Services.AddScoped<AdminClientService>();
 // Limitador en memoria de intentos fallidos de login.
 builder.Services.AddSingleton<LoginAttemptLimiter>();
 
+// Límites por IP para los endpoints anónimos de cuentas (frenan registros masivos, spam de
+// correos de recuperación y fuerza bruta desde una misma dirección). Se pueden ajustar con
+// App:RateLimit:AccountPerMinute (registro, recuperar y restablecer contraseña) y
+// App:RateLimit:LoginPerMinute (login).
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(AccountRateLimitPolicies.Account, context => PerIpFixedWindow(context,
+        PerMinuteLimit(builder.Configuration, "App:RateLimit:AccountPerMinute", 10)));
+    options.AddPolicy(AccountRateLimitPolicies.Login, context => PerIpFixedWindow(context,
+        PerMinuteLimit(builder.Configuration, "App:RateLimit:LoginPerMinute", 30)));
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+        {
+            context.HttpContext.Response.Headers.RetryAfter =
+                Math.Ceiling(retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
+        }
+
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new { message = "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo." },
+            cancellationToken);
+    };
+});
+
+// HSTS (un año): el navegador recuerda que el sitio solo se visita por HTTPS. Solo se emite en
+// respuestas HTTPS, así que no afecta el http://localhost de desarrollo.
+builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
+
 // CORS limitado al origen del frontend (la SPA usa el proxy /api, así que es same-origin en la práctica).
 var frontendUrl = builder.Configuration["App:FrontendUrl"] ?? "http://localhost:5173";
 builder.Services.AddCors(options =>
@@ -48,6 +81,13 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// En desarrollo se usa HTTP plano; fuera de él se activa HSTS (en MonsterASP la API termina
+// HTTPS y en Docker/Caddy llega X-Forwarded-Proto, que ya está habilitado).
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
 
 // Al arrancar se aplican las migraciones pendientes y se siembran los datos iniciales.
 // Ambas operaciones son idempotentes: si ya está todo, no cambian nada.
@@ -129,6 +169,7 @@ if (servesSpa)
 app.UseCors("Frontend");
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 
@@ -153,5 +194,38 @@ if (servesSpa)
 
 app.Run();
 
+/// <summary>Ventana fija de un minuto por dirección IP (todas las peticiones comparten la ventana).</summary>
+static RateLimitPartition<string> PerIpFixedWindow(HttpContext context, int permitLimit)
+{
+    var ip = context.Connection.RemoteIpAddress;
+    if (ip is not null && ip.IsIPv4MappedToIPv6)
+    {
+        ip = ip.MapToIPv4();
+    }
+
+    return RateLimitPartition.GetFixedWindowLimiter(
+        ip?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = permitLimit,
+            Window = TimeSpan.FromMinutes(1)
+        });
+}
+
+static int PerMinuteLimit(IConfiguration configuration, string key, int defaultValue)
+{
+    return int.TryParse(configuration[key], out var limit) && limit is >= 1 and <= 10_000
+        ? limit
+        : defaultValue;
+}
+
 // Permite que los tests de integración arranquen la API con WebApplicationFactory<Program>.
 public partial class Program { }
+
+/// <summary>Nombres de las políticas de rate limiting por IP de los endpoints de cuentas.</summary>
+public static class AccountRateLimitPolicies
+{
+    public const string Account = "account";
+
+    public const string Login = "login";
+}

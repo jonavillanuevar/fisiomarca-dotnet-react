@@ -61,7 +61,11 @@ public sealed class ApiFixture : IAsyncLifetime
             ["Jwt:Key"] = TestJwtKey,
             ["Jwt:Issuer"] = "FisioMarca",
             ["Jwt:Audience"] = "FisioMarca",
-            ["App:FrontendUrl"] = "http://localhost:5173"
+            ["App:FrontendUrl"] = "http://localhost:5173",
+            // Los tests de integración comparten IP y host: se sube el tope por IP para que solo
+            // lo alcance el test específico de rate limiting (que configura su propio límite).
+            ["App:RateLimit:AccountPerMinute"] = "1000",
+            ["App:RateLimit:LoginPerMinute"] = "1000"
         };
 
         if (overrides is not null)
