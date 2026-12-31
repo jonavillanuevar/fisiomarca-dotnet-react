@@ -16,7 +16,7 @@ calidad, integración continua, pruebas E2E y un despliegue reproducible con Doc
 |---|---|
 | Backend | .NET 10, Clean Architecture en 5 proyectos, EF Core 10, SQL Server 2025 |
 | Frontend | React 19, Vite, TypeScript, Tailwind CSS v4, motion, Chart.js, FullCalendar |
-| Pruebas | **194 tests** .NET (unitarios, integración con SQL Server real y arquitectura) + **8 tests E2E** Playwright (escritorio y móvil) |
+| Pruebas | **197 tests** .NET (unitarios, integración con SQL Server real y arquitectura) + **8 tests E2E** Playwright (escritorio y móvil) |
 | Accesibilidad | Auditoría `axe-core` (WCAG 2.0/2.1 A y AA) sin violaciones en web pública y panel (tema claro y oscuro) |
 | Entrega | Docker Compose (desarrollo y demo producción), CI en GitHub Actions, imágenes en GHCR y despliegue por SSH |
 | Rendimiento | Carga diferida por rutas: el bundle inicial bajó de ~1 056 kB a **~453 kB** (146,8 kB gzip) |
@@ -164,7 +164,7 @@ registros de prueba, por lo que se documenta un reset (`scripts/reset-demo.ps1` 
 
 ### 5.1 Backend
 
-**194 tests** organizados por tipo:
+**197 tests** organizados por tipo:
 
 - **Arquitectura**: las capas internas no referencian ASP.NET Core, EF Core ni capas externas.
 - **Unitarios**: reglas de agenda, política de contraseñas, casos de uso de cuentas, reservas,
@@ -204,7 +204,7 @@ animaciones respetan `prefers-reduced-motion`.
 
 `.github/workflows/ci.yml` define cuatro jobs:
 
-1. **backend**: restaura, compila en Release y ejecuta los 194 tests (Testcontainers con Docker
+1. **backend**: restaura, compila en Release y ejecuta los 197 tests (Testcontainers con Docker
    disponible en el runner); publica el archivo TRX.
 2. **frontend**: `npm ci`, `npm run lint` y `npm run build`.
 3. **e2e**: `docker compose up -d --build`, espera a `/api/health`, instala Chromium y ejecuta

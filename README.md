@@ -26,7 +26,7 @@ Este repositorio recoge su **reimplementación y mejora**: la aplicación se sep
 | Agenda | Disponibilidad según la duración actual del servicio, sin protección ante reservas simultáneas | Cita fija de 45 min, franjas cada 30 min, feriados y control de concurrencia |
 | Pagos | Pago coordinado en el centro | **Pago obligatorio en línea** con Mercado Pago Checkout Pro (API de Orders), retención de 15 min, reembolsos automáticos y proveedor `Fake` para tests/demo; al reservar, la franja se paga antes de confirmar |
 | Panel | Indicadores y exportación a PDF | Indicadores + **Ingresos (S/)**, **Cobrado (S/)**, estado de pago, calendario, PDF y Excel |
-| Calidad | Sin tests ni CI | 194 tests .NET (unitarios, integración con SQL Server real con Testcontainers y arquitectura), 8 E2E con Playwright, auditoría `axe-core` y CI en GitHub Actions |
+| Calidad | Sin tests ni CI | 197 tests .NET (unitarios, integración con SQL Server real con Testcontainers y arquitectura), 8 E2E con Playwright, auditoría `axe-core` y CI en GitHub Actions |
 | Ejecución | Local | Docker Compose de desarrollo y de demo tipo producción (`db`, `api`, `web`), imágenes en GHCR y despliegue por SSH |
 
 ## Arquitectura
@@ -74,12 +74,13 @@ Invoke-RestMethod "http://localhost:5080/api/services?search=masaje&maxPrice=70"
 ## Qué incluye la porción 2
 
 - **Backend**
-  - ASP.NET Core Identity con roles `Admin` y `Cliente`; registro abierto, email único normalizado y contraseña de mínimo 8 caracteres con mayúscula, minúscula y dígito.
-  - Sesión con **JWT de acceso de 15 minutos** (la SPA lo guarda solo en memoria) + **refresh token de 7 días** en cookie `HttpOnly` (`fisiomarca_refresh`, `SameSite=Lax`, `Secure` en HTTPS y ruta `/api/auth`). El refresh se guarda hasheado en la base y rota en cada renovación; reutilizar uno anterior devuelve `401`.
+  - ASP.NET Core Identity con roles `Admin` y `Cliente`; registro abierto, email único normalizado y contraseña de 8 a 128 caracteres con mayúscula, minúscula y dígito.
+  - Sesión con **JWT de acceso de 15 minutos** (la SPA lo guarda solo en memoria) + **refresh token de 7 días** en cookie `HttpOnly` (`fisiomarca_refresh`, `SameSite=Lax`, `Secure` en HTTPS y ruta `/api/auth`). El refresh se guarda hasheado en la base y rota en cada renovación; reutilizar uno anterior devuelve `401`, y si la reutilización es tardía se cierran todas las sesiones del usuario (posible robo de sesión).
   - Logout con revocación; cambiar o restablecer la contraseña cierra todas las sesiones del usuario.
   - Perfil (nombre y teléfono) y cambio de contraseña pidiendo la actual.
   - Recuperación de contraseña con token de Identity de 2 horas y un solo uso, enviado mediante `IEmailSender`: en desarrollo/tests se registra en el log; en despliegue se configura SMTP por variables de entorno.
-  - Rate limiting en login: máximo 5 intentos fallidos por minuto por IP + correo; al superarlo responde `429` con `Retry-After`.
+  - Rate limiting: máximo 5 intentos fallidos de login por minuto por IP + correo, más topes por IP en los endpoints anónimos de cuentas (30 logins y 10 registros/recuperaciones por minuto, configurables con `App:RateLimit:LoginPerMinute` y `App:RateLimit:AccountPerMinute`); al superarse responde `429` con `Retry-After`.
+  - Cabeceras de seguridad (CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) y, fuera de desarrollo, HSTS.
   - Autorización: `/api/profile` exige sesión y siempre opera sobre el usuario del JWT; `/api/admin/*` exige rol `Admin` (un cliente recibe `403`).
 - **Frontend**
   - `/login`, `/registro`, `/recuperar-password`, `/restablecer-password`, `/mi-cuenta` (perfil y cambio de contraseña) y `/admin/*` (panel completo con verificación de rol). La interfaz no muestra cuentas demo; si necesitas entrar como demo, usa las credenciales documentadas más abajo.
@@ -89,12 +90,12 @@ Invoke-RestMethod "http://localhost:5080/api/services?search=masaje&maxPrice=70"
 
 | Método y ruta | Descripción | Acceso |
 |---|---|---|
-| `POST /api/auth/register` | Crea un cliente con rol `Cliente` e inicia sesión automáticamente. | Público |
-| `POST /api/auth/login` | Valida credenciales; devuelve el JWT y coloca la cookie de refresh. | Público (con rate limit) |
+| `POST /api/auth/register` | Crea un cliente con rol `Cliente` e inicia sesión automáticamente. | Público (con rate limit por IP) |
+| `POST /api/auth/login` | Valida credenciales; devuelve el JWT y coloca la cookie de refresh. | Público (con rate limit por IP + correo y por IP) |
 | `POST /api/auth/refresh` | Renueva el JWT con la cookie y rota el refresh token. | Cookie de refresh |
 | `POST /api/auth/logout` | Revoca la sesión actual y limpia la cookie. | Público/cookie |
-| `POST /api/auth/forgot-password` | Envía el enlace de recuperación si el correo existe; la respuesta es genérica siempre. | Público |
-| `POST /api/auth/reset-password` | Fija la nueva contraseña con el token recibido por correo. | Público con token |
+| `POST /api/auth/forgot-password` | Envía el enlace de recuperación si el correo existe; la respuesta es genérica siempre. | Público (con rate limit por IP) |
+| `POST /api/auth/reset-password` | Fija la nueva contraseña con el token recibido por correo. | Público con token (con rate limit por IP) |
 | `GET /api/profile` | Datos del usuario autenticado. | `Cliente` o `Admin` |
 | `PUT /api/profile` | Actualiza nombre y teléfono. | `Cliente` o `Admin` |
 | `POST /api/profile/change-password` | Cambia la contraseña pidiendo la actual; cierra las demás sesiones. | `Cliente` o `Admin` |
@@ -206,7 +207,7 @@ Todas las rutas `/api/admin/*` exigen rol `Admin` y las pantallas `/admin/*` est
   calendario, tema oscuro persistente, reservas/clientes/servicios, paginación real, exportación
   PDF/Excel, drawer móvil y ausencia de scroll horizontal.
 - **Integración continua** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): jobs de
-  backend (194 tests, con Testcontainers para la integración), frontend (lint + build), E2E (levanta `db + api + web`,
+  backend (197 tests, con Testcontainers para la integración), frontend (lint + build), E2E (levanta `db + api + web`,
   ejecuta Playwright y publica reporte y logs) y publicación de imágenes en GHCR (`api` y `web`
   con tags `latest` y `sha-<commit>`) solo si todo pasa en `main`.
 - **Demo tipo producción**: [`docker-compose.demo.yml`](docker-compose.demo.yml) ejecuta la API en
@@ -307,7 +308,7 @@ El pago es **obligatorio dentro de la aplicación** (ya no se coordina en el cen
 - **Tests**: `PaymentServiceTests`, `MercadoPagoWebhookVerifierTests`,
   `MercadoPagoPaymentGatewayTests` (unitarios), `PaymentEndpointsTests` (integración) y la
   adaptación de los E2E a la simulación de pago, la cancelación con reembolso y la reprogramación
-  conservando el importe pagado. Total: **194 tests .NET** (138 unitarios + 56 de integración) y
+  conservando el importe pagado. Total: **197 tests .NET** (140 unitarios + 57 de integración) y
   8 E2E.
 - **Guía de validación manual con Mercado Pago (sandbox)**: ver [`docs/deploy.md`](docs/deploy.md),
   sección de pagos. Usa las credenciales de prueba en `.env` (nunca en el chat ni en el repositorio),
@@ -404,7 +405,7 @@ Con Docker en marcha, los tests de integración levantan automáticamente un con
 - `MercadoPagoPaymentGatewayTests` (unitarios): lectura de la orden de Mercado Pago (cobro `processed`/`accredited`, intento rechazado en `waiting_retry` sin guardar el pago fallido, reembolsos procesados ignorando los rechazados) y extracción del id real del reembolso.
 - `PaymentEndpointsTests` (integración): endpoints de estado y simulación (solo Fake y solo dueño/admin), webhook público, estados de pago en citas del cliente y del panel, y `collected` en dashboard y exportaciones.
 
-En total son **194 tests** (138 unitarios y 56 de integración; la mayoría de integración se ejecutan contra SQL Server 2025 real).
+En total son **197 tests** (140 unitarios y 57 de integración; la mayoría de integración se ejecutan contra SQL Server 2025 real).
 
 Para el frontend:
 

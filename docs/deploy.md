@@ -13,7 +13,7 @@ push a main / pull request
         │
         ▼
 ┌──────────────────────────── CI (GitHub Actions) ───────────────────────────┐
-│ backend   .NET 10 · 194 tests (integración con SQL Server vía Testcontainers) │
+│ backend   .NET 10 · 197 tests (integración con SQL Server vía Testcontainers) │
 │ frontend  oxlint + build de Vite                                            │
 │ e2e       docker compose up + Playwright (8 tests: escritorio y móvil)      │
 │ publish   solo push a main: imágenes api y web → GHCR (latest + sha-<commit>)│

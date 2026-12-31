@@ -83,15 +83,17 @@ El proyecto se construye por **porciones verticales**:
 |---|---|
 | RN-SEG-01 | El registro es abierto para cualquier persona y no requiere verificación de email. |
 | RN-SEG-02 | El email es único y se normaliza (sin distinguir mayúsculas). |
-| RN-SEG-03 | La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un dígito. Se almacena con el hash de ASP.NET Core Identity. |
+| RN-SEG-03 | La contraseña debe tener al menos 8 caracteres y como máximo 128, con al menos una mayúscula, una minúscula y un dígito. Se almacena con el hash de ASP.NET Core Identity. |
 | RN-SEG-04 | El registro crea el usuario con rol `Cliente`. El rol `Admin` solo se asigna desde la semilla. |
 | RN-SEG-05 | El teléfono es opcional en el registro y se puede editar en el perfil. Se usa solo para construir enlaces `wa.me`. |
 | RN-SEG-06 | Autenticación: JWT de acceso de vida corta + refresh token en cookie `HttpOnly`; contraseñas nunca en tokens ni logs. Los endpoints de cliente exigen rol `Cliente` (o `Admin`) y los de administración, rol `Admin`. |
-| RN-SEG-07 | Todo cliente solo puede ver y modificar sus propios datos y citas. Si intenta acceder a un recurso ajeno, la API responde `404` (no revela que existe). |
+| RN-SEG-07 | Todo cliente solo puede ver y modificar sus propios datos y citas. Si intenta acceder a un recurso ajeno, la API responde `404` (no revela que existe). La regla se aplica en la API (casos de uso), que es el único componente con acceso a la base de datos; la base no es accesible desde internet. |
 | RN-SEG-08 | Recuperación de contraseña: se solicita por email; si la cuenta existe se envía un enlace con token de Identity (un solo uso, vigencia limitada a 2 horas); la respuesta al solicitante es siempre genérica, exista o no el email. El restablecimiento invalida la contraseña anterior. |
 | RN-SEG-09 | El envío de correo se hace mediante `IEmailSender`. En desarrollo y tests se usa un remitente falso que registra el mensaje; en despliegue se configura SMTP (por ejemplo, Brevo o Gmail con contraseña de aplicación) solo con variables de entorno, sin cambiar código. |
-| RN-SEG-10 | El login tiene limitación de intentos (rate limiting). |
+| RN-SEG-10 | El login tiene limitación de intentos: máximo 5 intentos fallidos por minuto por IP + correo. Además hay un tope por IP para los endpoints anónimos de cuentas: 30 logins por minuto y 10 registros, recuperaciones o restablecimientos de contraseña por minuto (configurables con `App:RateLimit:LoginPerMinute` y `App:RateLimit:AccountPerMinute`). Al superarse responde `429` con `Retry-After`. |
 | RN-SEG-11 | No existe pantalla de administración de usuarios. Solo hay un administrador de semilla y los clientes que se registren. |
+| RN-SEG-12 | Fuera de desarrollo la API emite HSTS (`Strict-Transport-Security`, un año); la SPA servida por la API y el nginx de Docker envían también CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` y `Permissions-Policy`. |
+| RN-SEG-13 | El refresh token rota en cada renovación. Reutilizar uno ya revocado devuelve `401`; si la reutilización ocurre más de 30 segundos después de la revocación se considera robo de sesión y se cierran todas las sesiones activas del usuario. |
 
 ### 4.4 Reservas
 
@@ -401,7 +403,7 @@ Los criterios usan el formato Dado / Cuando / Entonces y se traducen en tests au
 **CA-CIERRE-02 — Pipeline de CI**
 - Dado un push a `main`,
 - cuando se ejecuta `.github/workflows/ci.yml`,
-- entonces pasan los jobs `backend` (194 tests con Testcontainers), `frontend` (lint + build) y `e2e` (pila Docker Compose + 8 tests Playwright), y solo entonces `publish` sube las imágenes a GHCR con `latest` y `sha-<commit>`.
+- entonces pasan los jobs `backend` (197 tests con Testcontainers), `frontend` (lint + build) y `e2e` (pila Docker Compose + 8 tests Playwright), y solo entonces `publish` sube las imágenes a GHCR con `latest` y `sha-<commit>`.
 - Y el job `e2e` publica el reporte de Playwright y los logs, y apaga la pila con `down -v` aunque falle.
 
 **CA-CIERRE-03 — Demo reproducible y limpia**
