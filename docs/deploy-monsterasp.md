@@ -50,8 +50,14 @@ pulsa **Restart application**.
 | `ConnectionStrings__DefaultConnection` | La cadena de conexión **local** copiada de tu base de datos. Si no termina en `TrustServerCertificate=True;Encrypt=True`, añádelos. |
 | `Jwt__Key` | Una clave larga (mínimo 32 caracteres). Genera una nueva en PowerShell con: `[Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(48))` |
 | `App__FrontendUrl` | La URL de tu sitio sin barra final, por ejemplo `https://fisiomarca.runasp.net` |
-| `Payments__Provider` | `Fake` (pago simulado, sin dinero real, ideal para el portafolio) |
-| `Payments__AllowFakeInProduction` | `true` (necesario para permitir el pago simulado en Production) |
+| `Payments__Provider` | `MercadoPago` (pago con Mercado Pago; en la demo publicada, con credenciales de **Prueba/sandbox**) u `Fake` (pago simulado, sin dinero real) |
+| `Payments__MercadoPago__AccessToken` | Solo con `MercadoPago`: Access Token de la pestaña **Prueba** del panel (empieza con `APP_USR-`) |
+| `Payments__MercadoPago__WebhookSecret` | Solo con `MercadoPago`: **Firma secreta** del webhook del entorno **Prueba** |
+| `Payments__AllowFakeInProduction` | Solo si usas `Fake` en Production: `true` para permitir el pago simulado. Con `MercadoPago` déjalo en `false` o bórralo |
+
+> Con `Payments__Provider=MercadoPago` la API **no arranca** (error 500.30) si falta el Access Token o
+> la Firma secreta: pega primero las credenciales y cambia el proveedor al final. Los pasos completos
+> para dejar Mercado Pago en modo prueba están en la sección 3.1.
 
 Notas:
 
@@ -62,6 +68,43 @@ Notas:
   `Smtp__Password`, `Smtp__FromEmail` y `Smtp__FromName`.
 - Los valores son secretos: no los compartas ni los subas al repositorio. En el panel aparecen
   enmascarados.
+
+### 3.1 Pagos con Mercado Pago en modo prueba (sandbox)
+
+La demo publicada usa la **API de Orders** de Mercado Pago con credenciales de la pestaña **Prueba**
+del panel: muestra el checkout real de Mercado Pago, pero **no mueve dinero real** y es seguro
+tenerlo en una demo pública. Para activarlo:
+
+1. En el [panel de Mercado Pago](https://www.mercadopago.com.pe/developers/panel/app), elige tu
+   aplicación y selecciona el entorno **Prueba** (selector arriba a la izquierda).
+2. Copia el **Access Token** de esa pestaña (empieza con `APP_USR-`; no lo confundas con el de
+   Producción) y pégalo en `Payments__MercadoPago__AccessToken`.
+3. Ve a **Configuración de Webhooks → Configurar** (en modo Prueba), pon como **URL de prueba**
+   `https://fisiomarca.flyasp.net/api/payments/webhook` (usa tu dominio si es otro), marca el evento
+   **Order (Mercado Pago)** y guarda. La API de Orders no usa `notification_url` dentro de la orden.
+4. Revela y copia la **Firma secreta** en `Payments__MercadoPago__WebhookSecret`.
+5. En **Scripting → Environment variables** de tu sitio en MonsterASP pon `Payments__Provider` a
+   `MercadoPago`, `Payments__AllowFakeInProduction` a `false` (o bórrala), confirma que
+   `App__FrontendUrl` es tu URL pública con `https://` y pulsa **Restart application**.
+6. En la web, **regístrate con un correo terminado en `@testuser.com`** (por ejemplo
+   `cliente.pago@testuser.com`): el sandbox solo acepta compradores de prueba con ese dominio. Las
+   cuentas `@demo.com` no pueden pagar con Mercado Pago en modo prueba.
+7. Reserva un servicio: en vez de la pantalla amarilla “PROVEEDOR DE PRUEBAS (FAKE)” debe abrirse el
+   **checkout de Mercado Pago**. Paga con una **tarjeta nueva** de prueba (titular `APRO` aprueba,
+   `OTHE` rechaza, `CONT` deja pendiente; documento `123456789`, vencimiento `11/30`, CVV `123`).
+   Si el botón **Pagar** sigue deshabilitado, prueba en una ventana incógnito sin sesión de Mercado
+   Pago.
+8. Comprueba que vuelve a `/pago/{referencia}` como **Aprobado**, la cita queda **Programada** y el
+   panel del administrador suma el importe en **Cobrado (S/)**. En la API, `GET /api/payments/{referencia}`
+   debe mostrar `"provider": "MercadoPago"` y `"canSimulate": false`.
+
+Las órdenes que queden pendientes (carrito abandonado) vencen solas a los 15 minutos y liberan la
+franja. Para saber si el webhook llegó de verdad, el estado también se consulta al abrir
+`/pago/{referencia}` y desde el worker de vencimiento.
+
+Para volver al pago simulado (por ejemplo si caducan las credenciales de prueba), pon
+`Payments__Provider=Fake` y `Payments__AllowFakeInProduction=true`, borra o ignora las credenciales
+de Mercado Pago y pulsa **Restart application**.
 
 ## 4. Publicar desde Visual Studio
 
@@ -86,7 +129,9 @@ arrancar. Si Visual Studio muestra la sección **Database / Entity Framework Mig
 - Abre la portada, `/servicios` (las 14 tarjetas con imagen), `/nosotros`, `/contacto` y una ruta
   inexistente (debe mostrar la página 404 propia, no la de IIS).
 - Inicia sesión con las cuentas demo: `cliente@demo.com` / `Cliente1234` (cliente) o
-  `admin@demo.com` / `Admin1234` (administrador). Prueba una reserva con el pago **Fake**.
+  `admin@demo.com` / `Admin1234` (administrador). Prueba una reserva con el pago **Fake** o, si
+  activaste Mercado Pago en modo prueba, con un cliente registrado con correo `@testuser.com` y una
+  tarjeta de prueba (ver sección 3.1).
 - **HTTPS**: en el plan Free se activa gratis pidiéndolo por ticket de soporte desde el panel. Cuando
   esté activo, abre siempre con `https://`; la cookie de sesión se marca `Secure` automáticamente.
 
@@ -111,6 +156,10 @@ arrancar. Si Visual Studio muestra la sección **Database / Entity Framework Mig
 | `/servicios` da 404 de IIS | No se publicó `wwwroot` (la web React no se compiló) | Vuelve a publicar desde Visual Studio y comprueba en la salida que corrieron `npm ci` y `npm run build`. |
 | No aparecen imágenes o estilos | Publicación incompleta o vieja en caché | Republica y recarga con Ctrl+F5. |
 | El pago simulado no funciona en línea | Falta `Payments__Provider=Fake` o `Payments__AllowFakeInProduction=true` | Añade ambas variables y reinicia la aplicación. |
+| Al pagar sale la pantalla amarilla “PROVEEDOR DE PRUEBAS (FAKE)” | `Payments__Provider` sigue en `Fake` | Cambia a `MercadoPago` con el Access Token y la Firma secreta, y reinicia. |
+| Error 500.30 al activar Mercado Pago | Faltan `Payments__MercadoPago__AccessToken` o `Payments__MercadoPago__WebhookSecret` | Agrega ambas credenciales y reinicia la aplicación. |
+| El checkout de Mercado Pago no deja pagar o rechaza el correo | El sandbox solo acepta compradores de prueba | Regístrate con un correo terminado en `@testuser.com` y usa las tarjetas de prueba del panel. |
+| El pago queda pendiente aunque Mercado Pago lo aprobó | URL o firma del webhook mal configurada | Revisa la URL `https://tu-sitio/api/payments/webhook`, el evento **Order (Mercado Pago)** y que la Firma secreta coincida. |
 | Error al compilar React al publicar | Node/npm no están en el PATH de Visual Studio | Instala Node.js 24, cierra y reabre Visual Studio, y vuelve a publicar. |
 
 ## 8. Probar la publicación en local (opcional)
