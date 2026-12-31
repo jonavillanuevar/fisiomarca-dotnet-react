@@ -139,6 +139,14 @@ test.describe('Web pública', () => {
     const robots = await page.request.get('/robots.txt')
     expect(robots.ok()).toBeTruthy()
     expect(await robots.text()).toContain('Sitemap: https://fisiomarca.flyasp.net/sitemap.xml')
+    // La tarjeta de vista previa y su imagen deben estar publicadas.
+    expect(robots.headers()['x-powered-by']).toBeUndefined()
+    const preview = await page.request.get('/images/og-fisiomarca.png')
+    expect(preview.ok()).toBeTruthy()
+    const home = await page.request.get('/')
+    const homeHtml = await home.text()
+    expect(homeHtml).toContain('property="og:image" content="https://fisiomarca.flyasp.net/images/og-fisiomarca.png"')
+    expect(homeHtml).toContain('name="twitter:card" content="summary_large_image"')
 
     const sitemap = await page.request.get('/sitemap.xml')
     expect(sitemap.ok()).toBeTruthy()

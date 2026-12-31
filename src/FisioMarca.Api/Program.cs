@@ -107,6 +107,17 @@ await using (var scope = app.Services.CreateAsyncScope())
         services.GetRequiredService<TimeProvider>());
 }
 
+// IIS añade la cabecera X-Powered-By, que revela la tecnología del servidor; se quita siempre.
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        context.Response.Headers.Remove("X-Powered-By");
+        return Task.CompletedTask;
+    });
+    await next();
+});
+
 // La web React se publica dentro de wwwroot al publicar la API (por ejemplo en MonsterASP).
 // En Docker la sirve nginx y en desarrollo Vite, así que wwwroot no existe y este bloque se omite.
 var spaIndexPath = app.Environment.WebRootPath is { Length: > 0 } webRoot

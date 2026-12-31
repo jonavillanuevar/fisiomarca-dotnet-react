@@ -138,6 +138,9 @@ arrancar. Si Visual Studio muestra la sección **Database / Entity Framework Mig
   `frontend/public/robots.txt` y `frontend/public/sitemap.xml`. Aparecer en Google tarda días o
   semanas; puedes avisar a Google desde [Search Console](https://search.google.com/search-console)
   (verifica la propiedad con la etiqueta HTML que te indique).
+- **Vista previa al compartir**: `index.html` incluye las etiquetas Open Graph/Twitter y la imagen
+  `frontend/public/images/og-fisiomarca.png` (1200×630); ambas usan el dominio de la demo, cámbialo
+  si publicas en otro.
 - **HTTPS**: en el plan Free se activa gratis pidiéndolo por ticket de soporte desde el panel. Cuando
   esté activo, abre siempre con `https://`; la cookie de sesión se marca `Secure` automáticamente.
 
